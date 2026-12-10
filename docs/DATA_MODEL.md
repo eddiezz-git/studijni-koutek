@@ -27,6 +27,12 @@ Attachment se v první verzi neukládá jako soubor (Cloud Storage vyžaduje Bla
 - **Oddělení dat:** školní data v `school`, studijní obsah v `topics`; vazba jen přes `examRef` v tématu a `topicId` u známky.
 - **Velikost:** dokument max. 1 MiB. Téma s 60 otázkami má řádově desítky kB.
 
+## Dokument pokusu (`attempts/{uuid}`)
+
+Povinná pole: `id` (= ID dokumentu, UUID), `studentId`, `topicId`, `contentVersion`, `mode` (`learn` | `test` | `mistakes`), `startedAt`, `finishedAt` (timestamp, nejvýše 10 min v budoucnu), `answers` (max. 100 položek), `score` `{ correct, total }` s `total = answers.length`. Volitelná: `stars`, `durationMs`, `hintsUsed`, `deviceId`, `appVersion`. Jiná pole pravidla odmítnou. Položka `answers` obsahuje snapshot otázky a výsledek hodnocení.
+
+Opakované odeslání téhož pokusu pravidla odmítnou (je to update). Aplikace chybu `permission-denied` u existujícího dokumentu se stejným ID považuje za úspěch.
+
 ## Studijní balíček (výměnný formát s Claude)
 
 Soubor JSON, schéma `rsp.package`, pole `schemaVersion`. Jeden soubor může obsahovat více témat.

@@ -6,7 +6,7 @@ Děti v aplikaci procvičují výpisky, kartičky a kvízy na tabletu, telefonu 
 
 ## Stav
 
-Fáze 0 je dokončena, krok 1a (sdílené balíčky schema, grading, practice) hotov. Další krok 1b: Firebase projekt a Security Rules. Viz [docs/ROADMAP.md](docs/ROADMAP.md).
+Fáze 0 je dokončena, kroky 1a (sdílené balíčky) a 1b (Security Rules, admin CLI) jsou napsané. Založení Firebase projektu: [docs/SETUP.md](docs/SETUP.md). Viz [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Základní principy
 
@@ -24,7 +24,8 @@ React + TypeScript + Vite, PWA (Workbox), Cloud Firestore, Firebase Authenticati
 
 ```bash
 npm install
-npm run check   # typecheck + testy
+npm run check        # typecheck + jednotkové testy
+npm run test:rules   # Security Rules v emulátoru (potřebuje Javu)
 ```
 
 Vyžaduje Node.js 22 nebo novější.
@@ -53,6 +54,7 @@ docs/              dokumentace
 | [docs/DATA_MODEL.md](docs/DATA_MODEL.md) | Datový model a formát balíčku |
 | [docs/EDOOKIT.md](docs/EDOOKIT.md) | Integrace se školním systémem |
 | [docs/SECURITY.md](docs/SECURITY.md) | Bezpečnost a ochrana údajů |
+| [docs/SETUP.md](docs/SETUP.md) | Založení projektu, admin nástroj, zálohy |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Plán vývoje |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Architektonická rozhodnutí |
 | [CLAUDE.md](CLAUDE.md) | Instrukce pro Claude Code |

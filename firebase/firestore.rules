@@ -1,0 +1,122 @@
+rules_version = '2';
+
+// Studijní koutek – Firestore Security Rules
+// Roles come from custom claims set by tools/admin (ADR-003):
+//   role: "parent" | "student", familyId, studentId (students only).
+// Every change here needs a test in firebase/tests/ (CLAUDE.md, rule 4).
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── helpers ──────────────────────────────────────────────────────────
+    function signedIn() {
+      return request.auth != null;
+    }
+    function inFamily(f) {
+      return signedIn() && request.auth.token.familyId == f;
+    }
+    function isParent(f) {
+      return inFamily(f) && request.auth.token.role == "parent";
+    }
+    function isAnyStudent(f) {
+      return inFamily(f) && request.auth.token.role == "student";
+    }
+    function isStudent(f, s) {
+      return isAnyStudent(f) && request.auth.token.studentId == s;
+    }
+    function changedOnly(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+    function isUuid(id) {
+      return id.matches("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$");
+    }
+
+    // A finished quiz written by the child; immutable afterwards (ADR-004).
+    function validAttempt(s, attemptId) {
+      let d = request.resource.data;
+      return d.keys().hasAll(["id", "studentId", "topicId", "contentVersion", "mode",
+                              "startedAt", "finishedAt", "answers", "score"])
+        && d.keys().hasOnly(["id", "studentId", "topicId", "contentVersion", "mode",
+                             "startedAt", "finishedAt", "answers", "score", "stars",
+                             "durationMs", "hintsUsed", "deviceId", "appVersion"])
+        && isUuid(attemptId)
+        && d.id == attemptId
+        && d.studentId == s
+        && d.topicId is string
+        && d.contentVersion is int
+        && d.mode in ["learn", "test", "mistakes"]
+        && d.startedAt is timestamp
+        && d.finishedAt is timestamp
+        && d.startedAt <= d.finishedAt
+        && d.finishedAt <= request.time + duration.value(10, "m")
+        && d.answers is list
+        && d.answers.size() <= 100
+        && d.score is map
+        && d.score.correct is int
+        && d.score.total is int
+        && d.score.correct >= 0
+        && d.score.correct <= d.score.total
+        && d.score.total == d.answers.size();
+    }
+
+    // ── data ─────────────────────────────────────────────────────────────
+    match /families/{f} {
+      allow read: if isParent(f) || isAnyStudent(f);
+      allow update: if isParent(f);
+      allow create, delete: if false; // tools/admin only
+
+      match /members/{uid} {
+        allow read: if isParent(f) || (inFamily(f) && request.auth.uid == uid);
+        allow write: if false; // tools/admin only
+      }
+
+      match /topics/{topicId} {
+        allow read: if isParent(f)
+          || (isAnyStudent(f)
+              && resource.data.status == "approved"
+              && request.auth.token.studentId in resource.data.studentIds);
+        allow create, update: if isParent(f)
+          && request.resource.data.status in ["draft", "approved", "archived"]
+          && request.resource.data.studentIds is list;
+        allow delete: if isParent(f);
+      }
+
+      match /syncRecords/{id} {
+        allow read, write: if isParent(f);
+      }
+
+      match /students/{s} {
+        allow read: if isParent(f) || isStudent(f, s);
+        allow create, delete: if isParent(f);
+        allow update: if isParent(f)
+          || (isStudent(f, s) && changedOnly(["avatar", "theme", "updatedAt"]));
+
+        match /attempts/{attemptId} {
+          allow read: if isParent(f) || isStudent(f, s);
+          allow create: if isStudent(f, s) && validAttempt(s, attemptId);
+          allow update, delete: if false;
+        }
+
+        // Parent's manual grading of answers in review (open questions etc.).
+        match /reviews/{reviewId} {
+          allow read: if isParent(f) || isStudent(f, s);
+          allow create: if isParent(f);
+          allow update, delete: if false;
+        }
+
+        // Derived cache, can be rebuilt from attempts.
+        match /progress/{topicId} {
+          allow read: if isParent(f) || isStudent(f, s);
+          allow create, update: if (isParent(f) || isStudent(f, s))
+            && request.resource.data.studentId == s;
+          allow delete: if isParent(f);
+        }
+
+        match /school/{itemId} {
+          allow read: if isParent(f) || isStudent(f, s);
+          allow write: if isParent(f);
+        }
+      }
+    }
+  }
+}
