@@ -13,7 +13,7 @@
 | Krok | Obsah | Kritérium hotovo |
 | --- | --- | --- |
 | 1a ✓ | `packages/schema`, `packages/grading`, `packages/practice` s testy | Testy hodnocení včetně povinných případů procházejí (hotovo 2026-12-10) |
-| 1b ◐ | Firebase projekt (Spark, eur3), `firestore.rules` + testy v emulátoru, admin CLI | Pravidla, testy a CLI hotové; čeká: spuštění testů pravidel (Java + emulátor) a založení projektu podle [SETUP.md](SETUP.md) |
+| 1b ◐ | Firebase projekt (Spark, eur3), `firestore.rules` + testy v emulátoru, admin CLI | Pravidla (24 testů v emulátoru), CLI a přihlášení dítěte ověřeny v emulátoru 2026-12-10; čeká: založení projektu podle [SETUP.md](SETUP.md) |
 | 1c | PWA: přihlášení (profil + PIN), knihovna, kartičky, kvíz, výsledky, hlas | Dítě A projde kvíz na tabletu |
 | 1d | Rodičovské studio: import s náhledem, schválení, export | První balíček z Claude v aplikaci |
 | 1e | Offline, instalace, testy na iPadu/iPhonu, Androidu a Windows | Kvíz v režimu letadlo, synchronizace po připojení |
