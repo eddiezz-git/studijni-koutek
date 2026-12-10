@@ -1,0 +1,60 @@
+{
+  "schema": "rsp.package",
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-10T20:00:00+01:00",
+  "generator": { "tool": "claude", "promptId": "topic-v1", "sources": ["synthetic"] },
+  "topics": [
+    {
+      "externalKey": "matematika-zlomky-uvod",
+      "student": "student-a",
+      "grade": 4,
+      "subject": "matematika",
+      "title": "Zlomky – úvod",
+      "lang": "cs",
+      "difficulty": 2,
+      "examRef": { "date": "2026-12-17", "edookitId": null },
+      "notes": [
+        { "id": "n1", "text": "Zlomek má čitatel (nahoře) a jmenovatel (dole)." },
+        { "id": "n2", "text": "Polovina se zapíše jako 1/2 nebo jako desetinné číslo 0,5." }
+      ],
+      "flashcards": [
+        { "id": "f1", "front": "Jak se jmenuje číslo nad zlomkovou čarou?", "back": "čitatel" }
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single-choice",
+          "prompt": "Která možnost je polovina?",
+          "options": [
+            { "id": "a", "text": "1/3" },
+            { "id": "b", "text": "1/2" },
+            { "id": "c", "text": "2/3" }
+          ],
+          "answer": { "correct": ["b"] },
+          "explanation": "Polovina znamená jeden díl ze dvou."
+        },
+        {
+          "id": "q2",
+          "type": "true-false",
+          "prompt": "Zlomek 2/4 je stejně velký jako 1/2.",
+          "answer": { "correct": true },
+          "explanation": "Čitatel i jmenovatel lze vydělit dvěma."
+        },
+        {
+          "id": "q3",
+          "type": "numeric",
+          "prompt": "Kolik je polovina ze 3?",
+          "answer": { "value": "3/2" },
+          "explanation": "3 : 2 = 1,5"
+        },
+        {
+          "id": "q4",
+          "type": "text-knowledge",
+          "prompt": "Jak se jmenuje číslo pod zlomkovou čarou?",
+          "answer": { "accepted": ["jmenovatel"] },
+          "explanation": "Pod čarou je jmenovatel."
+        }
+      ]
+    }
+  ]
+}

@@ -6,4 +6,5 @@ Formát podle [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/).
 
 ### Přidáno
 
+- 2026-12-10: Krok 1a – monorepo (npm workspaces, TypeScript, Vitest) a balíčky `@sk/schema` (studijní balíček `rsp.package` v1, validace, migrace), `@sk/grading` (čísla, zlomky, jednotky, text, volby) a `@sk/practice` (výběr otázek, míchání odpovědí, hvězdičky, Leitner); 89 testů.
 - 2026-12-10: Založení repozitáře, dokumentace z fáze 0 (požadavky, architektura, datový model, Edookit, bezpečnost, plán, rozhodnutí).

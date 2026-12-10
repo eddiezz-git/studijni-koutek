@@ -32,7 +32,7 @@ Studijní koutek: rodinná PWA pro domácí přípravu dětí. Podrobnosti v `do
 
 ## Postup
 
-- Před commitem: `npm run lint`, `npm run typecheck`, `npm test`.
+- Před commitem: `npm run check` (typecheck + testy). Linter zatím není nastaven.
 - Nová logika v `packages/*` vždy s jednotkovými testy.
 - Změna schématu = nová `schemaVersion` + migrace + test migrace.
 - Po podstatné změně aktualizuj dotčený dokument v `docs/` a `CHANGELOG.md`.

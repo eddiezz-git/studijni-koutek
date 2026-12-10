@@ -6,7 +6,7 @@ Děti v aplikaci procvičují výpisky, kartičky a kvízy na tabletu, telefonu 
 
 ## Stav
 
-Fáze 0 (analýza) je dokončena. Implementace začíná krokem 1a. Viz [docs/ROADMAP.md](docs/ROADMAP.md).
+Fáze 0 je dokončena, krok 1a (sdílené balíčky schema, grading, practice) hotov. Další krok 1b: Firebase projekt a Security Rules. Viz [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Základní principy
 
@@ -19,6 +19,15 @@ Fáze 0 (analýza) je dokončena. Implementace začíná krokem 1a. Viz [docs/RO
 ## Technologie
 
 React + TypeScript + Vite, PWA (Workbox), Cloud Firestore, Firebase Authentication, Firebase Hosting, Web Speech API. Admin nástroje v Node.js s Firebase Admin SDK. Testy: Vitest, Firebase Emulator Suite, Playwright.
+
+## Vývoj
+
+```bash
+npm install
+npm run check   # typecheck + testy
+```
+
+Vyžaduje Node.js 22 nebo novější.
 
 ## Struktura (cílová)
 
