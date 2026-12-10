@@ -15,7 +15,7 @@
 | 1a ✓ | `packages/schema`, `packages/grading`, `packages/practice` s testy | Testy hodnocení včetně povinných případů procházejí (hotovo 2026-12-10) |
 | 1b ◐ | Firebase projekt (Spark, eur3), `firestore.rules` + testy v emulátoru, admin CLI | Pravidla (24 testů v emulátoru), CLI a přihlášení dítěte ověřeny v emulátoru 2026-12-10; čeká: založení projektu podle [SETUP.md](SETUP.md) |
 | 1c ✓ | PWA: přihlášení (profil + PIN), knihovna, kartičky, kvíz, výsledky, hlas | Ověřeno v prohlížeči proti emulátoru 2026-12-11; test na tabletu v kroku 1e |
-| 1d | Rodičovské studio: import s náhledem, schválení, export | První balíček z Claude v aplikaci |
+| 1d ✓ | Rodičovské studio: import s náhledem, schválení, export | Ověřeno v prohlížeči proti emulátoru 2026-12-11 |
 | 1e | Offline, instalace, testy na iPadu/iPhonu, Androidu a Windows | Kvíz v režimu letadlo, synchronizace po připojení |
 
 Obsah první verze: účty rodiče a dvou dětí; knihovna; výpisky; kartičky (bez opakování); kvíz `single-choice`, `true-false`, `text-knowledge`, `numeric`; výukový a testovací režim; opakování chyb; import/export JSON; schvalování; historie pokusů; hvězdičky podle věku; hlasové předčítání; PWA a offline; světlý a tmavý režim; admin CLI (účty, záloha, obnova); prompt pro generování balíčku.

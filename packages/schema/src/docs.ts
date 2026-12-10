@@ -128,3 +128,14 @@ export function packageTopicToDoc(
     },
   };
 }
+
+/** Questions whose content changed get a new `rev`, so history stays correct (ADR-005). */
+export function bumpRevisions(previous: Question[], next: Question[]): Question[] {
+  const old = new Map(previous.map((q) => [q.id, q]));
+  const strip = (x: Question) => JSON.stringify({ ...x, rev: 0 });
+  return next.map((q) => {
+    const before = old.get(q.id);
+    if (!before) return { ...q, rev: Math.max(q.rev ?? 1, 1) };
+    return strip(before) === strip(q) ? { ...q, rev: before.rev } : { ...q, rev: before.rev + 1 };
+  });
+}

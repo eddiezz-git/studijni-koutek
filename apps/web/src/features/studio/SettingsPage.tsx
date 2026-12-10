@@ -1,20 +1,18 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { AVATARS, forgetDevice, loadDevice, saveDevice, type DeviceProfile } from "../../device";
-import { listStudents, type Student } from "../../data/repo";
+import { download, exportFamily } from "../../data/studio";
 import { useSession } from "../../session";
 import { ThemeSwitch } from "../../ui/ThemeSwitch";
+import { useStudio } from "./Studio";
 
-/** Parent screen of step 1c: device setup. The parent studio follows in step 1d. */
-export function ParentHome({ familyId }: { familyId: string }) {
+export function SettingsPage() {
   const { signOutAll } = useSession();
-  const [students, setStudents] = useState<Student[] | null>(null);
+  const { familyId, students: loaded, error: loadError } = useStudio();
+  const students = loaded.length ? loaded : null;
+  const [exporting, setExporting] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(() => new Set(loadDevice()?.familyId === familyId ? loadDevice()!.profiles.map((p) => p.studentId) : []));
-  const [error, setError] = useState("");
+  const error = loadError;
   const [saved, setSaved] = useState(false);
-
-  useEffect(() => {
-    listStudents(familyId).then(setStudents, (e: Error) => setError(e.message));
-  }, [familyId]);
 
   const save = () => {
     const profiles: DeviceProfile[] = (students ?? [])
@@ -27,7 +25,7 @@ export function ParentHome({ familyId }: { familyId: string }) {
 
   return (
     <main className="page narrow">
-      <h1>Rodič</h1>
+      <h1>Nastavení</h1>
       <section className="card stack">
         <h2>Toto zařízení</h2>
         <p className="muted">Vyber děti, které budou na tomto zařízení procvičovat. Uloží se jen jejich jména pro výběr profilu.</p>
@@ -54,8 +52,22 @@ export function ParentHome({ familyId }: { familyId: string }) {
       </section>
 
       <section className="card stack">
-        <h2>Rodičovské studio</h2>
-        <p className="muted">Import a schvalování učiva přibude v dalším kroku vývoje (1d).</p>
+        <h2>Záloha</h2>
+        <p className="muted">Stáhne všechna data rodiny (učivo, výsledky, profily) do souboru JSON. Obsahuje údaje dětí: ukládej ho bezpečně.</p>
+        <button
+          className="btn"
+          disabled={exporting || !students}
+          onClick={async () => {
+            setExporting(true);
+            try {
+              download(`studijni-koutek-zaloha-${new Date().toISOString().slice(0, 10)}.json`, await exportFamily(familyId, (students ?? []).map((s) => s.id)));
+            } finally {
+              setExporting(false);
+            }
+          }}
+        >
+          {exporting ? "Připravuji…" : "Stáhnout zálohu"}
+        </button>
       </section>
 
       <section className="card stack">

@@ -6,7 +6,7 @@ Děti v aplikaci procvičují výpisky, kartičky a kvízy na tabletu, telefonu 
 
 ## Stav
 
-Fáze 0 je dokončena, kroky 1a (sdílené balíčky), 1b (Security Rules, admin CLI) a 1c (PWA pro děti) jsou hotové a ověřené proti emulátoru. Založení Firebase projektu: [docs/SETUP.md](docs/SETUP.md). Viz [docs/ROADMAP.md](docs/ROADMAP.md).
+Fáze 0 je dokončena, kroky 1a (sdílené balíčky), 1b (Security Rules, admin CLI) 1c (PWA pro děti) a 1d (rodičovské studio) jsou hotové a ověřené proti emulátoru. Zbývá krok 1e: nasazení a test na skutečných zařízeních. Založení Firebase projektu: [docs/SETUP.md](docs/SETUP.md). Viz [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Základní principy
 

@@ -27,6 +27,14 @@ Attachment se v první verzi neukládá jako soubor (Cloud Storage vyžaduje Bla
 - **Oddělení dat:** školní data v `school`, studijní obsah v `topics`; vazba jen přes `examRef` v tématu a `topicId` u známky.
 - **Velikost:** dokument max. 1 MiB. Téma s 60 otázkami má řádově desítky kB.
 
+## Hodnocení rodičem (`reviews/{attemptId}_{questionId}`)
+
+`{ attemptId, questionId, outcome: "correct" | "incorrect", gradedAt }`. Vytváří jen rodič, nelze měnit (pravidla). Pokus samotný zůstává beze změny; zobrazení výsledku použije hodnocení rodiče, pokud existuje.
+
+## Import a verze témat
+
+ID dokumentu tématu = `externalKey`. Import tématu se stejným klíčem nabídne novou verzi: `contentVersion + 1`, změněné otázky dostanou vyšší `rev` (`bumpRevisions` v `@sk/schema`), stav se vrátí na `draft`. Stejně se chová úprava obsahu v rodičovském studiu.
+
 ## Dokument pokusu (`attempts/{uuid}`)
 
 Povinná pole: `id` (= ID dokumentu, UUID), `studentId`, `topicId`, `contentVersion`, `mode` (`learn` | `test` | `mistakes`), `startedAt`, `finishedAt` (timestamp, nejvýše 10 min v budoucnu), `answers` (max. 100 položek), `score` `{ correct, total }` s `total = answers.length`. Volitelná: `stars`, `durationMs`, `hintsUsed`, `deviceId`, `appVersion`. Jiná pole pravidla odmítnou. Položka `answers` obsahuje snapshot otázky a výsledek hodnocení.

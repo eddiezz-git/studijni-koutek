@@ -4,8 +4,8 @@ import { ParentLogin } from "./features/auth/ParentLogin";
 import { ProfilePicker } from "./features/auth/ProfilePicker";
 import { StudentHome } from "./features/library/StudentHome";
 import { StudentProvider } from "./features/library/student";
-import { ParentHome } from "./features/parent/ParentHome";
 import { QuizPage } from "./features/quiz/QuizPage";
+import { Studio } from "./features/studio/Studio";
 import { TopicPage } from "./features/topic/TopicPage";
 import { useSession } from "./session";
 import { OfflineBadge } from "./ui/OfflineBadge";
@@ -25,7 +25,7 @@ export function App() {
       </Routes>
     );
   } else if (session.kind === "parent") {
-    content = <ParentHome familyId={session.familyId} />;
+    content = <Studio familyId={session.familyId} />;
   } else if (session.kind === "student") {
     content = (
       <StudentProvider familyId={session.familyId} studentId={session.studentId}>

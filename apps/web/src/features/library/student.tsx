@@ -40,6 +40,9 @@ export function StudentProvider({ familyId, studentId, children }: { familyId: s
   const young = profile ? profile.rewardMode === "per-correct" : (local?.grade ?? 9) <= 2;
   useEffect(() => {
     document.documentElement.dataset.age = young ? "young" : "older";
+    return () => {
+      delete document.documentElement.dataset.age;
+    };
   }, [young]);
 
   return (

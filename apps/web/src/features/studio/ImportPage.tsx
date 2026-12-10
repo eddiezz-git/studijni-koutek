@@ -1,0 +1,190 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { validatePackageText, type StudyPackage, type ValidationMessage } from "@sk/schema";
+import promptTemplate from "../../../../../prompts/topic-v1.md?raw";
+import { prepareImport, runImport, type ImportItem } from "../../data/studio";
+import { subjectLabel } from "../library/student";
+import { useStudio } from "./Studio";
+
+export function ImportPage() {
+  const { familyId, students } = useStudio();
+  const [text, setText] = useState("");
+  const [errors, setErrors] = useState<ValidationMessage[]>([]);
+  const [warnings, setWarnings] = useState<ValidationMessage[]>([]);
+  const [pkg, setPkg] = useState<StudyPackage | null>(null);
+  const [items, setItems] = useState<ImportItem[]>([]);
+  const [done, setDone] = useState<number | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const check = async (source: string) => {
+    setDone(null);
+    // Accept the whole Claude answer: take the JSON from a ```json block when present.
+    const block = source.match(/```(?:json)?\s*([\s\S]*?)```/);
+    const r = validatePackageText((block?.[1] ?? source).trim());
+    setWarnings(r.warnings);
+    if (!r.ok) {
+      setErrors(r.errors);
+      setPkg(null);
+      setItems([]);
+      return;
+    }
+    setErrors([]);
+    setPkg(r.data);
+    // Pseudonym student-a → first child with matching grade, else by grade only.
+    const byGrade = (grade: number) => students.filter((s) => s.grade === grade).map((s) => s.id);
+    setItems(await prepareImport(familyId, r.data.topics, (t) => byGrade(t.grade)));
+  };
+
+  const confirmImport = async () => {
+    if (!pkg) return;
+    setBusy(true);
+    try {
+      setDone(await runImport(familyId, pkg, items));
+      setText("");
+      setPkg(null);
+      setItems([]);
+    } catch (e) {
+      setErrors([{ path: "", message: (e as Error).message }]);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <main className="page">
+      <h1>Import učiva</h1>
+      <PromptHelper />
+
+      <section className="card stack">
+        <h2>2. Vlož odpověď z Claude</h2>
+        <textarea
+          className="json"
+          rows={10}
+          value={text}
+          placeholder="Sem vlož JSON (nebo celou odpověď s blokem ```json)"
+          onChange={(e) => setText(e.target.value)}
+          spellCheck={false}
+          aria-label="Balíček JSON"
+        />
+        <div className="row-tight wrap">
+          <button className="btn primary" disabled={!text.trim()} onClick={() => check(text)}>Zkontrolovat</button>
+          <label className="btn">
+            Načíst soubor
+            <input
+              type="file"
+              accept=".json,application/json,text/plain"
+              hidden
+              onChange={async (e) => {
+                const f = e.target.files?.[0];
+                if (!f) return;
+                const content = await f.text();
+                setText(content);
+                await check(content);
+              }}
+            />
+          </label>
+        </div>
+        {errors.length > 0 && (
+          <div className="error stack-tight">
+            <strong>Balíček nelze importovat:</strong>
+            <ul>{errors.slice(0, 20).map((e, i) => <li key={i}>{e.path ? <code>{e.path}</code> : null} {e.message}</li>)}</ul>
+          </div>
+        )}
+        {done !== null && <p className="ok">Importováno {done} {done === 1 ? "téma" : "témat"} jako koncept. Zkontroluj a schval je v sekci <Link to="/ucivo">Učivo</Link>.</p>}
+      </section>
+
+      {pkg && (
+        <section className="card stack">
+          <h2>3. Náhled a přiřazení</h2>
+          {warnings.length > 0 && (
+            <details>
+              <summary>{warnings.length} upozornění</summary>
+              <ul className="muted">{warnings.map((w, i) => <li key={i}><code>{w.path}</code> {w.message}</li>)}</ul>
+            </details>
+          )}
+          {items.map((item, i) => (
+            <div key={item.topic.externalKey} className="import-item">
+              <div className="row-between">
+                <div>
+                  <strong>{item.topic.title}</strong>
+                  <div className="muted small">
+                    {subjectLabel(item.topic.subject)} · {item.topic.grade}. třída · {item.topic.notes.length} výpisků · {item.topic.flashcards.length} kartiček · {item.topic.questions.length} otázek
+                  </div>
+                </div>
+                {item.existing && (
+                  <select
+                    value={item.action}
+                    onChange={(e) => setItems(items.map((x, j) => (j === i ? { ...x, action: e.target.value as ImportItem["action"] } : x)))}
+                    aria-label="Co s existujícím tématem"
+                  >
+                    <option value="new-version">Nahradit novou verzí (v{item.existing.contentVersion + 1})</option>
+                    <option value="skip">Přeskočit</option>
+                  </select>
+                )}
+              </div>
+              {item.existing && <p className="muted small">Téma už existuje ({item.existing.status === "approved" ? "schválené" : "koncept"}). Nová verze se vrátí ke schválení.</p>}
+              <div className="row-tight wrap">
+                {students.map((s) => (
+                  <label key={s.id} className="check">
+                    <input
+                      type="checkbox"
+                      checked={item.studentIds.includes(s.id)}
+                      onChange={(e) =>
+                        setItems(items.map((x, j) => (j === i ? { ...x, studentIds: e.target.checked ? [...x.studentIds, s.id] : x.studentIds.filter((id) => id !== s.id) } : x)))
+                      }
+                    />
+                    {s.displayName}
+                  </label>
+                ))}
+              </div>
+            </div>
+          ))}
+          <button className="btn primary" disabled={busy || items.every((x) => x.action === "skip")} onClick={confirmImport}>Importovat jako koncept</button>
+        </section>
+      )}
+    </main>
+  );
+}
+
+function PromptHelper() {
+  const { students } = useStudio();
+  const [grade, setGrade] = useState(String(students[0]?.grade ?? 4));
+  const [subject, setSubject] = useState("");
+  const [topic, setTopic] = useState("");
+  const [date, setDate] = useState("");
+  const [copied, setCopied] = useState(false);
+  const pseudonym = `student-${String.fromCharCode(97 + Math.max(0, students.findIndex((s) => String(s.grade) === grade)))}`;
+  const filled = promptTemplate
+    .replaceAll("{{ROCNIK}}", grade)
+    .replaceAll("{{PREDMET}}", subject || "(doplň)")
+    .replaceAll("{{TEMA}}", topic || "(doplň)")
+    .replaceAll("{{TERMIN}}", date || "není")
+    .replaceAll("{{PSEUDONYM}}", pseudonym);
+
+  return (
+    <section className="card stack">
+      <h2>1. Prompt pro Claude</h2>
+      <p className="muted">Vyplň, zkopíruj a vlož do Claude spolu s fotkami podkladů. Jméno dítěte se do Claude neposílá.</p>
+      <div className="row-wrap">
+        <label className="field"><span>Ročník</span>
+          <select value={grade} onChange={(e) => setGrade(e.target.value)}>
+            {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((g) => <option key={g} value={g}>{g}.</option>)}
+          </select>
+        </label>
+        <label className="field"><span>Předmět</span><input value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="např. přírodověda" /></label>
+        <label className="field"><span>Téma</span><input value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="např. Les" /></label>
+        <label className="field"><span>Písemka</span><input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></label>
+      </div>
+      <button
+        className="btn"
+        onClick={async () => {
+          await navigator.clipboard.writeText(filled);
+          setCopied(true);
+          setTimeout(() => setCopied(false), 2000);
+        }}
+      >
+        {copied ? "Zkopírováno ✓" : "Zkopírovat prompt"}
+      </button>
+    </section>
+  );
+}
