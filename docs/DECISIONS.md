@@ -1,0 +1,71 @@
+# Architektonická rozhodnutí
+
+Každé rozhodnutí má číslo, datum, stav a důvod. Změna rozhodnutí = nový záznam, který starý nahrazuje.
+
+## ADR-001 Firebase Spark jako platforma
+
+2026-12-10 · přijato
+
+Firebase Spark nabízí bez platební karty autentizaci, databázi s vestavěnou offline synchronizací, hosting s HTTPS a Security Rules s lokálním emulátorem. Supabase Free zamítnut: bezplatný projekt se uspí po týdnu nečinnosti (prázdniny) a nemá zálohy. Cloudflare Workers + D1 ponechán jako záložní varianta: autentizaci, synchronizaci a oprávnění by bylo nutné psát vlastním kódem.
+
+Důsledky: nepoužívat Cloud Storage, Cloud Functions ani spravované zálohy (vyžadují Blaze). Závislost na Google omezuje repository vrstva a JSON export.
+
+## ADR-002 React + TypeScript + Vite, nástroje v Node.js
+
+2026-12-10 · přijato
+
+TypeScript umožňuje sdílet schéma a hodnoticí logiku mezi aplikací, admin CLI a MCP serverem. Referenční aplikace ve vanilla JS skončila jedním souborem o 4 750 řádcích. Python by vyžadoval duplicitní validaci.
+
+## ADR-003 Custom claims místo rolí v dokumentech
+
+2026-12-10 · přijato
+
+Role a vazba na rodinu a dítě jsou v tokenu (claims), nastavuje je admin CLI přes Admin SDK. Pravidla nepotřebují další čtení dokumentů (šetří kvótu) ani Cloud Functions.
+
+## ADR-004 Neměnné pokusy s ID z klienta
+
+2026-12-10 · přijato
+
+QuizAttempt se jen vytváří, ID je UUID ze zařízení. Offline odeslání je idempotentní, konflikty mezi zařízeními nevznikají, pokrok je přepočitatelný z pokusů.
+
+## ADR-005 Téma jako jeden dokument, verzování přes snapshot
+
+2026-12-10 · přijato
+
+Téma s výpisky, kartičkami a otázkami je jeden dokument (jedno čtení, atomická změna). Otázka má `id` + `rev`; pokus ukládá snapshot zadání. Historie zůstane správná i po změně nebo smazání otázky.
+
+## ADR-006 Obsah se generuje mimo aplikaci
+
+2026-12-10 · přijato
+
+Aplikace nevolá AI API. Studijní balíčky vznikají v Claude a importují se jako JSON (`rsp.package`), vždy jako koncept ke schválení. Fotografie podkladů se zpracují jen v Claude, aplikace v první verzi neukládá osobní obrázky.
+
+## ADR-007 Edookit jen přes lokální MCP v Claude
+
+2026-12-10 · přijato
+
+Edookit nemá veřejné API pro rodiče. Lokální MCP server čte portál a je dostupný jen v Claude. Aplikace s Edookitem nekomunikuje (varianta C zamítnuta: přihlašovací údaje by musely být v cloudu). Zápisové nástroje MCP serveru vyžadují schválení před každým použitím.
+
+## ADR-008 Přihlášení dětí: profil + PIN
+
+2026-12-10 · přijato
+
+Dítě A má vlastní zařízení s trvalým přihlášením. Na sdíleném tabletu a počítači si dítě vybere profil a zadá 6místný PIN (heslo jeho účtu). Přijaté riziko slabšího hesla zmírňuje omezení pokusů a minimální práva dětského účtu.
+
+## ADR-009 Region eur3, projekt studijni-koutek
+
+2026-12-10 · přijato
+
+Firestore v multiregionu EU (eur3). ID projektu `studijni-koutek` (bez jmen a příjmení, adresa je veřejná).
+
+## ADR-010 Motivace a délka kvízů podle věku
+
+2026-12-10 · přijato
+
+Dítě B: hvězdička za správnou odpověď, žádný výsledek s nulou, bez procent, 5–8 otázek. Dítě A: hvězdičky podle procent (90/75/50 %), 10–15 otázek. Bez srovnání sourozenců a bez měření rychlosti.
+
+## ADR-011 Hlasové předčítání v první verzi
+
+2026-12-10 · přijato
+
+Web Speech API, dostupnost českého hlasu se zjišťuje za běhu. Bez hlasu zůstává aplikace plně použitelná.

@@ -1,0 +1,35 @@
+# Závislosti a sestavení
+node_modules/
+dist/
+build/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# Firebase
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+*-debug.log
+
+# Tajemství a lokální konfigurace – NIKDY necommitovat
+.env
+.env.*
+!.env.example
+service-account*.json
+*-adminsdk-*.json
+local/
+secrets/
+
+# Skutečná data rodiny (zálohy, exporty, importy z Edookitu)
+backups/
+exports/
+private-data/
+
+# Editor a systém
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db

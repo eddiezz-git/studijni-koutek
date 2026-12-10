@@ -1,0 +1,50 @@
+# Studijní koutek
+
+Rodinná vzdělávací aplikace (PWA) pro domácí přípravu dětí na školní výuku. Pracovní název projektu: Rodinný studijní prostor.
+
+Děti v aplikaci procvičují výpisky, kartičky a kvízy na tabletu, telefonu nebo počítači, i bez internetu. Rodič v rodičovském studiu spravuje učivo, schvaluje materiály a sleduje výsledky. Studijní materiály vznikají mimo aplikaci v Claude a do aplikace se importují jako JSON.
+
+## Stav
+
+Fáze 0 (analýza) je dokončena. Implementace začíná krokem 1a. Viz [docs/ROADMAP.md](docs/ROADMAP.md).
+
+## Základní principy
+
+- Provoz za 0 Kč měsíčně: Firebase Spark bez fakturace.
+- Žádné AI API v aplikaci. Obsah generuje rodič v Claude a importuje ho.
+- Oprávnění vynucují Firestore Security Rules, ne uživatelské rozhraní.
+- Žádné osobní údaje dětí ve zdrojovém kódu ani v historii Gitu.
+- Kompletní export dat do dokumentovaného JSON.
+
+## Technologie
+
+React + TypeScript + Vite, PWA (Workbox), Cloud Firestore, Firebase Authentication, Firebase Hosting, Web Speech API. Admin nástroje v Node.js s Firebase Admin SDK. Testy: Vitest, Firebase Emulator Suite, Playwright.
+
+## Struktura (cílová)
+
+```text
+apps/web/          PWA
+packages/schema/   Zod schémata a verze studijního balíčku
+packages/grading/  hodnocení odpovědí
+packages/practice/ výběr otázek, opakování, hvězdičky
+tools/admin/       lokální CLI rodiče (účty, claims, záloha, import)
+tools/mcp-server/  lokální MCP server (fáze 4)
+firebase/          pravidla, indexy, testy pravidel
+prompts/           prompty pro generování balíčků v Claude
+fixtures/          syntetická testovací data
+docs/              dokumentace
+```
+
+## Dokumentace
+
+| Dokument | Obsah |
+| --- | --- |
+| [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) | Funkční požadavky |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Technická architektura |
+| [docs/DATA_MODEL.md](docs/DATA_MODEL.md) | Datový model a formát balíčku |
+| [docs/EDOOKIT.md](docs/EDOOKIT.md) | Integrace se školním systémem |
+| [docs/SECURITY.md](docs/SECURITY.md) | Bezpečnost a ochrana údajů |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Plán vývoje |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | Architektonická rozhodnutí |
+| [CLAUDE.md](CLAUDE.md) | Instrukce pro Claude Code |
+| [CHANGELOG.md](CHANGELOG.md) | Historie změn |
