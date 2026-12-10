@@ -1,0 +1,62 @@
+/**
+ * Profiles registered on this device by a parent (ADR-008). Read before any
+ * sign-in, so nothing here comes from the database at that moment.
+ * Stored in localStorage: a few names and ids, no results or content.
+ */
+export interface DeviceProfile {
+  studentId: string;
+  displayName: string;
+  avatar: string;
+  grade: number;
+}
+
+export interface DeviceConfig {
+  familyId: string;
+  profiles: DeviceProfile[];
+}
+
+const KEY = "sk.device.v1";
+
+export function loadDevice(): DeviceConfig | null {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return null;
+    const cfg = JSON.parse(raw) as DeviceConfig;
+    return cfg.familyId && Array.isArray(cfg.profiles) ? cfg : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveDevice(cfg: DeviceConfig): void {
+  localStorage.setItem(KEY, JSON.stringify(cfg));
+}
+
+export function forgetDevice(): void {
+  localStorage.removeItem(KEY);
+}
+
+export function deviceId(): string {
+  const key = "sk.deviceId";
+  let id = localStorage.getItem(key);
+  if (!id) {
+    id = crypto.randomUUID();
+    localStorage.setItem(key, id);
+  }
+  return id;
+}
+
+export const AVATARS = ["🦊", "🦉", "🐢", "🐝", "🐬", "🦄", "🐼", "🐸"];
+
+export type ThemeChoice = "light" | "dark" | "system";
+
+export function loadTheme(): ThemeChoice {
+  const t = localStorage.getItem("sk.theme");
+  return t === "light" || t === "dark" ? t : "system";
+}
+
+export function applyTheme(t: ThemeChoice): void {
+  localStorage.setItem("sk.theme", t);
+  const dark = t === "dark" || (t === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+}

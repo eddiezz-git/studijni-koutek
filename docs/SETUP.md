@@ -53,7 +53,21 @@ npm run admin -- members      --family <rodina>
 - Heslo rodiče (min. 12 znaků) a PIN dítěte (6 číslic) se zadávají skrytě.
 - `--mode percent` = hvězdičky podle procent (starší dítě), `per-correct` = hvězdička za každou správnou odpověď (mladší dítě).
 
-## 5. Pravidelná správa
+## 5. Webová aplikace a hosting
+
+1. **Project settings → Your apps → Add app → Web** (bez Firebase Hosting setupu v průvodci). Hodnoty `apiKey`, `authDomain`, `projectId`, `appId` zapiš do `apps/web/.env.local` podle `.env.example` a nastav `VITE_USE_EMULATORS=false`.
+2. V Google Cloud konzoli (APIs & Services → Credentials) omez API klíč na HTTP referrery `https://studijni-koutek.web.app/*` a `https://studijni-koutek.firebaseapp.com/*`.
+3. Sestavení a nasazení:
+
+```bash
+npm run build
+npx firebase deploy --only hosting
+```
+
+4. Aplikace poběží na `https://studijni-koutek.web.app`. Na iPadu/iPhonu ji otevři v Safari → Sdílet → Přidat na plochu, a teprve potom se přihlas (oddělené úložiště, viz ARCHITECTURE.md).
+5. První spuštění na zařízení: přihlásí se rodič, vybere děti pro toto zařízení, uloží a odhlásí se. Pak se zobrazí výběr profilu.
+
+## 6. Pravidelná správa
 
 ```bash
 npm run admin -- backup  --family <rodina> --out ../zalohy/studijni-koutek-2026-12-10.json

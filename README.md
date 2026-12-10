@@ -6,7 +6,7 @@ Děti v aplikaci procvičují výpisky, kartičky a kvízy na tabletu, telefonu 
 
 ## Stav
 
-Fáze 0 je dokončena, kroky 1a (sdílené balíčky) a 1b (Security Rules, admin CLI) jsou napsané. Založení Firebase projektu: [docs/SETUP.md](docs/SETUP.md). Viz [docs/ROADMAP.md](docs/ROADMAP.md).
+Fáze 0 je dokončena, kroky 1a (sdílené balíčky), 1b (Security Rules, admin CLI) a 1c (PWA pro děti) jsou hotové a ověřené proti emulátoru. Založení Firebase projektu: [docs/SETUP.md](docs/SETUP.md). Viz [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Základní principy
 
@@ -28,7 +28,18 @@ npm run check        # typecheck + jednotkové testy
 npm run test:rules   # Security Rules v emulátoru (potřebuje Javu)
 ```
 
-Vyžaduje Node.js 22 nebo novější.
+Vyžaduje Node.js 22 nebo novější, pro emulátor Javu 21.
+
+Lokální vývoj aplikace proti emulátoru (bez skutečného Firebase):
+
+```bash
+cp apps/web/.env.example apps/web/.env.local   # VITE_USE_EMULATORS=true
+npm run emulators                               # 1. terminál
+FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099 npm run seed:dev   # 2. terminál
+npm run dev                                     # http://localhost:5173
+```
+
+Demo údaje: rodič `rodic@example.com` / `demo-heslo-1234`, Anna (4. třída) PIN `482915`, Bára (1. třída) PIN `739204`. V PowerShellu nastav proměnné přes `$env:FIRESTORE_EMULATOR_HOST="127.0.0.1:8080"`.
 
 ## Struktura (cílová)
 

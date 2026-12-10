@@ -31,7 +31,4 @@ export function init() {
   return { db: getFirestore(), auth: getAuth() };
 }
 
-/** Technical sign-in e-mail of a child account; never receives mail. */
-export function studentEmail(familyId: string, studentId: string): string {
-  return `${studentId}--${familyId}@deti.studijni-koutek.invalid`;
-}
+export { studentEmail } from "@sk/schema";

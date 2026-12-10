@@ -4,18 +4,23 @@
   "type": "module",
   "workspaces": [
     "packages/*",
-    "tools/*"
+    "tools/*",
+    "apps/*"
   ],
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p apps/web/tsconfig.json --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:rules": "firebase emulators:exec --only firestore --project demo-studijni-koutek \"vitest run --config vitest.rules.config.ts\"",
     "check": "npm run typecheck && npm test",
-    "admin": "npm run admin -w @sk/admin --"
+    "admin": "npm run admin -w @sk/admin --",
+    "dev": "npm run dev -w @sk/web",
+    "build": "npm run build -w @sk/web",
+    "emulators": "firebase emulators:start --only firestore,auth --project demo-studijni-koutek",
+    "seed:dev": "npm run seed:dev -w @sk/admin"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^4.0.1",

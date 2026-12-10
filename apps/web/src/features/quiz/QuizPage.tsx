@@ -1,0 +1,299 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import type { GradeResult, Response } from "@sk/grading";
+import type { AttemptAnswer, AttemptMode, ProgressDoc } from "@sk/schema";
+import { getProgress, saveAttempt, saveProgress, type Topic } from "../../data/repo";
+import { deviceId } from "../../device";
+import { speak, stopSpeaking, useVoice } from "../../speech";
+import { SpeakButton } from "../../ui/SpeakButton";
+import { useStudent } from "../library/student";
+import { clearDraft, loadDraft, saveDraft, type QuizDraft } from "./draft";
+import { REASON_TEXT, applyAttempt, buildQuiz, gradeItem, summarize, type QuizItem } from "./engine";
+
+const APP_VERSION = "0.1.0";
+
+export function QuizPage() {
+  const { topicId = "", mode: modeParam = "learn" } = useParams();
+  const { topics, familyId, studentId, profile, young } = useStudent();
+  const topic = topics?.find((t) => t.id === topicId);
+  const [setup, setSetup] = useState<{ draft: QuizDraft; items: QuizItem[]; progress: ProgressDoc | null } | null>(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!topic) return;
+    let cancelled = false;
+    (async () => {
+      const progress = await getProgress(familyId, studentId, topic.id);
+      const byId = new Map(topic.questions.map((q) => [q.id, q]));
+      if (modeParam === "pokracovat") {
+        const draft = await loadDraft(studentId, topic.id);
+        if (draft && draft.contentVersion === topic.contentVersion && draft.itemIds.every((id) => byId.has(id))) {
+          const items = draft.itemIds.map((id) => ({ question: byId.get(id)!, optionOrder: draft.optionOrders[id] }));
+          if (!cancelled) setSetup({ draft, items, progress });
+          return;
+        }
+        await clearDraft(studentId, topic.id); // content changed meanwhile: start again
+      }
+      const mode: AttemptMode = modeParam === "test" || modeParam === "mistakes" ? modeParam : "learn";
+      const limits = profile?.quiz ?? (young ? { min: 5, max: 8 } : { min: 10, max: 15 });
+      const plan = buildQuiz(topic.questions, progress, mode, limits);
+      if (!plan.items.length) return setError("Není co procvičovat.");
+      const draft: QuizDraft = {
+        id: crypto.randomUUID(),
+        topicId: topic.id,
+        contentVersion: topic.contentVersion,
+        mode,
+        itemIds: plan.items.map((i) => i.question.id),
+        optionOrders: Object.fromEntries(plan.items.filter((i) => i.optionOrder).map((i) => [i.question.id, i.optionOrder!])),
+        answers: [],
+        startedAt: new Date().toISOString(),
+        hintsUsed: 0,
+      };
+      if (!cancelled) setSetup({ draft, items: plan.items, progress });
+    })();
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [topic?.id, modeParam]);
+
+  if (!topics) return <main className="page muted">Načítám…</main>;
+  if (!topic) return <main className="page"><p>Téma nebylo nalezeno.</p><Link to="/">← Zpět</Link></main>;
+  if (error) return <main className="page"><p>{error}</p><Link to={`/tema/${topic.id}`}>← Zpět</Link></main>;
+  if (!setup) return <main className="page muted">Připravuji otázky…</main>;
+  return <QuizRunner key={setup.draft.id + modeParam} topic={topic} {...setup} familyId={familyId} studentId={studentId} young={young} rewardMode={profile?.rewardMode ?? (young ? "per-correct" : "percent")} />;
+}
+
+interface RunnerProps {
+  topic: Topic;
+  draft: QuizDraft;
+  items: QuizItem[];
+  progress: ProgressDoc | null;
+  familyId: string;
+  studentId: string;
+  young: boolean;
+  rewardMode: "percent" | "per-correct";
+}
+
+function QuizRunner({ topic, draft: initialDraft, items, progress, familyId, studentId, young, rewardMode }: RunnerProps) {
+  const navigate = useNavigate();
+  const voice = useVoice(topic.lang);
+  const [draft, setDraft] = useState(initialDraft);
+  const [feedback, setFeedback] = useState<{ result: GradeResult; answer: AttemptAnswer } | null>(null);
+  const [hint, setHint] = useState(false);
+  const [finished, setFinished] = useState(false);
+  const index = draft.answers.length;
+  const item = items[index];
+  const learn = draft.mode !== "test";
+
+  useEffect(() => {
+    if (young && item && voice && !feedback) speak(item.question.speech ?? item.question.prompt, voice);
+    return () => stopSpeaking();
+  }, [index, voice]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const submit = (response: Response) => {
+    if (!item || feedback) return;
+    const graded = gradeItem(item, response, hint);
+    if (learn) setFeedback(graded);
+    else commit(graded.answer);
+  };
+
+  const commit = (answer: AttemptAnswer) => {
+    const next = { ...draft, answers: [...draft.answers, answer], hintsUsed: draft.hintsUsed + (hint ? 1 : 0) };
+    setDraft(next);
+    setFeedback(null);
+    setHint(false);
+    if (next.answers.length === items.length) finish(next);
+    else void saveDraft(studentId, next);
+  };
+
+  const finish = (d: QuizDraft) => {
+    const finishedAt = new Date();
+    const summary = summarize(d.answers, rewardMode);
+    // Not awaited: offline the write waits in the Firestore queue (ADR-004).
+    saveAttempt(familyId, {
+      id: d.id,
+      studentId,
+      topicId: d.topicId,
+      contentVersion: d.contentVersion,
+      mode: d.mode,
+      startedAt: new Date(d.startedAt),
+      finishedAt,
+      answers: d.answers,
+      score: { correct: summary.correct, total: summary.total },
+      stars: summary.stars,
+      durationMs: finishedAt.getTime() - Date.parse(d.startedAt),
+      hintsUsed: d.hintsUsed,
+      deviceId: deviceId(),
+      appVersion: APP_VERSION,
+    }).catch((e: { code?: string }) => {
+      // Re-sent attempt that already exists: the rules deny the update; treat as saved.
+      if (e?.code !== "permission-denied") console.warn("Uložení pokusu selhalo", e);
+    });
+    void saveProgress(familyId, studentId, d.topicId, applyAttempt(progress, studentId, d.answers, summary.percent, finishedAt)).catch(() => undefined);
+    void clearDraft(studentId, d.topicId);
+    setFinished(true);
+  };
+
+  if (finished) return <Results topic={topic} answers={draft.answers} rewardMode={rewardMode} young={young} test={!learn} />;
+  if (!item) return null;
+
+  const q = item.question;
+  return (
+    <main className="page quiz">
+      <header className="topbar">
+        <button className="btn small ghost" onClick={() => navigate(`/tema/${topic.id}`)} aria-label="Přerušit">✕</button>
+        <div className="progress-bar" aria-label={`Otázka ${index + 1} z ${items.length}`}>
+          <span style={{ width: `${(index / items.length) * 100}%` }} />
+        </div>
+        <span className="muted">{index + 1}/{items.length}</span>
+      </header>
+
+      <section className="question">
+        <p className="prompt">{q.prompt}</p>
+        <SpeakButton text={q.speech ?? q.prompt} lang={topic.lang} large={young} />
+      </section>
+
+      {learn && q.hint && !feedback && (
+        hint ? <p className="hint-box">{q.hint}</p> : <button className="btn small ghost" onClick={() => setHint(true)}>Nápověda</button>
+      )}
+
+      <AnswerInput key={q.id} item={item} disabled={Boolean(feedback)} onSubmit={submit} young={young} lang={topic.lang} />
+
+      {feedback && (
+        <section className={`feedback ${feedback.result.outcome}`} role="status">
+          <strong>
+            {feedback.result.outcome === "correct" ? (young ? "Výborně! ⭐" : "Správně") : feedback.result.outcome === "review" ? "Tohle zkontroluje rodič" : "Ještě ne"}
+          </strong>
+          {feedback.result.outcome === "incorrect" && (
+            <>
+              {feedback.result.reason && REASON_TEXT[feedback.result.reason] && <p>{REASON_TEXT[feedback.result.reason]}</p>}
+              <p>Správně je: <b>{feedback.answer.expected}</b></p>
+            </>
+          )}
+          {q.explanation && feedback.result.outcome !== "correct" && <p className="muted">{q.explanation}</p>}
+          <button className="btn primary big" autoFocus onClick={() => commit(feedback.answer)}>
+            {index + 1 === items.length ? "Dokončit" : "Další"}
+          </button>
+        </section>
+      )}
+    </main>
+  );
+}
+
+function AnswerInput({ item, disabled, onSubmit, young, lang }: { item: QuizItem; disabled: boolean; onSubmit: (r: Response) => void; young: boolean; lang: string }) {
+  const q = item.question;
+  const [text, setText] = useState("");
+  const [multi, setMulti] = useState<Set<string>>(new Set());
+  const inputRef = useRef<HTMLInputElement>(null);
+  const options = useMemo(() => {
+    if (q.type !== "single-choice" && q.type !== "multi-choice") return [];
+    const order = item.optionOrder ?? q.options.map((o) => o.id);
+    return order.map((id) => q.options.find((o) => o.id === id)!).filter(Boolean);
+  }, [item, q]);
+
+  if (q.type === "true-false") {
+    return (
+      <div className="answers two">
+        <button className="answer" disabled={disabled} onClick={() => onSubmit({ kind: "boolean", value: true })}>{young ? "👍 Ano" : "Pravda"}</button>
+        <button className="answer" disabled={disabled} onClick={() => onSubmit({ kind: "boolean", value: false })}>{young ? "👎 Ne" : "Nepravda"}</button>
+      </div>
+    );
+  }
+  if (q.type === "single-choice") {
+    return (
+      <div className="answers">
+        {options.map((o) => (
+          <div key={o.id} className="answer-row">
+            <button className="answer" disabled={disabled} onClick={() => onSubmit({ kind: "choice", selected: [o.id] })}>{o.text}</button>
+            {young && <SpeakButton text={o.text} lang={lang} />}
+          </div>
+        ))}
+      </div>
+    );
+  }
+  if (q.type === "multi-choice") {
+    return (
+      <div className="answers">
+        <p className="muted">Vyber všechny správné možnosti.</p>
+        {options.map((o) => (
+          <button
+            key={o.id}
+            className={`answer ${multi.has(o.id) ? "selected" : ""}`}
+            aria-pressed={multi.has(o.id)}
+            disabled={disabled}
+            onClick={() => {
+              const next = new Set(multi);
+              if (next.has(o.id)) next.delete(o.id);
+              else next.add(o.id);
+              setMulti(next);
+            }}
+          >
+            {o.text}
+          </button>
+        ))}
+        <button className="btn primary big" disabled={disabled || multi.size === 0} onClick={() => onSubmit({ kind: "choice", selected: [...multi] })}>Hotovo</button>
+      </div>
+    );
+  }
+  const numeric = q.type === "numeric" || q.type === "quantity";
+  return (
+    <form
+      className="answers"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (text.trim()) onSubmit({ kind: "text", value: text });
+      }}
+    >
+      <input
+        ref={inputRef}
+        className="answer-input"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        disabled={disabled}
+        autoFocus
+        autoComplete="off"
+        autoCorrect="off"
+        autoCapitalize="off"
+        spellCheck={false}
+        lang={lang}
+        // Plain text keyboard on purpose: decimal keypads lack "-" and "/" on iOS.
+        inputMode="text"
+        placeholder={numeric ? (q.type === "quantity" ? "např. 1,5 m" : "číslo") : "odpověď"}
+        aria-label="Odpověď"
+      />
+      {q.type === "open" && <p className="muted">Odpověď zkontroluje rodič.</p>}
+      <button className="btn primary big" disabled={disabled || !text.trim()}>Odeslat</button>
+    </form>
+  );
+}
+
+function Results({ topic, answers, rewardMode, young, test }: { topic: Topic; answers: AttemptAnswer[]; rewardMode: "percent" | "per-correct"; young: boolean; test: boolean }) {
+  const navigate = useNavigate();
+  const s = summarize(answers, rewardMode);
+  const wrong = answers.filter((a) => a.outcome === "incorrect");
+  return (
+    <main className="page results center-text">
+      <p className="stars" aria-label={`${s.stars} hvězdiček`}>{"⭐".repeat(Math.min(s.stars, 12)) || "💪"}</p>
+      <h1>{young ? (s.correct === s.total ? "Všechno správně!" : "Hotovo, šikulko!") : `${s.correct} z ${s.total - s.review} správně`}</h1>
+      {!young && s.total - s.review > 0 && <p className="big-number">{s.percent} %</p>}
+      {s.review > 0 && <p className="muted">{s.review} {s.review === 1 ? "odpověď zkontroluje" : "odpovědi zkontroluje"} rodič.</p>}
+
+      {test && wrong.length > 0 && (
+        <ul className="review-list">
+          {wrong.map((a) => (
+            <li key={a.questionId}>
+              <p>{a.prompt}</p>
+              <p><span className="bad">{a.response || "—"}</span> → <span className="good">{a.expected}</span></p>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <div className="stack">
+        {wrong.length > 0 && <button className="btn primary big" onClick={() => navigate(`/tema/${topic.id}/kviz/mistakes`, { replace: true })}>Opravit chyby</button>}
+        <button className="btn big" onClick={() => navigate(`/tema/${topic.id}`, { replace: true })}>Zpět na téma</button>
+      </div>
+    </main>
+  );
+}

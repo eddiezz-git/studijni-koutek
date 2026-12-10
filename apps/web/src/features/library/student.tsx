@@ -1,0 +1,81 @@
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { getStudent, watchStudentTopics, type Student, type Topic } from "../../data/repo";
+import { loadDevice } from "../../device";
+
+interface StudentCtx {
+  familyId: string;
+  studentId: string;
+  profile: Student | null;
+  /** Younger child: bigger UI, read-aloud first, stars per correct answer. */
+  young: boolean;
+  displayName: string;
+  avatar: string;
+  topics: Topic[] | null;
+  topicsFromCache: boolean;
+  error: string;
+}
+
+const Ctx = createContext<StudentCtx | null>(null);
+
+export function StudentProvider({ familyId, studentId, children }: { familyId: string; studentId: string; children: ReactNode }) {
+  const [profile, setProfile] = useState<Student | null>(null);
+  const [topics, setTopics] = useState<Topic[] | null>(null);
+  const [fromCache, setFromCache] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    getStudent(familyId, studentId).then(setProfile, () => setProfile(null));
+    return watchStudentTopics(
+      familyId,
+      studentId,
+      (t, cache) => {
+        setTopics(t);
+        setFromCache(cache);
+      },
+      (e) => setError(e.message),
+    );
+  }, [familyId, studentId]);
+
+  const local = loadDevice()?.profiles.find((p) => p.studentId === studentId);
+  const young = profile ? profile.rewardMode === "per-correct" : (local?.grade ?? 9) <= 2;
+  useEffect(() => {
+    document.documentElement.dataset.age = young ? "young" : "older";
+  }, [young]);
+
+  return (
+    <Ctx.Provider
+      value={{
+        familyId,
+        studentId,
+        profile,
+        young,
+        displayName: profile?.displayName ?? local?.displayName ?? "",
+        avatar: profile?.avatar ?? local?.avatar ?? "🦊",
+        topics,
+        topicsFromCache: fromCache,
+        error,
+      }}
+    >
+      {children}
+    </Ctx.Provider>
+  );
+}
+
+export function useStudent(): StudentCtx {
+  const v = useContext(Ctx);
+  if (!v) throw new Error("useStudent outside StudentProvider");
+  return v;
+}
+
+export const SUBJECT_LABELS: Record<string, string> = {
+  matematika: "Matematika",
+  "cesky-jazyk": "Český jazyk",
+  cestina: "Český jazyk",
+  prvouka: "Prvouka",
+  prirodoveda: "Přírodověda",
+  vlastiveda: "Vlastivěda",
+  anglictina: "Angličtina",
+  "anglicky-jazyk": "Angličtina",
+};
+
+export const subjectLabel = (s: string) => SUBJECT_LABELS[s] ?? s.replace(/-/g, " ");

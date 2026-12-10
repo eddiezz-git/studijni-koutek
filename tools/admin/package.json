@@ -7,9 +7,11 @@
     "sk-admin": "./src/cli.ts"
   },
   "scripts": {
-    "admin": "tsx src/cli.ts"
+    "admin": "tsx src/cli.ts",
+    "seed:dev": "tsx src/seed-dev.ts"
   },
   "dependencies": {
+    "@sk/schema": "0.1.0",
     "firebase-admin": "^13.0.0",
     "tsx": "^4.19.0"
   }

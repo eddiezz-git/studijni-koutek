@@ -64,6 +64,12 @@ Firestore v multiregionu EU (eur3). ID projektu `studijni-koutek` (bez jmen a p�
 
 Dítě B: hvězdička za správnou odpověď, žádný výsledek s nulou, bez procent, 5–8 otázek. Dítě A: hvězdičky podle procent (90/75/50 %), 10–15 otázek. Bez srovnání sourozenců a bez měření rychlosti.
 
+## ADR-012 Směrování přes hash, profily zařízení v localStorage
+
+2026-12-11 · přijato
+
+Aplikace používá adresy typu `/#/tema/…` (HashRouter). Funguje offline z precache bez serverových přesměrování. Seznam profilů pro výběr na sdíleném zařízení (ID dítěte, jméno, avatar, ročník) ukládá rodič do localStorage; před přihlášením se tak nic nečte z databáze. Výsledky ani obsah v localStorage nejsou.
+
 ## ADR-011 Hlasové předčítání v první verzi
 
 2026-12-10 · přijato
