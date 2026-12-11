@@ -181,9 +181,9 @@ function QuizRunner({ topic, draft: initialDraft, items, progress, familyId, stu
   );
 }
 
-/** Text without letters or digits, e.g. an emoji picture. */
+/** Text without letters: an emoji picture or a number. Shown large, never read aloud (it would give the answer away). */
 export function isPicture(text: string): boolean {
-  return !/[\p{L}\p{N}]/u.test(text);
+  return !/\p{L}/u.test(text);
 }
 
 function AnswerInput({ item, disabled, onSubmit, young, lang }: { item: QuizItem; disabled: boolean; onSubmit: (r: Response) => void; young: boolean; lang: string }) {
@@ -206,7 +206,7 @@ function AnswerInput({ item, disabled, onSubmit, young, lang }: { item: QuizItem
     );
   }
   if (q.type === "single-choice") {
-    // Picture-only options (emoji): no read-aloud button, some voices would say the name.
+    // Picture or number options: no read-aloud button, the voice would say the answer.
     const pictures = options.every((o) => isPicture(o.text));
     return (
       <div className={`answers ${pictures ? "pictures" : ""}`}>
