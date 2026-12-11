@@ -181,6 +181,11 @@ function QuizRunner({ topic, draft: initialDraft, items, progress, familyId, stu
   );
 }
 
+/** Text without letters or digits, e.g. an emoji picture. */
+export function isPicture(text: string): boolean {
+  return !/[\p{L}\p{N}]/u.test(text);
+}
+
 function AnswerInput({ item, disabled, onSubmit, young, lang }: { item: QuizItem; disabled: boolean; onSubmit: (r: Response) => void; young: boolean; lang: string }) {
   const q = item.question;
   const [text, setText] = useState("");
@@ -201,14 +206,20 @@ function AnswerInput({ item, disabled, onSubmit, young, lang }: { item: QuizItem
     );
   }
   if (q.type === "single-choice") {
+    // Picture-only options (emoji): no read-aloud button, some voices would say the name.
+    const pictures = options.every((o) => isPicture(o.text));
     return (
-      <div className="answers">
-        {options.map((o) => (
-          <div key={o.id} className="answer-row">
-            <button className="answer" disabled={disabled} onClick={() => onSubmit({ kind: "choice", selected: [o.id] })}>{o.text}</button>
-            {young && <SpeakButton text={o.text} lang={lang} />}
-          </div>
-        ))}
+      <div className={`answers ${pictures ? "pictures" : ""}`}>
+        {options.map((o) =>
+          isPicture(o.text) ? (
+            <button key={o.id} className="answer picture" disabled={disabled} onClick={() => onSubmit({ kind: "choice", selected: [o.id] })}>{o.text}</button>
+          ) : (
+            <div key={o.id} className="answer-row">
+              <button className="answer" disabled={disabled} onClick={() => onSubmit({ kind: "choice", selected: [o.id] })}>{o.text}</button>
+              {young && <SpeakButton text={o.text} lang={lang} />}
+            </div>
+          ),
+        )}
       </div>
     );
   }
