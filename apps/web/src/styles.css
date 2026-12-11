@@ -67,8 +67,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .stack { display: flex; flex-direction: column; gap: 12px; }
 .row { display: flex; gap: 12px; }
 .row > * { flex: 1; }
-.row.center { justify-content: center; }
-.row.center > * { flex: 0 0 auto; }
+.row.centered { justify-content: center; }
+.row.centered > * { flex: 0 0 auto; }
+.row.centered:empty { display: none; }
 .muted { color: var(--muted); }
 .error { color: var(--bad); }
 .ok { color: var(--good); }

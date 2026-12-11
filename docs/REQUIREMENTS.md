@@ -38,7 +38,7 @@ Nadcházející písemky, domácí úkoly, předměty, výpisky, kartičky, kví
 
 ### Dítě B (1. třída)
 
-Velké ovládací prvky, krátká zadání, obrázkové úlohy, hlasové předčítání, jednoduché počítání, písmena a slabiky, čtení krátkých slov a vět, minimum textu, vizuální hodnocení.
+Velké ovládací prvky, krátká zadání, obrázkové úlohy, poslech u cizího jazyka, jednoduché počítání, písmena a slabiky, čtení krátkých slov a vět, minimum textu, vizuální hodnocení.
 
 ### Domovská stránka dítěte
 
@@ -48,7 +48,7 @@ Písemky, úkoly, doporučené procvičování, aktuální a naposledy procvičo
 
 - **Knihovna:** organizace podle dítěte, školního roku, ročníku, předmětu, celku, tématu a termínu. Vyhledávání, filtrování, řazení, karty i tabulka. Stavy: nadcházející, aktuální, proběhlé, archivované.
 - **Téma:** název, předmět, popis, jazyk, ročník, obtížnost, termín, výpisky, kartičky, řešené příklady, banka otázek, vazba na úkoly a známky, odkazy. Téma se dlouhodobě doplňuje a používá opakovaně.
-- **Kartičky:** otázka/odpověď, text a obrázek, slovíčka, předčítání, evidence zvládnutí, opakování nezvládnutých. Později spaced repetition.
+- **Kartičky:** otázka/odpověď, text a obrázek, slovíčka, poslech u cizího jazyka, evidence zvládnutí, opakování nezvládnutých. Později spaced repetition.
 
 ## 5. Kvízy
 
@@ -115,7 +115,7 @@ A4: příklady, pravopis, doplňovačky, testy, přehledy, kartičky k vystřiž
 - PWA: ikona, název, manifest, Service Worker, standalone, responzivita, obě orientace, dotyk, fotoaparát podle zařízení, offline, synchronizace, bezpečné aktualizace. Žádné nativní aplikace ani obchody.
 - Offline: výpisky, kartičky, kvízy, rozpracované testy, ukládání výsledků. Bezpečná synchronizace, řešení konfliktů, žádné duplicity, bezpečné odhlášení na sdíleném zařízení.
 - Rozhraní: světlý a tmavý režim, české rozhraní, anglické a dvojjazyčné materiály, kontrast, vlastní motiv a avatar dětí, ergonomie tabletu.
-- Hlas: předčítání zadání, odpovědí, textů a slovíček přes Web Speech API; aplikace funguje i bez hlasu.
+- Hlas: předčítání jen u cizích jazyků (poslech slovíček a vět) přes Web Speech API; české učivo se nepředčítá (ADR-013). Aplikace funguje i bez hlasu.
 
 ## 14. Bezpečnost, správa, testy, zálohy
 

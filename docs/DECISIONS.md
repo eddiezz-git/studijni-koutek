@@ -74,4 +74,10 @@ Aplikace používá adresy typu `/#/tema/…` (HashRouter). Funguje offline z pr
 
 2026-12-10 · přijato
 
-Web Speech API, dostupnost českého hlasu se zjišťuje za běhu. Bez hlasu zůstává aplikace plně použitelná.
+Web Speech API, dostupnost hlasu se zjišťuje za běhu. Bez hlasu zůstává aplikace plně použitelná. Rozsah zúžen v ADR-013.
+
+## ADR-013 Předčítání jen u cizích jazyků
+
+2026-12-11 · přijato, upravuje ADR-011
+
+Hlas čte jen obsah v angličtině (případně v němčině) kvůli poslechu. České učivo, výpisky, otázky ani kartičky se nepředčítají. Hlavní důvod je rozhodnutí rodiče: děti mají číst samy. U témat pro dítě, které ještě neumí číst, se počítá s pomocí rodiče nebo s otázkami postavenými na obrázcích (emoji) a poslechu cizího slova.

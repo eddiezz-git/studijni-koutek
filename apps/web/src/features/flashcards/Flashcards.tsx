@@ -53,7 +53,7 @@ export function Flashcards({ topic, progress, onProgress }: { topic: Topic; prog
             <span className="face">{flipped ? card.back : card.front}</span>
             <span className="hint muted">{flipped ? "" : "Klepni pro otočení"}</span>
           </button>
-          <div className="row center">
+          <div className="row centered">
             <SpeakButton text={flipped ? card.back : card.front} lang={flipped ? card.backLang ?? topic.lang : topic.lang} large={young} />
           </div>
           {flipped && (

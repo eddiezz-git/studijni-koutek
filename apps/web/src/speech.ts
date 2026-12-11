@@ -1,8 +1,16 @@
 import { useEffect, useState } from "react";
 
+/**
+ * Read-aloud is used only for foreign languages (listening practice), not for
+ * Czech study content (ADR-013).
+ */
+export function speechEnabled(lang: string): boolean {
+  return !lang.toLowerCase().startsWith("cs");
+}
+
 /** Best available voice for a language, or undefined (feature then hidden). */
 function pickVoice(lang: string): SpeechSynthesisVoice | undefined {
-  if (!("speechSynthesis" in window)) return undefined;
+  if (!speechEnabled(lang) || !("speechSynthesis" in window)) return undefined;
   const voices = speechSynthesis.getVoices();
   const prefix = lang.slice(0, 2).toLowerCase();
   const matching = voices.filter((v) => v.lang.toLowerCase().replace("_", "-").startsWith(prefix));
