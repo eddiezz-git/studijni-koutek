@@ -1,8 +1,9 @@
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import { loadDevice } from "./device";
 import { ParentLogin } from "./features/auth/ParentLogin";
 import { ProfilePicker } from "./features/auth/ProfilePicker";
 import { StudentHome } from "./features/library/StudentHome";
+import { StudentResults } from "./features/library/StudentResults";
 import { StudentProvider } from "./features/library/student";
 import { QuizPage } from "./features/quiz/QuizPage";
 import { Studio } from "./features/studio/Studio";
@@ -32,7 +33,9 @@ export function App() {
         <Routes>
           <Route path="/tema/:topicId" element={<TopicPage />} />
           <Route path="/tema/:topicId/kviz/:mode" element={<QuizPage />} />
-          <Route path="*" element={<StudentHome />} />
+          <Route path="/vysledky" element={<StudentResults />} />
+          <Route path="/" element={<StudentHome />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </StudentProvider>
     );

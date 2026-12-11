@@ -89,3 +89,13 @@ export async function listAttempts(familyId: string, studentId: string, topicId?
   const snap = await getDocs(q);
   return snap.docs.map((d) => d.data() as AttemptDoc);
 }
+
+/** All progress documents of a child, keyed by topic ID (home page records). */
+export async function listProgress(familyId: string, studentId: string): Promise<Record<string, ProgressDoc>> {
+  try {
+    const snap = await getDocs(collection(db, `${fam(familyId)}/students/${studentId}/progress`));
+    return Object.fromEntries(snap.docs.map((d) => [d.id, d.data() as ProgressDoc]));
+  } catch {
+    return {};
+  }
+}

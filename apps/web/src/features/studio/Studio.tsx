@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { NavLink, Route, Routes } from "react-router-dom";
+import { NavLink, Navigate, Route, Routes } from "react-router-dom";
 import { listStudents, type Student, type Topic } from "../../data/repo";
 import { watchAllTopics } from "../../data/studio";
 import { ImportPage } from "./ImportPage";
@@ -41,20 +41,27 @@ export function Studio({ familyId }: { familyId: string }) {
   return (
     <StudioProvider familyId={familyId}>
       <div className="studio">
-        <nav className="studio-nav" aria-label="Rodičovské studio">
-          <NavLink to="/" end>Přehled</NavLink>
-          <NavLink to="/ucivo">Učivo</NavLink>
-          <NavLink to="/import">Import</NavLink>
-          <NavLink to="/vysledky">Výsledky</NavLink>
-          <NavLink to="/nastaveni">Nastavení</NavLink>
-        </nav>
+        <header className="appbar">
+          <div className="appbar-inner">
+            <span className="brand"><span className="brand-logo" aria-hidden="true">📚</span><span className="brand-name">Studijní koutek</span></span>
+            <nav className="pill-nav studio-nav" aria-label="Rodičovské studio">
+              <NavLink to="/" end className="pill">🏠 Přehled</NavLink>
+              <NavLink to="/ucivo" className="pill">📚 Učivo</NavLink>
+              <NavLink to="/import" className="pill">📥 Import</NavLink>
+              <NavLink to="/vysledky" className="pill">🏆 Výsledky</NavLink>
+              <NavLink to="/nastaveni" className="pill">⚙️ Nastavení</NavLink>
+            </nav>
+            <span className="user-pill">🛡️ Rodič</span>
+          </div>
+        </header>
         <Routes>
           <Route path="/ucivo" element={<TopicsPage />} />
           <Route path="/ucivo/:topicId" element={<TopicDetail />} />
           <Route path="/import" element={<ImportPage />} />
           <Route path="/vysledky" element={<ResultsPage />} />
           <Route path="/nastaveni" element={<SettingsPage />} />
-          <Route path="*" element={<Overview />} />
+          <Route path="/" element={<Overview />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </div>
     </StudioProvider>
