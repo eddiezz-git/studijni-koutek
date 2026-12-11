@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { AVATARS, forgetDevice, loadDevice, saveDevice, type DeviceProfile } from "../../device";
 import { download, exportFamily } from "../../data/studio";
+import { auth } from "../../firebase";
 import { useSession } from "../../session";
 import { ThemeSwitch } from "../../ui/ThemeSwitch";
 import { PasswordsSection } from "./PasswordsSection";
@@ -19,7 +20,7 @@ export function SettingsPage() {
     const profiles: DeviceProfile[] = (students ?? [])
       .filter((s) => selected.has(s.id))
       .map((s, i) => ({ studentId: s.id, displayName: s.displayName, grade: s.grade, avatar: s.avatar ?? AVATARS[i % AVATARS.length]! }));
-    if (profiles.length) saveDevice({ familyId, profiles });
+    if (profiles.length) saveDevice({ familyId, profiles, parentEmail: auth.currentUser?.email ?? undefined });
     else forgetDevice();
     setSaved(true);
   };

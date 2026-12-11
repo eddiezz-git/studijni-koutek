@@ -13,6 +13,8 @@ export interface DeviceProfile {
 export interface DeviceConfig {
   familyId: string;
   profiles: DeviceProfile[];
+  /** Parent sign-in e-mail, so the account switcher only asks for the password. */
+  parentEmail?: string;
 }
 
 const KEY = "sk.device.v1";

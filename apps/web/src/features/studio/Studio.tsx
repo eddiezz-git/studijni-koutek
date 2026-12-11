@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import { NavLink, Navigate, Route, Routes } from "react-router-dom";
 import { listStudents, type Student, type Topic } from "../../data/repo";
 import { watchAllTopics } from "../../data/studio";
-import { AccountSwitcher } from "../../ui/AccountSwitcher";
+import { AccountBar } from "../../ui/AccountSwitcher";
 import { ImportPage } from "./ImportPage";
 import { Overview } from "./Overview";
 import { ResultsPage } from "./ResultsPage";
@@ -52,7 +52,7 @@ export function Studio({ familyId }: { familyId: string }) {
               <NavLink to="/vysledky" className="pill">🏆 Výsledky</NavLink>
               <NavLink to="/nastaveni" className="pill">⚙️ Nastavení</NavLink>
             </nav>
-            <AccountSwitcher current="parent" label="Rodič" icon="🛡️" />
+            <AccountBar current="parent" label="Rodič" icon="🛡️" role="Admin" />
           </div>
         </header>
         <Routes>

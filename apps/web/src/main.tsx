@@ -4,9 +4,11 @@ import { HashRouter } from "react-router-dom";
 import { App } from "./App";
 import { applyTheme, loadTheme } from "./device";
 import { SessionProvider } from "./session";
+import { captureInstallPrompt } from "./ui/install";
 import "./styles.css";
 
 applyTheme(loadTheme());
+captureInstallPrompt();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

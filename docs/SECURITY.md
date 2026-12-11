@@ -11,7 +11,7 @@ Aplikace pracuje s údaji nezletilých dětí. Oprávnění vynucují Firestore 
 
 - Účty dětí, claims a změnu hesla dítěte spravuje admin CLI (Admin SDK) na počítači rodiče.
 - Osobní zařízení dítěte: trvalé přihlášení.
-- Sdílený tablet a počítač: výběr profilu a heslo. Přepnutí na jiný účet (jiné dítě, rodič) z menu v hlavičce vždy odhlásí aktuální účet a nový účet se přihlašuje svým heslem. Seznam profilů pro výběr uloží rodič do zařízení při registraci; před přihlášením se z databáze nic nečte.
+- Sdílený tablet a počítač: výběr profilu a heslo. Přepnutí na jiný účet (jiné dítě, rodič) v hlavičce vyžaduje heslo vybraného účtu. Zařízení si pamatuje e-mail rodiče (ne heslo). Seznam profilů pro výběr uloží rodič do zařízení při registraci; před přihlášením se z databáze nic nečte.
 - Účet bez claims (např. založený cizí osobou přes veřejnou konfiguraci) nesmí mít žádný přístup. Vypnutí registrace v nastavení Auth ověřit.
 - Riziko hesla dítěte: 6 znaků je slabé heslo. Zmírnění: omezení pokusů ve Firebase Auth, dětský účet nemá právo měnit obsah, známky ani cizí data.
 

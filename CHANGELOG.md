@@ -6,6 +6,7 @@ Formát podle [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/).
 
 ### Přidáno
 
+- 2026-12-12: Hlavička účtu: jméno s tlačítkem Přepnout (okno s výběrem účtu a heslem), Odhlásit se a Do mobilu (rychlá instalace, kde ji prohlížeč nabízí, jinak návod pro Android, iPhone/iPad a počítač). Přihlášení rodiče s ikonou a předvyplněným e-mailem.
 - 2026-12-12: Přihlášení dětí heslem z klávesnice místo PINu (min. 6 znaků, písmena i číslice; ADR-014). Admin CLI `student:password` (`student:pin` zůstává jako alias). Menu Přepnout na v hlavičce dítěte i studia (jiné dítě, rodič, odhlášení). Rodič si mění heslo ve studiu. Výběr profilu obsahuje kartu Rodič.
 - 2026-12-12: Nový vzhled podle vzoru: modré barvy, hlavička s navigací, úvodní stránka staršího dítěte (statistiky, záložky Nadcházející/Proběhlé/Všechny, předměty, hledání, řazení, karty nebo tabulka, tlačítka Výpisky a Kvíz, rekord), stránka Moje výsledky, velké obrázkové karty pro mladší dítě, hlavička studia. Neznámé adresy vedou na úvod.
 - 2026-12-11: Kvíz: obrázkové možnosti (emoji) velké a bez předčítání. Předčítání jen u cizích jazyků (ADR-013). Oprava: tlačítka „Umím / Ještě neumím“ u kartiček byla mimo obrazovku kvůli kolizi tříd `row center` a `center`.

@@ -1,17 +1,22 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { loadDevice } from "../../device";
 import { authErrorText, useSession } from "../../session";
 
 export function ParentLogin({ firstRun = false }: { firstRun?: boolean }) {
   const { signInParent } = useSession();
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(() => loadDevice()?.parentEmail ?? "");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   return (
     <main className="page narrow">
-      <h1>Studijní koutek</h1>
+      <div className="center-text">
+        <div className="avatar big parent-avatar" aria-hidden="true">🛡️</div>
+        <h1>Rodič</h1>
+        <p className="muted">Rodičovské studio: učivo, import a výsledky dětí</p>
+      </div>
       {firstRun && <p className="muted">Toto zařízení ještě není nastavené. Přihlas se jako rodič a vyber, které děti ho budou používat.</p>}
       <form
         className="stack"

@@ -1,58 +1,139 @@
-import { useEffect, useRef } from "react";
+import { useState } from "react";
 import { loadDevice } from "../device";
-import { useSession } from "../session";
-
-/** Where the sign-in screen should continue after switching (signed-out routes in App.tsx). */
-function switchTarget(target: string): string {
-  return target === "parent" ? "#/rodic" : `#/prihlasit/${encodeURIComponent(target)}`;
-}
+import { authErrorText, useSession } from "../session";
+import { InstallButton } from "./InstallButton";
+import { Modal } from "./Modal";
 
 /**
- * Account menu in the header: switch to another child of this device or to
- * the parent. Switching signs the current account out; the next account
- * always signs in with its own password (ADR-014).
+ * Account area of the header: current account with "Přepnout", sign-out and
+ * "Do mobilu". Switching signs in the chosen account with its own password
+ * (ADR-014); a wrong password leaves the current account signed in.
  */
-export function AccountSwitcher({ current, label, icon }: { current: string; label: string; icon: string }) {
+export function AccountBar({ current, label, icon, role }: { current: string; label: string; icon: string; role: string }) {
   const { signOutAll } = useSession();
-  const ref = useRef<HTMLDetailsElement>(null);
-  const profiles = (loadDevice()?.profiles ?? []).filter((p) => p.studentId !== current);
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="appbar-user">
+      <span className="account-pill">
+        <span aria-hidden="true">{icon}</span> <strong>{label}</strong> <span className="muted small">({role})</span>
+        <span className="sep" aria-hidden="true" />
+        <button type="button" className="link-btn" onClick={() => setOpen(true)}>Přepnout</button>
+      </span>
+      <button className="btn small" onClick={() => signOutAll(false)}>Odhlásit se</button>
+      <InstallButton />
+      {open && <SwitchDialog current={current} onClose={() => setOpen(false)} />}
+    </div>
+  );
+}
 
-  useEffect(() => {
-    const close = (e: MouseEvent) => {
-      if (ref.current?.open && !ref.current.contains(e.target as Node)) ref.current.open = false;
-    };
-    document.addEventListener("click", close);
-    return () => document.removeEventListener("click", close);
-  }, []);
+interface Option {
+  id: string;
+  icon: string;
+  name: string;
+  role: string;
+  desc: string;
+}
 
-  const go = async (target: string | null) => {
-    if (ref.current) ref.current.open = false;
-    await signOutAll(false);
-    location.hash = target ? switchTarget(target) : "#/";
+function SwitchDialog({ current, onClose }: { current: string; onClose: () => void }) {
+  const { signInStudent, signInParent, signOutAll } = useSession();
+  const device = loadDevice();
+  const options: Option[] = [
+    ...(device?.profiles ?? []).map((p) => ({ id: p.studentId, icon: p.avatar, name: p.displayName, role: "Žák", desc: "Učení, kartičky, kvízy a přehled vlastních výsledků" })),
+    { id: "parent", icon: "🛡️", name: "Rodič", role: "Admin", desc: "Plný přístup a rodičovské studio pro učivo a výsledky" },
+  ];
+  const [chosen, setChosen] = useState(options.find((o) => o.id !== current)?.id ?? options[0]!.id);
+  const [email, setEmail] = useState(device?.parentEmail ?? "");
+  const [password, setPassword] = useState("");
+  const [show, setShow] = useState(false);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const needEmail = chosen === "parent" && !device?.parentEmail;
+
+  const submit = async () => {
+    if (!password || (chosen === "parent" && !email.trim())) return;
+    setBusy(true);
+    setError("");
+    try {
+      if (chosen === "parent") await signInParent(email.trim(), password);
+      else if (device) await signInStudent(device.familyId, chosen, password);
+      location.hash = "#/";
+      onClose();
+    } catch (e) {
+      setError(authErrorText(e));
+      setPassword("");
+      setBusy(false);
+    }
   };
 
   return (
-    <details className="switcher" ref={ref}>
-      <summary className="user-pill" aria-label={`Účet: ${label}. Přepnout účet`}>
-        <span aria-hidden="true">{icon}</span> {label} <span className="caret" aria-hidden="true">▾</span>
-      </summary>
-      <div className="menu" role="menu">
-        <p className="menu-title">Přepnout na</p>
-        {profiles.map((p) => (
-          <button key={p.studentId} role="menuitem" onClick={() => go(p.studentId)}>
-            <span aria-hidden="true">{p.avatar}</span> {p.displayName}
-          </button>
-        ))}
-        {current !== "parent" && (
-          <button role="menuitem" onClick={() => go("parent")}>
-            <span aria-hidden="true">🛡️</span> Rodič (admin)
-          </button>
+    <Modal
+      eyebrow="Přihlášení uživatele"
+      title="Kdo se právě učí nebo spravuje učivo?"
+      onClose={onClose}
+      footer={
+        <>
+          <button type="button" className="btn" onClick={() => signOutAll(false)}>Odhlásit se</button>
+          <button type="submit" form="switch-form" className="btn primary" disabled={busy || !password}>Přihlásit se</button>
+        </>
+      }
+    >
+      <form
+        id="switch-form"
+        className="stack"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void submit();
+        }}
+      >
+        <fieldset className="account-options">
+          <legend>Vyber účet:</legend>
+          {options.map((o) => (
+            <label key={o.id} className={`account-option ${chosen === o.id ? "on" : ""}`}>
+              <input
+                type="radio"
+                name="account"
+                value={o.id}
+                checked={chosen === o.id}
+                onChange={() => {
+                  setChosen(o.id);
+                  setError("");
+                  setPassword("");
+                }}
+              />
+              <span>
+                <span className="opt-name"><span aria-hidden="true">{o.icon}</span> {o.name} ({o.role}){o.id === current && <span className="tag-now">teď přihlášen</span>}</span>
+                <span className="opt-desc">{o.desc}</span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+        {needEmail && (
+          <label className="field">
+            <span>E-mail rodiče</span>
+            <input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          </label>
         )}
-        <hr />
-        <button role="menuitem" onClick={() => go(null)}>
-          <span aria-hidden="true">🚪</span> Odhlásit se
-        </button>
-      </div>
-    </details>
+        {!needEmail && <input type="text" name="username" autoComplete="username" value={chosen === "parent" ? email : options.find((o) => o.id === chosen)?.name ?? ""} readOnly hidden />}
+        <label className="field">
+          <span>Heslo</span>
+          <span className="muted small">Zadej heslo pro vybraný účet.</span>
+          <div className="password-row">
+            <input
+              type={show ? "text" : "password"}
+              autoComplete="current-password"
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck={false}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              aria-label="Heslo"
+              autoFocus
+            />
+            <button type="button" className="btn" onClick={() => setShow(!show)} aria-pressed={show}>{show ? "Skrýt" : "Zobrazit"}</button>
+          </div>
+        </label>
+        {error && <p className="error">{error}</p>}
+      </form>
+    </Modal>
   );
 }

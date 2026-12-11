@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { NavLink } from "react-router-dom";
-import { AccountSwitcher } from "../../ui/AccountSwitcher";
+import { AccountBar } from "../../ui/AccountSwitcher";
 import { useStudent } from "./student";
 
 /** App header for a child: brand, main navigation, profile and sign-out. */
@@ -17,9 +17,7 @@ export function StudentShell({ children, attempts }: { children: ReactNode; atte
               <NavLink to="/vysledky" className="pill">🏆 Výsledky{attempts ? <span className="count">{attempts}</span> : null}</NavLink>
             </nav>
           )}
-          <div className="appbar-user">
-            <AccountSwitcher current={studentId} label={displayName} icon={avatar} />
-          </div>
+          <AccountBar current={studentId} label={displayName} icon={avatar} role="Žák" />
         </div>
       </header>
       {children}
