@@ -48,7 +48,7 @@ Edookit nemá veřejné API pro rodiče. Lokální MCP server čte portál a je 
 
 ## ADR-008 Přihlášení dětí: profil + PIN
 
-2026-12-10 · přijato
+2026-12-10 · přijato, nahrazeno ADR-014
 
 Dítě A má vlastní zařízení s trvalým přihlášením. Na sdíleném tabletu a počítači si dítě vybere profil a zadá 6místný PIN (heslo jeho účtu). Přijaté riziko slabšího hesla zmírňuje omezení pokusů a minimální práva dětského účtu.
 
@@ -81,3 +81,11 @@ Web Speech API, dostupnost hlasu se zjišťuje za běhu. Bez hlasu zůstává ap
 2026-12-11 · přijato, upravuje ADR-011
 
 Hlas čte jen obsah v angličtině (případně v němčině) kvůli poslechu. České učivo, výpisky, otázky ani kartičky se nepředčítají. Hlavní důvod je rozhodnutí rodiče: děti mají číst samy. U témat pro dítě, které ještě neumí číst, se počítá s pomocí rodiče nebo s otázkami postavenými na obrázcích (emoji) a poslechu cizího slova.
+
+## ADR-014 Heslo dítěte z klávesnice, přepínání účtů
+
+2026-12-12 · přijato, nahrazuje PIN z ADR-008
+
+Dítě se přihlašuje heslem z klávesnice: alespoň 6 znaků, aspoň jedno písmeno a jedna číslice, bez mezer. Pravidlo je v `@sk/schema` (`childPasswordProblem`) a kontroluje ho admin CLI (`student:password`, `student:add`). Heslo dítěte mění rodič jen přes admin CLI, protože prohlížeč nemá oprávnění měnit cizí účet a Cloud Functions na tarifu Spark nejsou. Rodič mění své heslo ve studiu (Nastavení → Hesla) po ověření současného hesla.
+
+V hlavičce každého účtu je menu Přepnout na: další děti z tohoto zařízení, Rodič (admin), Odhlásit se. Přepnutí odhlásí aktuální účet (bez mazání mezipaměti) a otevře přihlášení vybraného účtu. Žádný účet se nepřihlásí bez svého hesla.

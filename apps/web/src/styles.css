@@ -129,12 +129,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .profile-card .name { font-size: 1.3em; font-weight: 600; }
 .avatar.big { font-size: 72px; }
 
-.pin-dots { display: flex; justify-content: center; gap: 14px; margin: 8px 0; }
-.dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--accent); }
-.dot.on { background: var(--accent); }
-.pinpad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 320px; margin: 0 auto; width: 100%; }
-.key { min-height: 72px; font-size: 1.6em; border-radius: 20px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; }
-.key.ghost { background: transparent; border-color: transparent; }
 
 .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
 .chip { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); white-space: nowrap; cursor: pointer; font-weight: 600; }
@@ -362,3 +356,29 @@ table.data .center-cell, .center-cell { text-align: center; }
   table.topics .actions { flex-direction: column; }
   .hero h1 { font-size: 1.35em; }
 }
+
+/* Přepínání účtů a přihlášení heslem */
+.switcher { position: relative; }
+.switcher > summary { list-style: none; cursor: pointer; user-select: none; }
+.switcher > summary::-webkit-details-marker { display: none; }
+.caret { font-size: 0.8em; }
+.switcher .menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; min-width: 220px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 10px 30px rgb(15 23 42 / 0.15); padding: 6px; display: flex; flex-direction: column; }
+.switcher .menu button { min-height: 44px; border: 0; background: transparent; text-align: left; padding: 0 12px; border-radius: 10px; display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 600; color: var(--text); }
+.switcher .menu button:hover { background: var(--surface-2); }
+.menu-title { margin: 6px 12px 4px; font-size: 0.75em; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+.switcher .menu hr { border: 0; border-top: 1px solid var(--line); margin: 6px 4px; width: auto; }
+.profile-card { text-decoration: none; color: inherit; box-shadow: var(--shadow); }
+.profile-card:hover { border-color: var(--accent); }
+.profile-card.parent { border-style: dashed; }
+.center-brand { justify-content: center; margin: 8px 0 0; }
+.login-form { text-align: left; }
+.password-row { display: flex; gap: 8px; }
+.password-row input { flex: 1; min-height: var(--tap); border: 2px solid var(--line); border-radius: 12px; padding: 0 14px; background: var(--surface); font-size: 1.15em; letter-spacing: 0.05em; }
+.password-row input:focus { outline: none; border-color: var(--accent); }
+.btn.eye { min-width: var(--tap); padding: 0; font-size: 1.2em; }
+h3.sub { margin: 8px 0 0; font-size: 1em; font-weight: 800; }
+.cmd { display: block; font: 13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; white-space: pre-wrap; word-break: break-all; margin: 0; }
+.cmd-row { display: grid; grid-template-columns: 1fr auto; gap: 6px 8px; align-items: center; }
+.cmd-row .cmd { grid-column: 1 / -1; grid-row: 2; }
+.cmd-name { font-weight: 700; }
+@media (max-width: 700px) { .cmd-row { grid-template-columns: 1fr auto; } .cmd-row .cmd { grid-column: 1 / -1; grid-row: 2; } }

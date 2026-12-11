@@ -22,6 +22,7 @@ export function App() {
     content = (
       <Routes>
         <Route path="/rodic" element={<ParentLogin />} />
+        <Route path="/prihlasit/:studentId" element={loadDevice() ? <ProfilePicker /> : <ParentLogin firstRun />} />
         <Route path="*" element={loadDevice() ? <ProfilePicker /> : <ParentLogin firstRun />} />
       </Routes>
     );

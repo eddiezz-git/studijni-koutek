@@ -1,12 +1,11 @@
 import type { ReactNode } from "react";
 import { NavLink } from "react-router-dom";
-import { useSession } from "../../session";
+import { AccountSwitcher } from "../../ui/AccountSwitcher";
 import { useStudent } from "./student";
 
 /** App header for a child: brand, main navigation, profile and sign-out. */
 export function StudentShell({ children, attempts }: { children: ReactNode; attempts?: number }) {
-  const { displayName, avatar, young } = useStudent();
-  const { signOutAll } = useSession();
+  const { displayName, avatar, young, studentId } = useStudent();
   return (
     <>
       <header className="appbar">
@@ -19,8 +18,7 @@ export function StudentShell({ children, attempts }: { children: ReactNode; atte
             </nav>
           )}
           <div className="appbar-user">
-            <span className="user-pill"><span aria-hidden="true">{avatar}</span> {displayName}</span>
-            <button className="btn small" onClick={() => signOutAll(false)}>Odhlásit se</button>
+            <AccountSwitcher current={studentId} label={displayName} icon={avatar} />
           </div>
         </div>
       </header>

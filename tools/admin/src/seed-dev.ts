@@ -22,8 +22,8 @@ async function user(email: string, password: string, claims: Record<string, stri
 }
 
 const parentUid = await user("rodic@example.com", "demo-heslo-1234", { role: "parent", familyId: FAMILY });
-const aUid = await user(studentEmail(FAMILY, "student-a"), "482915", { role: "student", familyId: FAMILY, studentId: "student-a" }, "Anna");
-const bUid = await user(studentEmail(FAMILY, "student-b"), "739204", { role: "student", familyId: FAMILY, studentId: "student-b" }, "Bára");
+const aUid = await user(studentEmail(FAMILY, "student-a"), "anna482", { role: "student", familyId: FAMILY, studentId: "student-a" }, "Anna");
+const bUid = await user(studentEmail(FAMILY, "student-b"), "bara739", { role: "student", familyId: FAMILY, studentId: "student-b" }, "Bára");
 
 await db.doc(`families/${FAMILY}`).set({ name: "Demo rodina", subjects: [], createdAt: FieldValue.serverTimestamp() });
 await db.doc(`families/${FAMILY}/members/${parentUid}`).set({ role: "parent", email: "rodic@example.com" });
@@ -69,5 +69,5 @@ const t = young.data.topics[0]!;
 await db.doc(`families/${FAMILY}/topics/${t.externalKey}`).set({ ...packageTopicToDoc(t, young.data, ["student-b"], now), status: "approved", updatedAt: FieldValue.serverTimestamp() });
 await db.doc(`families/${FAMILY}/topics/koncept-ke-schvaleni`).set({ ...packageTopicToDoc(t, young.data, ["student-b"], now), title: "Koncept (nemá být vidět)", updatedAt: FieldValue.serverTimestamp() });
 
-console.log(`Demo data: rodina "${FAMILY}", rodič rodic@example.com / demo-heslo-1234, Anna PIN 482915, Bára PIN 739204.`);
+console.log(`Demo data: rodina "${FAMILY}", rodič rodic@example.com / demo-heslo-1234, Anna heslo anna482, Bára heslo bara739.`);
 process.exit(0);

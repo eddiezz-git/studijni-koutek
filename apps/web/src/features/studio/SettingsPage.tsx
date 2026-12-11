@@ -3,6 +3,7 @@ import { AVATARS, forgetDevice, loadDevice, saveDevice, type DeviceProfile } fro
 import { download, exportFamily } from "../../data/studio";
 import { useSession } from "../../session";
 import { ThemeSwitch } from "../../ui/ThemeSwitch";
+import { PasswordsSection } from "./PasswordsSection";
 import { useStudio } from "./Studio";
 
 export function SettingsPage() {
@@ -50,6 +51,8 @@ export function SettingsPage() {
         <button className="btn primary" onClick={save} disabled={!students}>Uložit nastavení zařízení</button>
         {saved && <p className="ok">Uloženo. Po odhlášení se zobrazí výběr profilu.</p>}
       </section>
+
+      <PasswordsSection familyId={familyId} students={students ?? []} />
 
       <section className="card stack">
         <h2>Záloha</h2>

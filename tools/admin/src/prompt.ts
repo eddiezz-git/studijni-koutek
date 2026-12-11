@@ -1,4 +1,5 @@
 import { createInterface, type Interface } from "node:readline";
+import { childPasswordProblem } from "@sk/schema";
 
 // One shared reader for the whole process. Separate readline instances lose
 // buffered input when stdin is piped, and an unanswered prompt would let the
@@ -64,19 +65,18 @@ export async function confirm(question: string): Promise<boolean> {
   return a === "ano" || a === "a" || a === "y" || a === "yes";
 }
 
-export function checkPin(pin: string): void {
-  if (!/^\d{6}$/.test(pin)) throw new Error("PIN musí mít přesně 6 číslic.");
-  if (/^(\d)\1{5}$/.test(pin) || "0123456789".includes(pin) || "9876543210".includes(pin)) {
-    throw new Error("PIN je příliš jednoduchý (stejné číslice nebo řada).");
-  }
+/** Child password: min. 6 characters, letters and digits (ADR-014). */
+export function checkChildPassword(password: string): void {
+  const problem = childPasswordProblem(password);
+  if (problem) throw new Error(problem);
 }
 
-export async function askPin(): Promise<string> {
-  const pin = await askHidden("PIN (6 číslic): ");
-  checkPin(pin);
-  const again = await askHidden("PIN znovu: ");
-  if (again !== pin) throw new Error("PINy se neshodují.");
-  return pin;
+export async function askChildPassword(): Promise<string> {
+  const pw = await askHidden("Heslo dítěte (min. 6 znaků, písmena i číslice): ");
+  checkChildPassword(pw);
+  const again = await askHidden("Heslo znovu: ");
+  if (again !== pw) throw new Error("Hesla se neshodují.");
+  return pw;
 }
 
 export async function askPassword(): Promise<string> {

@@ -39,7 +39,7 @@ FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:909
 npm run dev                                     # http://localhost:5173
 ```
 
-Demo údaje: rodič `rodic@example.com` / `demo-heslo-1234`, Anna (4. třída) PIN `482915`, Bára (1. třída) PIN `739204`. V PowerShellu nastav proměnné přes `$env:FIRESTORE_EMULATOR_HOST="127.0.0.1:8080"`.
+Demo údaje: rodič `rodic@example.com` / `demo-heslo-1234`, Anna (4. třída) heslo `anna482`, Bára (1. třída) heslo `bara739`. V PowerShellu nastav proměnné přes `$env:FIRESTORE_EMULATOR_HOST="127.0.0.1:8080"`.
 
 ## Struktura (cílová)
 

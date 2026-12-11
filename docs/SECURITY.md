@@ -7,13 +7,13 @@ Aplikace pracuje s údaji nezletilých dětí. Oprávnění vynucují Firestore 
 | Účet | Přihlášení | Claims |
 | --- | --- | --- |
 | Rodič | Skutečný e-mail, silné heslo | `role: "parent"`, `familyId` |
-| Dítě | Technický e-mail (nikam se neposílá) a 6místný PIN jako heslo | `role: "student"`, `familyId`, `studentId` |
+| Dítě | Technický e-mail (nikam se neposílá) a heslo z klávesnice (min. 6 znaků, písmena i číslice) | `role: "student"`, `familyId`, `studentId` |
 
-- Účty dětí, claims a reset PINu spravuje admin CLI (Admin SDK) na počítači rodiče.
+- Účty dětí, claims a změnu hesla dítěte spravuje admin CLI (Admin SDK) na počítači rodiče.
 - Osobní zařízení dítěte: trvalé přihlášení.
-- Sdílený tablet a počítač: výběr profilu a PIN. Seznam profilů pro výběr uloží rodič do zařízení při registraci; před přihlášením se z databáze nic nečte.
+- Sdílený tablet a počítač: výběr profilu a heslo. Přepnutí na jiný účet (jiné dítě, rodič) z menu v hlavičce vždy odhlásí aktuální účet a nový účet se přihlašuje svým heslem. Seznam profilů pro výběr uloží rodič do zařízení při registraci; před přihlášením se z databáze nic nečte.
 - Účet bez claims (např. založený cizí osobou přes veřejnou konfiguraci) nesmí mít žádný přístup. Vypnutí registrace v nastavení Auth ověřit.
-- Riziko PINu: 6 číslic je slabé heslo. Zmírnění: omezení pokusů ve Firebase Auth, dětský účet nemá právo měnit obsah, známky ani cizí data.
+- Riziko hesla dítěte: 6 znaků je slabé heslo. Zmírnění: omezení pokusů ve Firebase Auth, dětský účet nemá právo měnit obsah, známky ani cizí data.
 
 ## Pravidla (zásady)
 

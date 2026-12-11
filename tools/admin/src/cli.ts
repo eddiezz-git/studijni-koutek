@@ -5,7 +5,7 @@ import { parseArgs } from "node:util";
 import { FieldValue } from "firebase-admin/firestore";
 import { exportFamily, importBackup, parseBackup } from "./backup.js";
 import { init, projectId, studentEmail, usingEmulator } from "./firebase.js";
-import { askPassword, askPin, confirm } from "./prompt.js";
+import { askChildPassword, askPassword, confirm } from "./prompt.js";
 
 const HELP = `Studijní koutek – správa (běží jen lokálně, Admin SDK)
 
@@ -14,8 +14,8 @@ Použití: npm run admin -- <příkaz> [volby]
   family:init   --family <id> --name <název>
   parent:add    --family <id> --email <e-mail>          (heslo se zadá skrytě)
   student:add   --family <id> --student <id> --name <jméno> --grade <ročník> --mode <percent|per-correct>
-                                                        (PIN se zadá skrytě)
-  student:pin   --family <id> --student <id>            (nový PIN)
+                                                        (heslo dítěte se zadá skrytě)
+  student:password --family <id> --student <id>         (nové heslo dítěte; staré jméno student:pin)
   members       --family <id>
   backup        --family <id> --out <soubor.json>
   restore       --file <soubor.json> [--overwrite]
@@ -89,8 +89,8 @@ async function main() {
       const mode = need(v.mode, "mode");
       if (mode !== "percent" && mode !== "per-correct") throw new Error("--mode musí být percent nebo per-correct.");
       if (!(await db.doc(`families/${family}`).get()).exists) throw new Error(`Rodina ${family} neexistuje.`);
-      const pin = await askPin();
-      const user = await auth.createUser({ email: studentEmail(family, student), password: pin, displayName: name });
+      const password = await askChildPassword();
+      const user = await auth.createUser({ email: studentEmail(family, student), password, displayName: name });
       await auth.setCustomUserClaims(user.uid, { role: "student", familyId: family, studentId: student });
       const quiz = mode === "per-correct" ? { min: 5, max: 8 } : { min: 10, max: 15 };
       await db.doc(`families/${family}/students/${student}`).set({
@@ -105,14 +105,15 @@ async function main() {
       break;
     }
 
+    case "student:password":
     case "student:pin": {
       const family = need(v.family, "family", ID);
       const student = need(v.student, "student", ID);
       const user = await auth.getUserByEmail(studentEmail(family, student));
-      const pin = await askPin();
-      await auth.updateUser(user.uid, { password: pin });
+      const password = await askChildPassword();
+      await auth.updateUser(user.uid, { password });
       await auth.revokeRefreshTokens(user.uid);
-      console.log("PIN změněn, dítě se musí znovu přihlásit.");
+      console.log("Heslo změněno. Dítě se musí na svých zařízeních znovu přihlásit.");
       break;
     }
 

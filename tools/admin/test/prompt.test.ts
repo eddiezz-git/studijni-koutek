@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { checkPin } from "../src/prompt.js";
+import { checkChildPassword } from "../src/prompt.js";
 
-describe("checkPin", () => {
-  it("accepts a 6-digit PIN", () => {
-    expect(() => checkPin("482915")).not.toThrow();
+describe("checkChildPassword", () => {
+  it.each(["les123", "Tonicka7"])("accepts %s", (pw) => {
+    expect(() => checkChildPassword(pw)).not.toThrow();
   });
-  it.each(["12345", "1234567", "abcdef", "111111", "123456", "654321", "345678"])("rejects %s", (pin) => {
-    expect(() => checkPin(pin)).toThrow();
+  it.each(["482915", "abcdef", "ab1", "les 123"])("rejects %s", (pw) => {
+    expect(() => checkChildPassword(pw)).toThrow();
   });
 });

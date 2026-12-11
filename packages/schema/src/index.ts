@@ -5,3 +5,4 @@ export * from "./package.js";
 export * from "./migrate.js";
 export * from "./validate.js";
 export * from "./docs.js";
+export * from "./password.js";

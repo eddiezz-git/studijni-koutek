@@ -50,7 +50,7 @@ npm run admin -- members      --family <rodina>
 ```
 
 - ID rodiny a dětí: malá písmena bez diakritiky, číslice, pomlčka (např. `rodina`, `dite-a`). Ukládají se jen ve Firebase, ne v repozitáři.
-- Heslo rodiče (min. 12 znaků) a PIN dítěte (6 číslic) se zadávají skrytě.
+- Heslo rodiče (min. 12 znaků) a heslo dítěte (min. 6 znaků, písmena i číslice) se zadávají skrytě.
 - `--mode percent` = hvězdičky podle procent (starší dítě), `per-correct` = hvězdička za každou správnou odpověď (mladší dítě).
 
 ## 5. Webová aplikace a hosting
@@ -72,7 +72,7 @@ npx firebase deploy --only hosting
 ```bash
 npm run admin -- backup  --family <rodina> --out ../zalohy/studijni-koutek-2026-12-10.json
 npm run admin -- usage   --family <rodina>
-npm run admin -- student:pin --family <rodina> --student <id-dítěte>
+npm run admin -- student:password --family <rodina> --student <id-dítěte>
 npm run admin -- restore --file ../zalohy/<soubor>.json
 ```
 
