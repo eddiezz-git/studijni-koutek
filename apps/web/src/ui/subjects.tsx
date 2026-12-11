@@ -10,6 +10,13 @@ const META: Record<string, { icon: string; tone: string }> = {
   vlastiveda: { icon: "🏰", tone: "amber" },
   "anglicky-jazyk": { icon: "🔤", tone: "violet" },
   anglictina: { icon: "🔤", tone: "violet" },
+  "anglictina-navic": { icon: "🔤", tone: "violet" },
+  "hudebni-vychova": { icon: "🎵", tone: "teal" },
+  "vytvarna-vychova": { icon: "🎨", tone: "amber" },
+  "telesna-vychova": { icon: "🤸", tone: "green" },
+  "pracovni-cinnosti": { icon: "🛠️", tone: "gray" },
+  informatika: { icon: "💻", tone: "blue" },
+  "osobnostni-a-socialni-vychova": { icon: "🤝", tone: "red" },
 };
 
 export function subjectMeta(subject: string): { label: string; icon: string; tone: string } {

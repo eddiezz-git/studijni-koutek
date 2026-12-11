@@ -49,7 +49,7 @@ Zjištění:
 ## Pracovní postup (varianta A, fáze 2)
 
 1. Claude načte písemky a úkoly všech dětí přes MCP.
-2. Vytvoří JSON se školními položkami (formát `rsp.school`, bude definován v `packages/schema`).
+2. Vytvoří JSON se školními položkami (formát `rsp.school` v `packages/schema/src/school.ts`; verze 1 obsahuje známky, nástroj `portal_grades_export`, ADR-015).
 3. Rodič ho importuje v rodičovském studiu; deduplikace podle ID Edookitu.
 4. Pro vybranou písemku rodič přidá podklady a Claude vytvoří studijní balíček (`rsp.package`) s `examRef.edookitId`.
 

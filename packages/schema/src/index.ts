@@ -6,3 +6,4 @@ export * from "./migrate.js";
 export * from "./validate.js";
 export * from "./docs.js";
 export * from "./password.js";
+export * from "./school.js";

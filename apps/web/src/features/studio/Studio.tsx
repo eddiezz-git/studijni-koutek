@@ -3,6 +3,7 @@ import { NavLink, Navigate, Route, Routes } from "react-router-dom";
 import { listStudents, type Student, type Topic } from "../../data/repo";
 import { watchAllTopics } from "../../data/studio";
 import { AccountBar } from "../../ui/AccountSwitcher";
+import { GradesPage } from "./GradesPage";
 import { ImportPage } from "./ImportPage";
 import { Overview } from "./Overview";
 import { ResultsPage } from "./ResultsPage";
@@ -50,6 +51,7 @@ export function Studio({ familyId }: { familyId: string }) {
               <NavLink to="/ucivo" className="pill">📚 Učivo</NavLink>
               <NavLink to="/import" className="pill">📥 Import</NavLink>
               <NavLink to="/vysledky" className="pill">🏆 Výsledky</NavLink>
+              <NavLink to="/znamky" className="pill">📊 Známky</NavLink>
               <NavLink to="/nastaveni" className="pill">⚙️ Nastavení</NavLink>
             </nav>
             <AccountBar current="parent" label="Rodič" icon="🛡️" role="Admin" />
@@ -60,6 +62,7 @@ export function Studio({ familyId }: { familyId: string }) {
           <Route path="/ucivo/:topicId" element={<TopicDetail />} />
           <Route path="/import" element={<ImportPage />} />
           <Route path="/vysledky" element={<ResultsPage />} />
+          <Route path="/znamky" element={<GradesPage />} />
           <Route path="/nastaveni" element={<SettingsPage />} />
           <Route path="/" element={<Overview />} />
           <Route path="*" element={<Navigate to="/" replace />} />

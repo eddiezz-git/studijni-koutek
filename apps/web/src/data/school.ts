@@ -1,0 +1,54 @@
+// School data imported from Edookit (rsp.school): grades in families/{f}/students/{s}/school.
+import { gradeDocId, type SchoolGrade, type SchoolGradeDoc } from "@sk/schema";
+import { collection, doc, getDocs, query, where, writeBatch } from "firebase/firestore";
+import { db } from "../firebase";
+
+export type Grade = SchoolGradeDoc & { id: string };
+
+const schoolCol = (familyId: string, studentId: string) => collection(db, `families/${familyId}/students/${studentId}/school`);
+
+export async function listGrades(familyId: string, studentId: string): Promise<Grade[]> {
+  try {
+    const snap = await getDocs(query(schoolCol(familyId, studentId), where("kind", "==", "grade")));
+    return snap.docs
+      .map((d) => ({ id: d.id, ...(d.data() as SchoolGradeDoc) }))
+      .sort((a, b) => b.date.localeCompare(a.date) || b.edookitId.localeCompare(a.edookitId));
+  } catch {
+    return []; // offline and not cached yet
+  }
+}
+
+const comparable = (g: SchoolGrade) => JSON.stringify([g.date, g.subject, g.title, g.mark, g.weight ?? null, g.note ?? null, g.category, g.teacher ?? null, g.examEdookitId ?? null]);
+
+/** Compare incoming grades with stored ones: what would be new, changed, unchanged. */
+export function diffGrades(existing: Grade[], incoming: SchoolGrade[]): { added: number; changed: number; same: number } {
+  const byId = new Map(existing.map((g) => [g.edookitId, g]));
+  let added = 0;
+  let changed = 0;
+  let same = 0;
+  for (const g of incoming) {
+    const old = byId.get(g.edookitId);
+    if (!old) added++;
+    else if (comparable(old) !== comparable(g)) changed++;
+    else same++;
+  }
+  return { added, changed, same };
+}
+
+/** Write grades (new and changed); existing ones that are not in the file stay. */
+export async function importGrades(familyId: string, studentId: string, grades: SchoolGrade[]): Promise<number> {
+  const importedAt = new Date().toISOString();
+  let written = 0;
+  for (let i = 0; i < grades.length; i += 400) {
+    const batch = writeBatch(db);
+    for (const g of grades.slice(i, i + 400)) {
+      const data: SchoolGradeDoc = { ...g, kind: "grade", source: "edookit", importedAt };
+      // Firestore rejects undefined values.
+      const clean = Object.fromEntries(Object.entries(data).filter(([, v]) => v !== undefined));
+      batch.set(doc(schoolCol(familyId, studentId), gradeDocId(g.edookitId)), clean);
+      written++;
+    }
+    await batch.commit();
+  }
+  return written;
+}

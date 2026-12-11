@@ -79,6 +79,13 @@ export const SUBJECT_LABELS: Record<string, string> = {
   vlastiveda: "Vlastivěda",
   anglictina: "Angličtina",
   "anglicky-jazyk": "Angličtina",
+  "hudebni-vychova": "Hudební výchova",
+  "vytvarna-vychova": "Výtvarná výchova",
+  "telesna-vychova": "Tělesná výchova",
+  "pracovni-cinnosti": "Pracovní činnosti",
+  informatika: "Informatika",
+  "osobnostni-a-socialni-vychova": "Osobnostní a sociální výchova",
+  "anglictina-navic": "Angličtina navíc",
 };
 
 export const subjectLabel = (s: string) => SUBJECT_LABELS[s] ?? s.replace(/-/g, " ");

@@ -12,7 +12,7 @@ Málo kolekcí s většími dokumenty. Téma včetně výpisků, kartiček a ot�
 | `families/{f}/topics/{topicId}` | Topic + StudyNote, Flashcard, Question, Quiz, metadata AIGeneration | Rodič; MCP jen koncept |
 | `families/{f}/students/{s}/attempts/{attemptId}` | QuizAttempt + QuestionAttempt | Dítě, jen vytvoření |
 | `families/{f}/students/{s}/progress/{topicId}` | LearningProgress (statistiky otázek, stav kartiček) | Dítě; přepočitatelné |
-| `families/{f}/students/{s}/school/{itemId}` | SchoolExam, SchoolAssignment, SchoolGrade (`kind`) | Rodič, import |
+| `families/{f}/students/{s}/school/{itemId}` | SchoolExam, SchoolAssignment, SchoolGrade (`kind`); známky jako `g-{edookitId}` s poli `edookitId, date, subject, subjectName, group, category, categoryLabel, title, mark, weight, note, teacher, examEdookitId, source, importedAt` | Rodič, import `rsp.school` (ADR-015) |
 | `families/{f}/syncRecords/{id}` | SyncRecord | Rodič, import |
 
 Attachment se v první verzi neukládá jako soubor (Cloud Storage vyžaduje Blaze). Téma nese textový odkaz na zdroj, případně obecnou ilustraci přibalenou k aplikaci.

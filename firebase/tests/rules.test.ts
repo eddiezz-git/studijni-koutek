@@ -202,6 +202,19 @@ describe("attempts", () => {
   });
 });
 
+describe("school grades (rsp.school import)", () => {
+  const grade = { kind: "grade", edookitId: "1", date: "2026-12-02", subject: "matematika", subjectName: "Matematika", category: "written", title: "t", mark: "2", source: "edookit", importedAt: "2026-12-12T00:00:00Z" };
+  it("parent imports grades, child reads own list, sibling does not", async () => {
+    await assertSucceeds(setDoc(doc(parent(), `families/${FAM}/students/${A}/school/g-1`), grade));
+    await assertSucceeds(getDocs(query(collection(studentA(), `families/${FAM}/students/${A}/school`), where("kind", "==", "grade"))));
+    await assertFails(getDocs(query(collection(studentB(), `families/${FAM}/students/${A}/school`), where("kind", "==", "grade"))));
+  });
+  it("child cannot write or change grades", async () => {
+    await assertFails(setDoc(doc(studentA(), `families/${FAM}/students/${A}/school/g-2`), grade));
+    await assertFails(setDoc(doc(studentA(), `families/${FAM}/students/${A}/school/g-1`), { ...grade, mark: "1" }));
+  });
+});
+
 describe("progress and reviews", () => {
   it("lets the child write own progress only", async () => {
     await assertSucceeds(setDoc(doc(studentA(), `families/${FAM}/students/${A}/progress/t-approved`), { studentId: A, q: {} }));

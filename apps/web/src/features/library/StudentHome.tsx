@@ -2,6 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import type { AttemptDoc, ProgressDoc } from "@sk/schema";
 import { listAttempts, listProgress, type Topic } from "../../data/repo";
+import { listGrades, type Grade } from "../../data/school";
+import { gradeAverage } from "@sk/schema";
+import { formatAverage } from "../grades/GradesView";
 import { SubjectChip, examText, isUpcoming, subjectMeta, vocative } from "../../ui/subjects";
 import { StudentShell } from "./StudentShell";
 import { useStudent } from "./student";
@@ -51,11 +54,13 @@ function useHomeData() {
   const { familyId, studentId } = useStudent();
   const [attempts, setAttempts] = useState<AttemptDoc[]>([]);
   const [progress, setProgress] = useState<Record<string, ProgressDoc>>({});
+  const [grades, setGrades] = useState<Grade[]>([]);
   useEffect(() => {
     listAttempts(familyId, studentId).then(setAttempts, () => setAttempts([]));
     listProgress(familyId, studentId).then(setProgress);
+    listGrades(familyId, studentId).then(setGrades);
   }, [familyId, studentId]);
-  return { attempts, progress };
+  return { attempts, progress, grades };
 }
 
 export function StudentHome() {
@@ -75,7 +80,19 @@ function Status() {
 
 /* ── Older child: overview, filters, cards or table ─────────────────── */
 
-function OlderHome({ attempts, progress }: { attempts: AttemptDoc[]; progress: Record<string, ProgressDoc> }) {
+/** "Známky ze školy" tile: weighted average and count, links to the grades page. */
+function GradesTile({ grades }: { grades: Grade[] }) {
+  if (!grades.length) return null;
+  const { average, count } = gradeAverage(grades);
+  return (
+    <Link to="/znamky" className="stat good stat-link">
+      <strong>🏅 Ø {formatAverage(average)} ({count}×)</strong>
+      <span>Známky ze školy</span>
+    </Link>
+  );
+}
+
+function OlderHome({ attempts, progress, grades }: { attempts: AttemptDoc[]; progress: Record<string, ProgressDoc>; grades: Grade[] }) {
   const { topics, displayName } = useStudent();
   const all = topics ?? [];
   const counts = {
@@ -133,6 +150,7 @@ function OlderHome({ attempts, progress }: { attempts: AttemptDoc[]; progress: R
           <h1>Ahoj {vocative(displayName)}! Jdeme trénovat?</h1>
           <p className="muted">Vyber si téma, projdi výpisky a kartičky a pak si vyzkoušej kvíz.</p>
           <div className="stat-row">
+            <GradesTile grades={grades} />
             <div className="stat"><strong>{finished}</strong><span>Splněné kvízy</span></div>
             <div className="stat"><strong>{average === null ? "–" : `${average} %`}</strong><span>Průměr</span></div>
             <div className="stat"><strong>{stars} ⭐</strong><span>Získané hvězdy</span></div>
@@ -289,7 +307,7 @@ function TopicCards({ topics, progress }: { topics: Topic[]; progress: Record<st
 
 /* ── Younger child: big picture cards, no filters ───────────────────── */
 
-function YoungHome({ attempts }: { attempts: AttemptDoc[]; progress: Record<string, ProgressDoc> }) {
+function YoungHome({ attempts, grades }: { attempts: AttemptDoc[]; progress: Record<string, ProgressDoc>; grades: Grade[] }) {
   const { topics, displayName, avatar } = useStudent();
   const stars = attempts.reduce((s, a) => s + (a.stars ?? 0), 0);
   return (
@@ -301,6 +319,7 @@ function YoungHome({ attempts }: { attempts: AttemptDoc[]; progress: Record<stri
             <h1>Ahoj {vocative(displayName)}!</h1>
             <p className="stars-total">{stars} ⭐</p>
           </div>
+          <div className="young-grades"><GradesTile grades={grades} /></div>
         </section>
         <Status />
         <div className="topic-grid">

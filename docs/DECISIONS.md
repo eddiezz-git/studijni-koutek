@@ -89,3 +89,13 @@ Hlas čte jen obsah v angličtině (případně v němčině) kvůli poslechu. �
 Dítě se přihlašuje heslem z klávesnice: alespoň 6 znaků, aspoň jedno písmeno a jedna číslice, bez mezer. Pravidlo je v `@sk/schema` (`childPasswordProblem`) a kontroluje ho admin CLI (`student:password`, `student:add`). Heslo dítěte mění rodič jen přes admin CLI, protože prohlížeč nemá oprávnění měnit cizí účet a Cloud Functions na tarifu Spark nejsou. Rodič mění své heslo ve studiu (Nastavení → Hesla) po ověření současného hesla.
 
 V hlavičce každého účtu je jméno s tlačítkem Přepnout, Odhlásit se a Do mobilu (instalace aplikace). Přepnout otevře okno s výběrem účtu (děti z tohoto zařízení, Rodič) a polem pro heslo. Vybraný účet se přihlásí přímo; při špatném hesle zůstává přihlášený dosavadní účet. Žádný účet se nepřihlásí bez svého hesla. E-mail rodiče si zařízení pamatuje v nastavení zařízení (localStorage), aby se při přepnutí na rodiče zadávalo jen heslo.
+
+## ADR-015 Známky z Edookitu (formát rsp.school)
+
+2026-12-12 · přijato
+
+Známky stahuje jen rodič. Aplikace na Edookit nesahá: přístup do Edookitu má jen Edookit MCP server na počítači rodiče. Nástroj `portal_grades_export` načte výpis hodnocení a detaily (váha, přesné datum, vazba na písemku; detaily ukládá do mezipaměti na disku) a zapíše soubor `rsp.school` v1 do složky Stažené. Rodič ho nahraje ve studiu (Známky → Stáhnout známky z Edookitu). Import přidá nové a aktualizuje změněné známky, nic nemaže.
+
+Dítě je v souboru jen pseudonymem a ročníkem. Pseudonymy přiděluje studio podle abecedního pořadí ID dětí; při importu se kontroluje i ročník a přiřazení jde ručně změnit.
+
+Známky se ukládají do `families/{f}/students/{s}/school/g-{edookitId}` (`kind: "grade"`). Dítě je čte (dlaždice „Známky ze školy“ a stránka Známky), zapisuje jen rodič. Průměr je vážený podle váhy; souhrnná hodnocení (čtvrtletí, pololetí) a nečíselné známky se do průměru nepočítají. Slovní hodnocení se uloží jako text známky a zobrazí se bez průměru.

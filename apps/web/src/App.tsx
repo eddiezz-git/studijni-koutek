@@ -4,6 +4,7 @@ import { ParentLogin } from "./features/auth/ParentLogin";
 import { ProfilePicker } from "./features/auth/ProfilePicker";
 import { StudentHome } from "./features/library/StudentHome";
 import { StudentResults } from "./features/library/StudentResults";
+import { StudentGrades } from "./features/grades/StudentGrades";
 import { StudentProvider } from "./features/library/student";
 import { QuizPage } from "./features/quiz/QuizPage";
 import { Studio } from "./features/studio/Studio";
@@ -35,6 +36,7 @@ export function App() {
           <Route path="/tema/:topicId" element={<TopicPage />} />
           <Route path="/tema/:topicId/kviz/:mode" element={<QuizPage />} />
           <Route path="/vysledky" element={<StudentResults />} />
+          <Route path="/znamky" element={<StudentGrades />} />
           <Route path="/" element={<StudentHome />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

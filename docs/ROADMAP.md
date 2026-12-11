@@ -23,7 +23,7 @@ Obsah první verze: účty rodiče a dvou dětí; knihovna; výpisky; kartičky 
 ## Fáze 2 – Claude a Edookit
 
 - Standardizované prompty pro balíčky podle ročníku a typu učiva
-- Formát `rsp.school` a import písemek a úkolů z Edookit MCP
+- Formát `rsp.school` a import písemek a úkolů z Edookit MCP (známky hotové 2026-12-12, ADR-015)
 - Evidence známek, vazba na témata
 - Porovnání přípravy a výsledku písemky
 - Export souhrnu výsledků pro analýzu v Claude
