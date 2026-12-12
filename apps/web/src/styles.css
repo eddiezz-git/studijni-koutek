@@ -534,3 +534,89 @@ table.grades tr.summary-row td { background: color-mix(in srgb, #f59e0b 10%, var
 .check-row { display: flex; gap: .6rem; align-items: center; font-weight: 600; }
 .check-row input { width: 1.2rem; height: 1.2rem; }
 .recommended-tag { font-weight: 600; white-space: nowrap; }
+
+/* ── Skin: Kouzelnická akademie (ADR-018), only on the child's pages ── */
+:root[data-skin="magic"] {
+  --bg: #121a33;
+  --surface: #f6ecd4;
+  --surface-2: #ecdcb8;
+  --text: #2b1d0e;
+  --muted: #6b5537;
+  --line: #d4bd8c;
+  --accent: #7a1f2b;
+  --accent-hover: #5e1621;
+  --accent-text: #fff6e0;
+  --accent-soft: #f0d9b5;
+  --good: #2f6b2f;
+  --good-soft: #dfeccc;
+  --bad: #9a3412;
+  --bad-soft: #f6dcc4;
+  --shadow: 0 2px 0 #b9975b, 0 8px 24px rgb(0 0 0 / 0.35);
+  --magic-gold: #d9a441;
+  --magic-title: "Cinzel Decorative", Georgia, serif;
+}
+:root[data-skin="magic"] body {
+  background:
+    radial-gradient(1.5px 1.5px at 12% 18%, #fff8 50%, transparent 51%),
+    radial-gradient(1px 1px at 72% 9%, #fff9 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 38% 62%, #fff6 50%, transparent 51%),
+    radial-gradient(1px 1px at 86% 44%, #fff8 50%, transparent 51%),
+    radial-gradient(1px 1px at 55% 30%, #fff7 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 22% 85%, #fff6 50%, transparent 51%),
+    linear-gradient(180deg, #0d1430 0%, #1c2550 60%, #2a2350 100%) fixed;
+  background-attachment: fixed;
+  color: #f3e6c4;
+}
+:root[data-skin="magic"] .appbar { background: #0d1430e6; border-bottom: 1px solid #d9a44155; }
+:root[data-skin="magic"] .appbar .brand-name,
+:root[data-skin="magic"] .appbar .pill { color: #f3e6c4; }
+:root[data-skin="magic"] .appbar .pill.active { background: var(--magic-gold); color: #1c1407; }
+:root[data-skin="magic"] main > h1,
+:root[data-skin="magic"] .hero-plain h1,
+:root[data-skin="magic"] main > .stack > .row-between .section-title,
+:root[data-skin="magic"] .section-title { font-family: var(--magic-title); letter-spacing: .02em; }
+:root[data-skin="magic"] .hero-plain h1,
+:root[data-skin="magic"] main > .stack > .row-between .section-title,
+:root[data-skin="magic"] main > .stack > .row-between .muted,
+:root[data-skin="magic"] .results h1,
+:root[data-skin="magic"] .results .lead,
+:root[data-skin="magic"] .results .big-number,
+:root[data-skin="magic"] .quiz .prompt,
+:root[data-skin="magic"] .quiz .topbar .muted,
+:root[data-skin="magic"] main > h1 { color: #f3e6c4; text-shadow: 0 0 12px #d9a44155; }
+:root[data-skin="magic"] .results h1 { font-family: var(--magic-title); }
+:root[data-skin="magic"] .card,
+:root[data-skin="magic"] .topic-card,
+:root[data-skin="magic"] .stat,
+:root[data-skin="magic"] .recommend,
+:root[data-skin="magic"] .feedback {
+  background: linear-gradient(180deg, #f8efd9, #efe0bd);
+  border: 1px solid #c9a768;
+  color: var(--text);
+}
+:root[data-skin="magic"] .recommend { border-left: 5px solid var(--magic-gold); }
+:root[data-skin="magic"] .recommend h2,
+:root[data-skin="magic"] .forest h2 { font-family: var(--magic-title); color: #5e1621; }
+:root[data-skin="magic"] .eyebrow { background: #5e1621; color: #f6e2b0; }
+:root[data-skin="magic"] .btn.primary { background: linear-gradient(180deg, #8c2633, #6a1823); border: 1px solid var(--magic-gold); box-shadow: 0 0 0 1px #0002, 0 0 14px #d9a44144; }
+:root[data-skin="magic"] .btn.primary:hover { box-shadow: 0 0 18px #d9a441aa; }
+:root[data-skin="magic"] .progress-bar span { background: linear-gradient(90deg, #d9a441, #f3d27a); box-shadow: 0 0 8px #f3d27a; }
+:root[data-skin="magic"] .forest-slot { background: #e8d6ad; }
+:root[data-skin="magic"] .forest-slot.filled { background: radial-gradient(circle, #fff3c9, #e7c97a); box-shadow: 0 0 12px #d9a44188; }
+:root[data-skin="magic"] .magic-line {
+  font-family: Georgia, serif; font-style: italic; font-size: 1.15rem;
+  color: #f6e2b0; max-width: 520px; margin: .5rem auto 1rem; text-shadow: 0 0 10px #d9a44166;
+}
+:root[data-skin="magic"] .daily-star .magic-line { color: var(--text); text-shadow: none; }
+:root[data-skin="magic"] .results .stars { filter: drop-shadow(0 0 10px #f3d27a); }
+:root[data-skin="magic"] .empty-box { color: var(--text); }
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-skin="magic"] .forest-slot.filled { animation: magic-glow 3s ease-in-out infinite; }
+  @keyframes magic-glow { 50% { box-shadow: 0 0 20px #f3d27acc; } }
+}
+:root[data-skin="magic"] { background: #1c2550; }
+:root[data-skin="magic"] body { min-height: 100vh; }
+:root[data-skin="magic"] .quiz .topbar .btn { color: #f3e6c4; }
+:root[data-skin="magic"] .quiz .progress-bar { background: #ffffff22; }
+:root[data-skin="magic"] .answer { background: #f8efd9; border-color: #c9a768; color: var(--text); }
+:root[data-skin="magic"] .answer.dim { opacity: .7; }

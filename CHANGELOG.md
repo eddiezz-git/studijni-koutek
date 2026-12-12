@@ -3,6 +3,9 @@
 Formát podle [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/).
 
 
+## 2026-12-12 – Vzhled Kouzelnická akademie (ADR-018)
+- Rodič může dítěti v Přehledu zapnout vzhled „Kouzelnická akademie“ (noční obloha, pergamen, vlastní kouzelnické hlášky po odpovědi a po kvízu, sbírka kouzelných tvorů).
+
 ## 2026-12-12 – Dnešní výzva a hvězdy (ADR-017)
 - Otevřené odpovědi si dítě zkontroluje se vzorem a ohodnotí samo; rodiči nepřibývají ke kontrole.
 - Úvod dítěte: karta „Dnešní výzva“ (3–5 otázek nebo skutečný počet chyb), po dokončení „Hotovo pro dnešek ✓“ a „Chci ještě procvičovat“.

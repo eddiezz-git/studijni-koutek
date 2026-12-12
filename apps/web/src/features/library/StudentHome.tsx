@@ -8,6 +8,7 @@ import { SubjectChip, examText, isUpcoming, subjectMeta, vocative } from "../../
 import { StudentShell } from "./StudentShell";
 import { recommend, type Recommendation } from "./recommend";
 import { useStudent } from "./student";
+import { TEXT } from "../../ui/skin";
 
 type Bucket = "upcoming" | "past" | "all";
 type Sort = "exam" | "subject" | "title";
@@ -89,7 +90,7 @@ function Status() {
 /* ── Older child ────────────────────────────────────────────────────── */
 
 function OlderHome({ data, rec }: { data: HomeData; rec: Recommendation | null }) {
-  const { topics, displayName } = useStudent();
+  const { topics, displayName, skin } = useStudent();
   const all = topics ?? [];
   const { attempts, progress, rewards } = data;
   const percents = attempts.map(attemptPercent).filter((p): p is number => p !== null);
@@ -98,13 +99,13 @@ function OlderHome({ data, rec }: { data: HomeData; rec: Recommendation | null }
     <StudentShell attempts={attempts.length}>
       <main className="page wide">
         <section className="hero-plain">
-          <h1>Ahoj {vocative(displayName)}! Jdeme trénovat?</h1>
+          <h1>{TEXT[skin].greeting(vocative(displayName))}</h1>
         </section>
         <DailyChallenge rec={rec} progress={progress} attempts={attempts} rewards={rewards} />
 
         <section className="stack">
           <div className="row-between">
-            <h2 className="section-title">Moje témata</h2>
+            <h2 className="section-title">{TEXT[skin].topics}</h2>
             {all.length > 0 && <span className="muted">{plural(all.length, TOPICS)}</span>}
           </div>
           <Status />

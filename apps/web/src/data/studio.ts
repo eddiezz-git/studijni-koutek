@@ -150,6 +150,11 @@ export async function listStudentProgress(familyId: string, studentId: string): 
   return Object.fromEntries(snap.docs.map((d) => [d.id, d.data() as ProgressDoc]));
 }
 
+/** Parent picks the look of the child pages (students/{s}.theme). */
+export function setStudentTheme(familyId: string, studentId: string, theme: string): Promise<void> {
+  return updateDoc(doc(db, `${fam(familyId)}/students/${studentId}`), { theme });
+}
+
 /** Parent switch: the child may see all school grades. */
 export function setShowGrades(familyId: string, studentId: string, on: boolean): Promise<void> {
   return updateDoc(doc(db, `${fam(familyId)}/students/${studentId}`), { showGrades: on });

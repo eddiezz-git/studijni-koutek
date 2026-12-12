@@ -5,6 +5,7 @@ import { App } from "./App";
 import { applyTheme, loadTheme } from "./device";
 import { SessionProvider } from "./session";
 import { captureInstallPrompt } from "./ui/install";
+import "@fontsource/cinzel-decorative/700.css";
 import "./styles.css";
 
 applyTheme(loadTheme());

@@ -7,6 +7,7 @@ import { deviceId } from "../../device";
 import { speak, stopSpeaking, useVoice } from "../../speech";
 import { Modal } from "../../ui/Modal";
 import { claimDaily } from "../../data/rewards";
+import { TEXT, answerLine, resultLine, type Skin } from "../../ui/skin";
 import { QUESTIONS, plural, outOf } from "../../ui/plural";
 import { SpeakButton } from "../../ui/SpeakButton";
 import { useStudent } from "../library/student";
@@ -17,7 +18,7 @@ const APP_VERSION = "0.1.0";
 
 export function QuizPage() {
   const { topicId = "", mode: modeParam = "learn" } = useParams();
-  const { topics, familyId, studentId, profile, young } = useStudent();
+  const { topics, familyId, studentId, profile, young, skin } = useStudent();
   const topic = topics?.find((t) => t.id === topicId);
   const [params] = useSearchParams();
   const challenge = params.get("vyzva") === "1";
@@ -69,7 +70,7 @@ export function QuizPage() {
   if (!topic) return <main className="page"><p>Téma nebylo nalezeno.</p><Link to="/">← Zpět</Link></main>;
   if (error) return <main className="page"><p>{error}</p><Link to={`/tema/${topic.id}`}>← Zpět</Link></main>;
   if (!setup) return <main className="page muted">Připravuji otázky…</main>;
-  return <QuizRunner key={setup.draft.id + modeParam} topic={topic} {...setup} familyId={familyId} studentId={studentId} young={young} rewardMode={profile?.rewardMode ?? (young ? "per-correct" : "percent")} />;
+  return <QuizRunner key={setup.draft.id + modeParam} topic={topic} {...setup} familyId={familyId} studentId={studentId} young={young} skin={skin} rewardMode={profile?.rewardMode ?? (young ? "per-correct" : "percent")} />;
 }
 
 interface RunnerProps {
@@ -80,10 +81,11 @@ interface RunnerProps {
   familyId: string;
   studentId: string;
   young: boolean;
+  skin: Skin;
   rewardMode: "percent" | "per-correct";
 }
 
-function QuizRunner({ topic, draft: initialDraft, items, progress, familyId, studentId, young, rewardMode }: RunnerProps) {
+function QuizRunner({ topic, draft: initialDraft, items, progress, familyId, studentId, young, skin, rewardMode }: RunnerProps) {
   const navigate = useNavigate();
   const voice = useVoice(topic.lang);
   const [draft, setDraft] = useState(initialDraft);
@@ -159,7 +161,7 @@ function QuizRunner({ topic, draft: initialDraft, items, progress, familyId, stu
   };
   const answered = index + (feedback ? 1 : 0);
 
-  if (finished) return <Results topic={topic} answers={draft.answers} rewardMode={rewardMode} young={young} test={!learn} star={star} />;
+  if (finished) return <Results topic={topic} answers={draft.answers} rewardMode={rewardMode} young={young} test={!learn} star={star} skin={skin} />;
   if (!item) return null;
 
   const q = item.question;
@@ -200,7 +202,7 @@ function QuizRunner({ topic, draft: initialDraft, items, progress, familyId, stu
       {feedback && feedback.result.outcome !== "review" && (
         <section className={`feedback ${feedback.result.outcome}`} role="status">
           <strong>
-            {feedback.result.outcome === "correct" ? (young ? "Výborně! ⭐" : "Správně") : "Ještě ne"}
+            {answerLine(skin, feedback.result.outcome === "correct", young)}
           </strong>
           {feedback.result.outcome === "incorrect" && (
             <>
@@ -378,17 +380,22 @@ function AnswerInput({ item, disabled, onSubmit, young, lang, reveal }: { item: 
   );
 }
 
-function Results({ topic, answers, rewardMode, young, test, star }: { topic: Topic; answers: AttemptAnswer[]; rewardMode: "percent" | "per-correct"; young: boolean; test: boolean; star: "none" | "pending" | "won" | "had" }) {
+function Results({ topic, answers, rewardMode, young, test, star, skin }: { topic: Topic; answers: AttemptAnswer[]; rewardMode: "percent" | "per-correct"; young: boolean; test: boolean; star: "none" | "pending" | "won" | "had"; skin: Skin }) {
   const navigate = useNavigate();
+  const [line] = useState(() => {
+    const s0 = summarize(answers, rewardMode);
+    return resultLine(skin, s0.correct, s0.total - s0.review);
+  });
   if (star !== "none") {
     const s = summarize(answers, rewardMode);
     const known = s.total - s.review;
     return (
       <main className="page results center-text">
-        <h1>Hotovo pro dnešek ✓</h1>
+        <h1>{TEXT[skin].doneTitle}</h1>
         <p className="lead">Dnes máš {outOf(s.correct, known)} správně.</p>
+        {line && <p className="magic-line">{line}</p>}
         <section className="daily-star card" role="status">
-          {star === "won" && <><p className="stars">⭐</p><p><b>Dnešní hvězda je tvoje.</b> Hvězda je za dokončenou výzvu.</p></>}
+          {star === "won" && <><p className="stars">⭐</p><p><b>{TEXT[skin].starWon}</b></p></>}
           {star === "had" && <p>Dnešní hvězdu už máš. Další výzva bude zítra.</p>}
           {star === "pending" && <p className="muted">Ukládám…</p>}
         </section>
@@ -403,9 +410,10 @@ function Results({ topic, answers, rewardMode, young, test, star }: { topic: Top
   const wrong = answers.filter((a) => a.outcome === "incorrect");
   return (
     <main className="page results center-text">
-      <p className="stars" aria-hidden="true">{s.correct === s.total - s.review ? "🎉" : "💪"}</p>
+      <p className="stars" aria-hidden="true">{skin === "magic" ? (s.correct === s.total - s.review ? "✨🦉✨" : "🪄") : s.correct === s.total - s.review ? "🎉" : "💪"}</p>
       <h1>{young ? (s.correct === s.total ? "Všechno správně!" : "Hotovo, šikulko!") : `${s.correct} z ${s.total - s.review} správně`}</h1>
       {!young && s.total - s.review > 0 && <p className="big-number">{s.percent} %</p>}
+      {line && <p className="magic-line">{line}</p>}
 
       {test && wrong.length > 0 && (
         <ul className="review-list">

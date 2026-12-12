@@ -1,5 +1,21 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { getStudent, watchStudentTopics, type Student, type Topic } from "../../data/repo";
+import { skinOf, type Skin } from "../../ui/skin";
+
+function readSkin(id: string): string | null {
+  try {
+    return localStorage.getItem(`sk.skin.${id}`);
+  } catch {
+    return null;
+  }
+}
+function writeSkin(id: string, skin: Skin): void {
+  try {
+    localStorage.setItem(`sk.skin.${id}`, skin);
+  } catch {
+    /* private mode */
+  }
+}
 import { loadDevice } from "../../device";
 
 interface StudentCtx {
@@ -8,6 +24,8 @@ interface StudentCtx {
   profile: Student | null;
   /** Younger child: bigger UI, read-aloud first, stars per correct answer. */
   young: boolean;
+  /** Look of the child pages (ADR-018). */
+  skin: Skin;
   displayName: string;
   avatar: string;
   topics: Topic[] | null;
@@ -38,6 +56,15 @@ export function StudentProvider({ familyId, studentId, children }: { familyId: s
 
   const local = loadDevice()?.profiles.find((p) => p.studentId === studentId);
   const young = profile ? profile.rewardMode === "per-correct" : (local?.grade ?? 9) <= 2;
+  // Remembered per child so the theme shows before the profile loads.
+  const skin = skinOf(profile ? profile.theme : readSkin(studentId));
+  useEffect(() => {
+    if (profile) writeSkin(studentId, skinOf(profile.theme));
+    document.documentElement.dataset.skin = skin;
+    return () => {
+      delete document.documentElement.dataset.skin;
+    };
+  }, [skin, profile, studentId]);
   useEffect(() => {
     document.documentElement.dataset.age = young ? "young" : "older";
     return () => {
@@ -52,6 +79,7 @@ export function StudentProvider({ familyId, studentId, children }: { familyId: s
         studentId,
         profile,
         young,
+        skin,
         displayName: profile?.displayName ?? local?.displayName ?? "",
         avatar: profile?.avatar ?? local?.avatar ?? "🦊",
         topics,

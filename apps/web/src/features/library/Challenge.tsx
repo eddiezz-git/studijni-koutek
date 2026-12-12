@@ -2,13 +2,14 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import type { AttemptDoc, CollectionDoc, DailyDoc, ProgressDoc } from "@sk/schema";
-import { FOREST_ANIMALS, STARS_PER_ANIMAL, listCollection, listDaily, pickAnimal, todayIso, totalStars } from "../../data/rewards";
+import { STARS_PER_ANIMAL, listCollection, listDaily, pickAnimal, todayIso, totalStars } from "../../data/rewards";
 import { listGrades, type Grade } from "../../data/school";
 import { Modal } from "../../ui/Modal";
 import { QUESTIONS, outOf, plural } from "../../ui/plural";
 import { subjectMeta } from "../../ui/subjects";
 import { activeFocus, inDaysText, mistakesIn, type Recommendation } from "./recommend";
 import { useStudent } from "./student";
+import { TEXT } from "../../ui/skin";
 
 export const STARS: [string, string, string] = ["hvězda", "hvězdy", "hvězd"];
 
@@ -41,15 +42,16 @@ export function challengeSize(rec: Recommendation, young: boolean): number {
 }
 
 export function DailyChallenge({ rec, progress, attempts, rewards }: { rec: Recommendation | null; progress: Record<string, ProgressDoc>; attempts: AttemptDoc[]; rewards: RewardData }) {
-  const { young, profile } = useStudent();
+  const { young, profile, skin } = useStudent();
+  const tx = TEXT[skin];
   const today = rewards.daily.find((d) => d.date === todayIso());
   const todays = today ? attempts.find((a) => a.id === today.attemptId) : undefined;
   if (today)
     return (
       <section className="recommend card done" aria-label="Dnešní výzva">
         <div className="recommend-text">
-          <span className="eyebrow">Dnešní výzva</span>
-          <h2>Hotovo pro dnešek ✓</h2>
+          <span className="eyebrow">{tx.challenge}</span>
+          <h2>{tx.doneTitle}</h2>
           {todays && <p className="progress-note">Dnes máš {outOf(todays.score.correct, todays.score.total)} správně.</p>}
           <p className="muted">Dnešní hvězdu máš. Další výzva bude zítra.</p>
         </div>
@@ -73,7 +75,7 @@ export function DailyChallenge({ rec, progress, attempts, rewards }: { rec: Reco
   return (
     <section className={`recommend card tone-${m.tone}`} aria-label="Dnešní výzva">
       <div className="recommend-text">
-        <span className="eyebrow">Dnešní výzva{rec.byParent ? " · připravil rodič" : ""}</span>
+        <span className="eyebrow">{tx.challenge}{rec.byParent ? " · připravil rodič" : ""}</span>
         <h2><span aria-hidden="true">{m.icon} </span>{rec.topic.title}</h2>
         {grade ? (
           <p>{gradeReason(grade, rec.topic.title)}</p>
@@ -107,7 +109,8 @@ function toMs(t: unknown): number {
 
 /** Stars and the forest: one animal for every 5 stars, the child picks it. */
 export function Forest({ attempts, rewards }: { attempts: AttemptDoc[]; rewards: RewardData }) {
-  const { familyId, studentId } = useStudent();
+  const { familyId, studentId, skin } = useStudent();
+  const tx = TEXT[skin];
   const [picking, setPicking] = useState(false);
   const [busy, setBusy] = useState(false);
   const { total } = totalStars(attempts, rewards.daily);
@@ -127,24 +130,24 @@ export function Forest({ attempts, rewards }: { attempts: AttemptDoc[]; rewards:
   };
 
   return (
-    <section className="forest card" aria-label="Můj les">
+    <section className="forest card" aria-label={tx.forest}>
       <div className="row-between">
-        <h2 className="section-title">Můj les</h2>
+        <h2 className="section-title">{tx.forest}</h2>
         <span className="stars-total">{total} ⭐</span>
       </div>
       <div className="forest-row">
-        {row.map((c, i) => <span key={i} className={`forest-slot${c ? " filled" : ""}`}>{c ? c.animal : "🌱"}</span>)}
+        {row.map((c, i) => <span key={i} className={`forest-slot${c ? " filled" : ""}`}>{c ? c.animal : tx.forestEmpty}</span>)}
       </div>
       {canPick ? (
-        <button className="btn primary" onClick={() => setPicking(true)}>Vyber si zvířátko</button>
+        <button className="btn primary" onClick={() => setPicking(true)}>{tx.pick}</button>
       ) : (
-        <p className="muted">Ještě {plural(left, STARS)} a vybereš si zvířátko.</p>
+        <p className="muted">{tx.leftToPick(plural(left, STARS))}</p>
       )}
-      {picked >= 5 && <p className="muted small">Ve sbírce máš {picked} zvířátek.</p>}
+      {picked >= 5 && <p className="muted small">{tx.collected(picked)}</p>}
       {picking && (
-        <Modal title="Vyber si zvířátko do lesa" onClose={() => setPicking(false)}>
+        <Modal title={tx.pickTitle} onClose={() => setPicking(false)}>
           <div className="animal-grid">
-            {FOREST_ANIMALS.map((a) => (
+            {tx.animals.map((a) => (
               <button key={a} className="animal-pick" disabled={busy} onClick={() => void choose(a)} aria-label={`Vybrat ${a}`}>{a}</button>
             ))}
           </div>

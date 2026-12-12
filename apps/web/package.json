@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource/cinzel-decorative": "^5.3.1",
     "@sk/grading": "0.1.0",
     "@sk/practice": "0.1.0",
     "@sk/schema": "0.1.0",

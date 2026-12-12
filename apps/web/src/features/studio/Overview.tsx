@@ -7,6 +7,8 @@ import { loadDevice } from "../../device";
 import { QUESTIONS, TOPICS, plural } from "../../ui/plural";
 import { subjectLabel } from "../library/student";
 import { activeFocus, inDaysText, quizCounts, quizLimits, recommend } from "../library/recommend";
+import { SKINS, skinOf, type Skin } from "../../ui/skin";
+import { setStudentTheme } from "../../data/studio";
 import { formatDate, formatDateTime, useStudio } from "./Studio";
 
 interface ChildData {
@@ -158,9 +160,28 @@ function ChildCard({ student: s, data }: { student: Student; data?: ChildData })
           Naposledy: {formatDateTime(list[0].finishedAt)}, {topics?.find((t) => t.id === list[0]!.topicId)?.title ?? list[0].topicId} ({list[0].score.correct}/{list[0].score.total})
         </p>
       )}
+      <SkinSelect student={s} />
       {data && data.pendingReviews > 0 && (
         <Link to={`/vysledky?dite=${s.id}`} className="btn small">Zkontrolovat {plural(data.pendingReviews, ["odpověď", "odpovědi", "odpovědí"])}</Link>
       )}
     </section>
+  );
+}
+
+/** Look of the child's pages (ADR-018). */
+function SkinSelect({ student: s }: { student: Student }) {
+  const { familyId, patchStudent } = useStudio();
+  const value = skinOf(s.theme);
+  const change = async (v: Skin) => {
+    patchStudent(s.id, { theme: v });
+    await setStudentTheme(familyId, s.id, v).catch(() => patchStudent(s.id, { theme: value }));
+  };
+  return (
+    <label className="row-tight wrap">
+      <span className="muted small">Vzhled:</span>
+      <select value={value} onChange={(e) => void change(e.target.value as Skin)} aria-label={`Vzhled pro ${s.displayName}`}>
+        {SKINS.map((k) => <option key={k.id} value={k.id}>{k.label}</option>)}
+      </select>
+    </label>
   );
 }
