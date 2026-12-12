@@ -177,7 +177,8 @@ function QuizRunner({ topic, draft: initialDraft, items, progress, familyId, stu
 
       <section className="question">
         <p className="prompt">{q.prompt}</p>
-        <SpeakButton text={q.speech ?? q.prompt} lang={topic.lang} large={young} />
+        {/* In a foreign-language topic only questions with "speech" are read aloud (a Czech prompt must not be read in the foreign voice). */}
+        {(q.speech || topic.lang === "cs") && <SpeakButton text={q.speech ?? q.prompt} lang={topic.lang} large={young} />}
       </section>
 
       {learn && q.hint && !feedback && (
