@@ -160,8 +160,9 @@ service cloud.firestore {
         // Skill mastery (ADR-019): the child's own app writes it after a finished quiz.
         match /skills/{skillId} {
           allow read: if isOwner(f, s);
-          allow create: if isStudent(f, s) && validSkill(skillId);
-          allow update: if isStudent(f, s) && validSkill(skillId)
+          // The parent may write too: retro-computation from older attempts (ADR-026).
+          allow create: if isOwner(f, s) && validSkill(skillId);
+          allow update: if isOwner(f, s) && validSkill(skillId)
             && request.resource.data.peak >= resource.data.peak;
           allow delete: if false;
         }

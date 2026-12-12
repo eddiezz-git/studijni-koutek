@@ -3,6 +3,12 @@
 Formát podle [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/).
 
 
+## 2026-12-13 – Automatické plnění Mapy znalostí (ADR-026)
+- Matematická rozcvička se promítá do mapy po násobilkách, dělení a dalších kategoriích.
+- Doplnění dovedností ke staršímu učivu: automatický návrh, export pro Clauda, náhled, zpětný výpočet z historie.
+- Import sjednocuje duplicitní dovednosti, prompt zná existující dovednosti.
+- Mapa: filtry, samostatná úspěšnost, nejčastější chyby, Procvičit / Zadat dítěti, trénink ze slabších dovedností, akce u prázdné mapy.
+
 ## 2026-12-12 – Přepnutí na dítě bez hesla (ADR-025)
 - Přihlášený rodič přepne na dítě, které už se na zařízení jednou přihlásilo, bez jeho hesla.
 - Po uložení hesel dětí v Nastavení přepíná rodič bez hesla na každém zařízení; přihlášení rodiče jen heslem.

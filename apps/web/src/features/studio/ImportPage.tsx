@@ -3,13 +3,15 @@ import { Link } from "react-router-dom";
 import { validatePackageText, type StudyPackage, type ValidationMessage } from "@sk/schema";
 import promptTemplate from "../../../../../prompts/topic-v1.md?raw";
 import { prepareImport, runImport, setTopicStatus, type ImportItem } from "../../data/studio";
+import { dedupeSkills, skillCatalog } from "../skills/catalog";
 import { plural } from "../../ui/plural";
 import { formatDate } from "./Studio";
 import { subjectLabel } from "../library/student";
 import { useStudio } from "./Studio";
 
 export function ImportPage() {
-  const { familyId, students } = useStudio();
+  const { familyId, students, topics } = useStudio();
+  const [remaps, setRemaps] = useState<{ topic: string; from: string; to: string; title: string }[]>([]);
   const [text, setText] = useState("");
   const [errors, setErrors] = useState<ValidationMessage[]>([]);
   const [warnings, setWarnings] = useState<ValidationMessage[]>([]);
@@ -34,7 +36,12 @@ export function ImportPage() {
     setPkg(r.data);
     // Pseudonym student-a → first child with matching grade, else by grade only.
     const byGrade = (grade: number) => students.filter((s) => s.grade === grade).map((s) => s.id);
-    setItems(await prepareImport(familyId, r.data.topics, (t) => byGrade(t.grade)));
+    // Same skill as one already in the family → keep its id (no duplicates, ADR-026).
+    const catalog = skillCatalog(topics ?? []);
+    const found: { topic: string; from: string; to: string; title: string }[] = [];
+    const deduped = r.data.topics.map((t) => { const d = dedupeSkills(t, catalog.filter((c) => c.topicId !== t.externalKey)); d.remapped.forEach((x) => found.push({ topic: t.title, ...x })); return d.topic; });
+    setRemaps(found);
+    setItems(await prepareImport(familyId, deduped, (t) => byGrade(t.grade)));
   };
 
   const confirmImport = async (approve: boolean) => {
@@ -118,6 +125,9 @@ export function ImportPage() {
               <ul className="muted">{warnings.map((w, i) => <li key={i}><code>{w.path}</code> {w.message}</li>)}</ul>
             </details>
           )}
+          {remaps.length > 0 && (
+            <p className="muted small">Sjednocené dovednosti (stejná dovednost už v aplikaci je, použije se její id): {remaps.map((r) => `${r.title}: ${r.from} → ${r.to}`).join("; ")}</p>
+          )}
           {items.map((item, i) => (
             <div key={item.topic.externalKey} className="import-item">
               <div className="row-between">
@@ -189,7 +199,7 @@ function PhotoHowTo() {
 }
 
 function PromptHelper() {
-  const { students } = useStudio();
+  const { students, topics } = useStudio();
   const [grade, setGrade] = useState(String(students[0]?.grade ?? 4));
   const [subject, setSubject] = useState("");
   const [topic, setTopic] = useState("");
@@ -201,7 +211,7 @@ function PromptHelper() {
     .replaceAll("{{PREDMET}}", subject || "(doplň)")
     .replaceAll("{{TEMA}}", topic || "(doplň)")
     .replaceAll("{{TERMIN}}", date || "není")
-    .replaceAll("{{PSEUDONYM}}", pseudonym);
+    .replaceAll("{{PSEUDONYM}}", pseudonym) + knownSkills(topics ?? []);
 
   return (
     <div className="stack">
@@ -228,4 +238,11 @@ function PromptHelper() {
       </button>
     </div>
   );
+}
+
+/** Existing skill ids appended to the prompt, so new packages re-use them (ADR-026). */
+function knownSkills(topics: Parameters<typeof skillCatalog>[0]): string {
+  const cat = skillCatalog(topics);
+  if (!cat.length) return "";
+  return "\n\nUž existující dovednosti v rodině – pokud jde o stejnou dovednost, použij přesně toto id:\n" + cat.map((c) => `- ${c.id} – ${c.title} (${c.subject})`).join("\n") + "\n";
 }

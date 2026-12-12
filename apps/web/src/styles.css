@@ -773,3 +773,8 @@ table.grades tr.summary-row td { background: color-mix(in srgb, #f59e0b 10%, var
 .md-exc { position: absolute; top: 1px; right: 4px; color: var(--warn); }
 .schedule-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: .4rem; }
 .habit-card p { margin: 0; }
+.row-actions { white-space: nowrap; } .row-actions .btn { margin: 2px; } .empty-actions .btn { margin: 2px; } .prompt-pre { white-space: pre-wrap; font-size: .8rem; max-height: 240px; overflow: auto; background: var(--surface-2); padding: .5rem; border-radius: 8px; }
+.knowledge-map { max-width: 1240px; }
+.km-table td.row-actions { white-space: normal; }
+.km-table .row-actions { display: flex; flex-direction: column; gap: 4px; align-items: stretch; min-width: 110px; }
+.km-table .row-actions .btn { margin: 0; }

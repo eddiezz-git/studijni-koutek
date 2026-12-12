@@ -284,6 +284,7 @@ describe("skills (ADR-019)", () => {
     await assertSucceeds(setDoc(doc(studentA(), `families/${FAM}/students/${A}/skills/mat-mala-nasobilka`), sk));
     await assertFails(setDoc(doc(studentB(), `families/${FAM}/students/${A}/skills/mat-mala-nasobilka`), sk));
     await assertSucceeds(getDoc(doc(parent(), `families/${FAM}/students/${A}/skills/mat-mala-nasobilka`)));
+    await assertSucceeds(setDoc(doc(parent(), `families/${FAM}/students/${A}/skills/mat-mala-nasobilka`), { ...sk, peak: 3 })); // retro-computation (ADR-026)
   });
   it("peak never goes down and level stays in range", async () => {
     await assertSucceeds(setDoc(doc(studentA(), `families/${FAM}/students/${A}/skills/mat-mala-nasobilka`), sk));

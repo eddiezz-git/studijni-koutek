@@ -25,11 +25,11 @@ Připrav studijní balíček pro domácí procvičování ve formátu JSON podle
    - vlastní vyjádření → `open` (dítě porovná odpověď se vzorem v `sample` a ohodnotí se samo), používej střídmě.
 7. ID: `n1, n2…`, `f1, f2…`, `q1, q2…`, u možností `a, b, c…`. `externalKey` jako `predmet-tema` malými písmeny bez diakritiky s pomlčkami.
 8. Dovednosti (`skills`): rozděl téma na 3–8 samostatně sledovaných dovedností (např. „Písemné sčítání“, „Násobení s nulami“, „Lesní patra“). Id dovednosti je stabilní napříč tématy: zkratka předmětu + název bez diakritiky s pomlčkami, např. `mat-nasobeni-s-nulami`, `pri-lesni-patra`, `ang-oblečení` → `ang-obleceni`. Stejnou dovednost v jiném tématu označ stejným id. `prerequisites` = id dovedností, na které navazuje (mohou být i z jiných témat).
-9. Každá otázka má `skillId`. Výpisky a kartičky mohou mít `skillId`, pokud jasně patří k jedné dovednosti.
+9. Povinné: seznam `skills` a `skillId` u každé otázky. Nevytvářej novou dovednost, pokud stejná už je v seznamu existujících dovedností na konci tohoto promptu, použij její id. Každá otázka má `skillId`. Výpisky a kartičky mohou mít `skillId`, pokud jasně patří k jedné dovednosti.
 10. Nápovědy po krocích (`hints`, nejvýš 3): 1. nasměrování, 2. připomenutí principu, 3. konkrétní mezikrok. Nápověda neprozradí výsledek. Celý postup patří do `explanation`. U jednoduchých otázek stačí 1 nápověda nebo žádná. Starší pole `hint` už nepoužívej.
 11. Typické chyby (`mistakes`): u počítání a pravopisu 1–3 pravděpodobné chybné odpovědi s krátkou povzbudivou radou, která ukáže na příčinu (např. 240 u 80 × 30: „Zkontroluj ještě počet nul.“). Rada nesmí dítě hodnotit.
 12. Podobné příklady: ke každé dovednosti připrav aspoň 1 podobnou otázku se stejným principem a odkaž ji přes `variantOf` na původní otázku. Ověřuj stejnou znalost různými způsoby (výběr, doplnění, obrázek, věta). Krátká kontrola základní dovednosti dostane `"diagnostic": true`.
-13. `difficulty` 1–5 u otázky = obtížnost v rámci ročníku a dovednosti (1 nejsnazší).
+13. Povinné: `difficulty` 1–5 u každé otázky = obtížnost v rámci ročníku a dovednosti (1 nejsnazší).
 14. Výstup je jen platný JSON v bloku ```json, bez komentářů. Pokud podklady nestačí, napiš to místo JSON.
 
 ## Schéma (rsp.package v1)

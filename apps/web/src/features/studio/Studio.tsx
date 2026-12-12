@@ -12,6 +12,7 @@ import { TopicDetail } from "./TopicDetail";
 import { KnowledgeMap } from "./KnowledgeMap";
 import { MathStudio } from "./MathStudio";
 import { HabitsStudio } from "./HabitsStudio";
+import { SkillsBackfill } from "./SkillsBackfill";
 import { TopicsPage } from "./TopicsPage";
 
 interface StudioCtx {
@@ -90,6 +91,7 @@ export function Studio({ familyId }: { familyId: string }) {
           <Route path="/ucivo/:topicId" element={<TopicDetail />} />
           <Route path="/import" element={<ImportPage />} />
           <Route path="/mapa" element={<KnowledgeMap />} />
+          <Route path="/dovednosti" element={<SkillsBackfill />} />
           <Route path="/matematika" element={<MathStudio />} />
           <Route path="/navyky" element={<HabitsStudio />} />
           <Route path="/vysledky" element={<ResultsPage />} />

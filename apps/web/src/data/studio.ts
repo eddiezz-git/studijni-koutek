@@ -70,6 +70,8 @@ export async function runImport(familyId: string, pkg: Pick<StudyPackage, "gener
       await setDoc(ref, {
         ...base,
         questions: bumpRevisions(item.existing.questions, base.questions),
+        // An exam date set in the app stays when the package has none (ADR-026).
+        ...(!base.examRef && item.existing.examRef ? { examRef: item.existing.examRef } : {}),
         contentVersion: (item.existing.contentVersion ?? 1) + 1,
         status: "draft",
         updatedAt: serverTimestamp(),

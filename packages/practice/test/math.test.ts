@@ -129,3 +129,20 @@ describe("math facts", () => {
     expect(smallMulFacts()).toHaveLength(100);
   });
 });
+
+import { mathSkillRows } from "../src/math/skills.js";
+describe("math skills for the knowledge map", () => {
+  it("one row per table and division, levels from facts, errors listed", () => {
+    let st = emptyMathState();
+    for (const d of ["2026-12-01", "2026-12-02", "2026-12-03"]) for (let b = 1; b <= 10; b++) st = recordAnswers(st, [{ fact: `m7x${b}`, correct: true, hint: 0 }], d).state;
+    st = recordAnswers(st, [{ fact: "m8x7", correct: false, hint: 0, given: "54" }, { fact: "m8x7", correct: false, hint: 0, given: "54" }], "2026-12-04").state;
+    const rows = mathSkillRows(st, "2026-12-05");
+    const r7 = rows.find((r) => r.id === "rozcvicka-nasobilka-7")!;
+    expect(r7.level).toBeGreaterThanOrEqual(2);
+    expect(r7.errors[0]).toMatchObject({ fact: "m8x7", wrong: 2, answers: ["54", "54"] });
+    expect(rows.find((r) => r.id === "rozcvicka-nasobilka-8")!.need).toBe("problem");
+    expect(rows.find((r) => r.id === "rozcvicka-deleni-3")!.need).toBe("new");
+    expect(rows.filter((r) => r.group === "Velká násobilka")).toHaveLength(0);
+    expect(rows.some((r) => r.id === "rozcvicka-deleni-zbytek")).toBe(true);
+  });
+});

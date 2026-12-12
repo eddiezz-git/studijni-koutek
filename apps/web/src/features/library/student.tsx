@@ -43,6 +43,16 @@ export function StudentProvider({ familyId, studentId, children }: { familyId: s
   const [fromCache, setFromCache] = useState(false);
   const [error, setError] = useState("");
 
+  // Parent pressed "Procvičit" in the studio: open that practice once the child is signed in (ADR-026).
+  useEffect(() => {
+    try {
+      const v = sessionStorage.getItem("sk.afterSwitch");
+      if (!v) return;
+      const p = JSON.parse(v) as { studentId: string; path: string };
+      sessionStorage.removeItem("sk.afterSwitch");
+      if (p.studentId === studentId) location.hash = `#${p.path}`;
+    } catch { /* ignore */ }
+  }, [studentId]);
   useEffect(() => {
     getStudent(familyId, studentId).then(setProfile, () => setProfile(null));
     return watchStudentTopics(
