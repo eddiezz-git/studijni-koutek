@@ -89,3 +89,24 @@ describe("reorderRemaining", () => {
     expect(down[0]!.id).toBe("n2");
   });
 });
+
+import { mastery } from "../src/mastery.js";
+describe("simulation over days (ETAPA 5)", () => {
+  it("regular independent practice reaches Mám zvládnuto only after spaced days, a pause adds no backlog", () => {
+    const days = ["2026-12-01", "2026-12-02", "2026-12-04", "2026-12-08"];
+    let events: MasteryEvent[] = [];
+    let prev = { level: 0, peak: 0 };
+    const levels: number[] = [];
+    days.forEach((d, i) => {
+      events = [...events, ev(`q${i * 2 + 1}`, d), ev(`q${i * 2 + 2}`, d)];
+      const s = mastery(events, prev);
+      prev = { level: s.level, peak: s.peak };
+      levels.push(s.level);
+    });
+    expect(levels).toEqual([1, 3, 3, 4]); // day 1: only 2 answers = málo údajů
+    // 30 days later only the next review date matters, nothing piles up
+    expect(skillDue(events, 4)).toBe("2027-01-07");
+    const back = composeChallenge(qs, new Map(), { size: 5, today: "2027-01-20", examInDays: null, byParent: false, lastActive: "2026-12-08" });
+    expect(back.questionIds.length).toBeLessThanOrEqual(3);
+  });
+});
