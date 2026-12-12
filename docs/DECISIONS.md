@@ -86,9 +86,9 @@ Hlas čte jen obsah v angličtině (případně v němčině) kvůli poslechu. �
 
 2026-12-12 · přijato, nahrazuje PIN z ADR-008
 
-Dítě se přihlašuje heslem z klávesnice: alespoň 6 znaků, aspoň jedno písmeno a jedna číslice, bez mezer. Pravidlo je v `@sk/schema` (`childPasswordProblem`) a kontroluje ho admin CLI (`student:password`, `student:add`). Heslo dítěte mění rodič jen přes admin CLI, protože prohlížeč nemá oprávnění měnit cizí účet a Cloud Functions na tarifu Spark nejsou. Rodič mění své heslo ve studiu (Nastavení → Hesla) po ověření současného hesla.
+Dítě se přihlašuje heslem z klávesnice: alespoň 6 znaků, aspoň jedno písmeno a jedna číslice, bez mezer. Pravidlo je v `@sk/schema` (`childPasswordProblem`) a kontroluje ho admin CLI (`student:password`, `student:add`). Heslo dítěte mění rodič jen přes admin CLI, protože prohlížeč nemá oprávnění měnit cizí účet a Cloud Functions na tarifu Spark nejsou. Rodič mění své heslo ve studiu (Nastavení → Hesla) po ověření současného hesla, nebo přes admin CLI `parent:password`. Od 2026-12-12 platí stejné pravidlo (min. 6 znaků, písmena i číslice) i pro heslo rodiče.
 
-V hlavičce každého účtu je jméno s tlačítkem Přepnout, Odhlásit se a Do mobilu (instalace aplikace). Přepnout otevře okno s výběrem účtu (děti z tohoto zařízení, Rodič) a polem pro heslo. Vybraný účet se přihlásí přímo; při špatném hesle zůstává přihlášený dosavadní účet. Žádný účet se nepřihlásí bez svého hesla. E-mail rodiče si zařízení pamatuje v nastavení zařízení (localStorage), aby se při přepnutí na rodiče zadávalo jen heslo.
+V hlavičce každého účtu je jméno s tlačítkem Přepnout, Odhlásit se a Do mobilu (instalace aplikace). Přepnout otevře okno s výběrem účtu (děti z tohoto zařízení, Rodič) a polem pro heslo. Vybraný účet se přihlásí přímo; při špatném hesle zůstává přihlášený dosavadní účet. Žádný účet se nepřihlásí bez svého hesla. E-mail rodiče si zařízení zapamatuje při prvním přihlášení rodiče (localStorage `sk.parentEmail`), takže při přepnutí na rodiče se zadává jen heslo.
 
 ## ADR-015 Známky z Edookitu (formát rsp.school)
 

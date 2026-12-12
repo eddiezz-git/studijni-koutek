@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { loadDevice } from "../device";
+import { loadDevice, rememberedParentEmail } from "../device";
 import { authErrorText, useSession } from "../session";
 import { InstallButton } from "./InstallButton";
 import { Modal } from "./Modal";
@@ -42,12 +42,13 @@ function SwitchDialog({ current, onClose }: { current: string; onClose: () => vo
     { id: "parent", icon: "🛡️", name: "Rodič", role: "Admin", desc: "Plný přístup a rodičovské studio pro učivo a výsledky" },
   ];
   const [chosen, setChosen] = useState(options.find((o) => o.id !== current)?.id ?? options[0]!.id);
-  const [email, setEmail] = useState(device?.parentEmail ?? "");
+  const known = rememberedParentEmail();
+  const [email, setEmail] = useState(known);
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  const needEmail = chosen === "parent" && !device?.parentEmail;
+  const needEmail = chosen === "parent" && !known;
 
   const submit = async () => {
     if (!password || (chosen === "parent" && !email.trim())) return;

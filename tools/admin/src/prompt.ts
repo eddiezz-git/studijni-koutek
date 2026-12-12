@@ -80,8 +80,8 @@ export async function askChildPassword(): Promise<string> {
 }
 
 export async function askPassword(): Promise<string> {
-  const pw = await askHidden("Heslo (min. 12 znaků): ");
-  if (pw.length < 12) throw new Error("Heslo rodiče musí mít alespoň 12 znaků.");
+  const pw = await askHidden("Heslo (min. 6 znaků, písmena i číslice): ");
+  checkChildPassword(pw);
   const again = await askHidden("Heslo znovu: ");
   if (again !== pw) throw new Error("Hesla se neshodují.");
   return pw;

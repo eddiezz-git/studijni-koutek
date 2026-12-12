@@ -13,6 +13,7 @@ Použití: npm run admin -- <příkaz> [volby]
 
   family:init   --family <id> --name <název>
   parent:add    --family <id> --email <e-mail>          (heslo se zadá skrytě)
+  parent:password --email <e-mail>                      (nové heslo rodiče)
   student:add   --family <id> --student <id> --name <jméno> --grade <ročník> --mode <percent|per-correct>
                                                         (heslo dítěte se zadá skrytě)
   student:password --family <id> --student <id>         (nové heslo dítěte; staré jméno student:pin)
@@ -66,6 +67,16 @@ async function main() {
       if ((await ref.get()).exists) throw new Error(`Rodina ${family} už existuje.`);
       await ref.set({ name: need(v.name, "name"), subjects: [], createdAt: FieldValue.serverTimestamp() });
       console.log(`Rodina ${family} založena.`);
+      break;
+    }
+
+    case "parent:password": {
+      const email = need(v.email, "email");
+      const user = await auth.getUserByEmail(email);
+      const password = await askPassword();
+      await auth.updateUser(user.uid, { password });
+      await auth.revokeRefreshTokens(user.uid);
+      console.log("Heslo rodiče změněno. Na ostatních zařízeních se přihlas novým heslem.");
       break;
     }
 

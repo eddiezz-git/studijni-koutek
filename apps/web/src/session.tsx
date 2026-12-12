@@ -1,6 +1,7 @@
 import { onIdTokenChanged, signInWithEmailAndPassword, signOut, type User } from "firebase/auth";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { studentEmail } from "@sk/schema";
+import { rememberParentEmail } from "./device";
 import { auth, wipeLocalData } from "./firebase";
 
 export type Session =
@@ -31,7 +32,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         if (!user) return setSession({ kind: "signed-out" });
         const { claims } = await user.getIdTokenResult();
         const familyId = typeof claims.familyId === "string" ? claims.familyId : "";
-        if (claims.role === "parent" && familyId) setSession({ kind: "parent", user, familyId });
+        if (claims.role === "parent" && familyId) {
+          rememberParentEmail(user.email ?? "");
+          setSession({ kind: "parent", user, familyId });
+        }
         else if (claims.role === "student" && familyId && typeof claims.studentId === "string") {
           setSession({ kind: "student", user, familyId, studentId: claims.studentId });
         } else setSession({ kind: "no-role", user });

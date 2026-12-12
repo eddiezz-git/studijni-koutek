@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { loadDevice } from "../../device";
+import { rememberedParentEmail } from "../../device";
 import { authErrorText, useSession } from "../../session";
 
 export function ParentLogin({ firstRun = false }: { firstRun?: boolean }) {
   const { signInParent } = useSession();
-  const [email, setEmail] = useState(() => loadDevice()?.parentEmail ?? "");
+  const [email, setEmail] = useState(() => rememberedParentEmail());
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);

@@ -34,6 +34,25 @@ export function saveDevice(cfg: DeviceConfig): void {
   localStorage.setItem(KEY, JSON.stringify(cfg));
 }
 
+const PARENT_EMAIL_KEY = "sk.parentEmail";
+
+/** Parent e-mail remembered on this device (switching to the parent asks only for the password). */
+export function rememberedParentEmail(): string {
+  try {
+    return localStorage.getItem(PARENT_EMAIL_KEY) ?? loadDevice()?.parentEmail ?? "";
+  } catch {
+    return "";
+  }
+}
+
+export function rememberParentEmail(email: string): void {
+  try {
+    if (email) localStorage.setItem(PARENT_EMAIL_KEY, email);
+  } catch {
+    /* storage unavailable */
+  }
+}
+
 export function forgetDevice(): void {
   localStorage.removeItem(KEY);
 }

@@ -1,10 +1,8 @@
 import { EmailAuthProvider, reauthenticateWithCredential, updatePassword } from "firebase/auth";
 import { useState } from "react";
-import { CHILD_PASSWORD_MIN } from "@sk/schema";
+import { PASSWORD_MIN, passwordProblem } from "@sk/schema";
 import type { Student } from "../../data/repo";
 import { auth } from "../../firebase";
-
-const PARENT_MIN = 12;
 
 /** Parent changes own password here; child passwords need the admin CLI (Admin SDK). */
 export function PasswordsSection({ familyId, students }: { familyId: string; students: Student[] }) {
@@ -17,7 +15,8 @@ export function PasswordsSection({ familyId, students }: { familyId: string; stu
 
   const change = async () => {
     setMsg(null);
-    if (next.length < PARENT_MIN) return setMsg({ ok: false, text: `Nové heslo musí mít alespoň ${PARENT_MIN} znaků.` });
+    const problem = passwordProblem(next);
+    if (problem) return setMsg({ ok: false, text: problem });
     if (next !== again) return setMsg({ ok: false, text: "Nová hesla se neshodují." });
     const user = auth.currentUser;
     if (!user?.email) return setMsg({ ok: false, text: "Nejsi přihlášený." });
@@ -55,7 +54,7 @@ export function PasswordsSection({ familyId, students }: { familyId: string; stu
       >
         <input type="text" autoComplete="username" value={auth.currentUser?.email ?? ""} readOnly hidden />
         <label className="field"><span>Současné heslo</span><input type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} required /></label>
-        <label className="field"><span>Nové heslo (min. {PARENT_MIN} znaků)</span><input type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} required /></label>
+        <label className="field"><span>Nové heslo (min. {PASSWORD_MIN} znaků, písmena i číslice)</span><input type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} required /></label>
         <label className="field"><span>Nové heslo znovu</span><input type="password" autoComplete="new-password" value={again} onChange={(e) => setAgain(e.target.value)} required /></label>
         {msg && <p className={msg.ok ? "ok" : "error"}>{msg.text}</p>}
         <button className="btn primary" disabled={busy}>Změnit heslo</button>
@@ -63,7 +62,7 @@ export function PasswordsSection({ familyId, students }: { familyId: string; stu
 
       <h3 className="sub">Hesla dětí</h3>
       <p className="muted">
-        Heslo dítěte má alespoň {CHILD_PASSWORD_MIN} znaků a obsahuje písmena i číslice. Mění se v příkazovém řádku na tvém počítači
+        Heslo dítěte má alespoň {PASSWORD_MIN} znaků a obsahuje písmena i číslice. Mění se v příkazovém řádku na tvém počítači
         (prohlížeč k tomu nemá oprávnění). V PowerShellu ve složce projektu nastav klíč a spusť příkaz:
       </p>
       <pre className="cmd">$env:GOOGLE_APPLICATION_CREDENTIALS = "C:\Users\eda\.secrets\studijni-koutek-admin.json"</pre>
