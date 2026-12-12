@@ -12,6 +12,10 @@ import { QUESTIONS, outOf, plural } from "../../ui/plural";
 import { subjectMeta } from "../../ui/subjects";
 import { activeFocus, inDaysText, mistakesIn, type Recommendation } from "./recommend";
 import { useStudent } from "./student";
+import { useNavigate } from "react-router-dom";
+import { activeMathChallenge, type MathChallenge } from "../../data/math";
+import { defaultSettings, type MathCategory, type MathMode } from "@sk/practice";
+import { startRun } from "../math/MathHome";
 import { guideLine } from "../../ui/guide";
 import { vocative } from "../../ui/subjects";
 import { plantIcon, plantsOf } from "./Garden";
@@ -69,6 +73,11 @@ export function DailyChallenge({ rec, progress, attempts, rewards }: { rec: Reco
         </div>
       </section>
     );
+  // Parent's math challenge has priority (ADR-023); it gives the daily star like any challenge.
+  const mcActive = activeMathChallenge(profile?.mathChallenge);
+  // Done once: a daily star from the math warm-up after the challenge was set.
+  const mc = mcActive && !rewards.daily.some((d) => d.topicId === "matematicka-rozcvicka" && d.date >= mcActive.setAt.slice(0, 10)) ? mcActive : null;
+  if (mc) return <MathChallengeCard c={mc} />;
   if (!rec) return null;
 
   const m = subjectMeta(rec.topic.subject);
@@ -212,5 +221,46 @@ export function GardenTeaser({ rewards }: { rewards: RewardData }) {
       <span className="garden-teaser-icons" aria-hidden="true">{[...plants].sort((x, y) => (y.doc?.peak ?? 0) - (x.doc?.peak ?? 0)).slice(0, 6).map((p) => plantIcon(p.subject, p.doc?.peak ?? 0)).join(" ")}</span>
       <span><b>Moje zahrada znalostí</b><br /><span className="muted small">{plants.length} {plants.length === 1 ? "rostlinka" : plants.length < 5 ? "rostlinky" : "rostlinek"}{grown ? `, ${grown} už ${grown === 1 ? "vyrostla" : grown < 5 ? "vyrostly" : "vyrostlo"}` : ""}{thirsty ? ` · 💧 ${thirsty} potřebuje zalít` : ""}</span></span>
     </Link>
+  );
+}
+
+function MathChallengeCard({ c }: { c: MathChallenge }) {
+  const navigate = useNavigate();
+  const { profile, young } = useStudent();
+  const start = () => {
+    const base = defaultSettings(profile?.grade ?? (young ? 1 : 4));
+    startRun(navigate, { settings: { ...base, categories: c.categories as MathCategory[], tables: c.tables, count: c.count, formats: young ? ["choice"] : ["result"] }, mode: (c.mode as MathMode) || "practice", challenge: true });
+  };
+  return (
+    <section className="recommend card tone-blue" aria-label="Dnešní výzva">
+      <div className="recommend-text">
+        <span className="eyebrow">Dnešní výzva · připravil rodič</span>
+        <h2><span aria-hidden="true">🧮 </span>Matematická rozcvička</h2>
+        <p>{c.label}</p>
+      </div>
+      <div className="recommend-actions">
+        <button className="btn primary big" onClick={start}>▶️ Začít · {c.count} příkladů</button>
+      </div>
+    </section>
+  );
+}
+
+/** Home card of the math warm-up: recommended training and own settings (ADR-023). */
+export function MathCard() {
+  const navigate = useNavigate();
+  const { profile, young, studentId } = useStudent();
+  const quick = () => {
+    let s = defaultSettings(profile?.grade ?? (young ? 1 : 4));
+    try { const v = localStorage.getItem(`sk.math.${studentId}`); if (v) s = JSON.parse(v); } catch { /* ignore */ }
+    startRun(navigate, { settings: { ...s, count: young ? 5 : 10 }, mode: "smart" });
+  };
+  return (
+    <section className="math-card card" aria-label="Matematická rozcvička">
+      <div><h2 className="section-title">🧮 Matematická rozcvička</h2><p className="muted small">Násobilka, dělení a další příklady. Vždy nové.</p></div>
+      <div className="row-tight wrap">
+        <button className="btn primary" onClick={quick}>▶️ Doporučený trénink</button>
+        <button className="btn" onClick={() => navigate("/rozcvicka")}>Nastavit</button>
+      </div>
+    </section>
   );
 }

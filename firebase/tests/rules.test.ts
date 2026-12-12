@@ -233,6 +233,17 @@ describe("grade visibility, daily stars, collection (ADR-017)", () => {
   });
 });
 
+describe("math state (ADR-023)", () => {
+  const st = { facts: { m7x8: { a: 1, c: 1, w: 0, h: 0, r: "c", d: ["2026-12-12"], wa: [], last: "2026-12-12", lvl: 1, peak: 1 } }, sessions: [], records: {}, badges: {}, fixes: 0 };
+  it("child writes own state, sibling not, parent reads, other doc ids refused", async () => {
+    await assertSucceeds(setDoc(doc(studentA(), `families/${FAM}/students/${A}/math/state`), st));
+    await assertFails(setDoc(doc(studentB(), `families/${FAM}/students/${A}/math/state`), st));
+    await assertSucceeds(getDoc(doc(parent(), `families/${FAM}/students/${A}/math/state`)));
+    await assertFails(setDoc(doc(studentA(), `families/${FAM}/students/${A}/math/other`), st));
+    await assertFails(setDoc(doc(studentA(), `families/${FAM}/students/${A}/math/state`), { ...st, extra: 1 }));
+  });
+});
+
 describe("skills (ADR-019)", () => {
   const sk = { skillId: "mat-mala-nasobilka", title: "Malá násobilka", subject: "matematika", topicIds: ["t1"], events: [], totals: { answers: 0, correct: 0, independent: 0, hints: 0 }, level: 2, peak: 3, updatedAt: "x", attemptIds: ["a1"] };
   it("child writes own skill, sibling cannot, parent reads", async () => {

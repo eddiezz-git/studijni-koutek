@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import type { AttemptDoc, ProgressDoc } from "@sk/schema";
 import { listAttempts, listProgress, type Topic } from "../../data/repo";
-import { DailyChallenge, Forest, GardenTeaser, GuideHello, useRewards, type RewardData } from "./Challenge";
+import { DailyChallenge, Forest, GardenTeaser, GuideHello, MathCard, useRewards, type RewardData } from "./Challenge";
 import { QUESTIONS, TOPICS, plural } from "../../ui/plural";
 import { SubjectChip, examText, isUpcoming, subjectMeta, vocative } from "../../ui/subjects";
 import { StudentShell } from "./StudentShell";
@@ -103,6 +103,7 @@ function OlderHome({ data, rec }: { data: HomeData; rec: Recommendation | null }
         </section>
         <GuideHello attempts={attempts} rewards={rewards} />
         <DailyChallenge rec={rec} progress={progress} attempts={attempts} rewards={rewards} />
+        <MathCard />
 
         <section className="stack">
           <div className="row-between">
@@ -326,6 +327,7 @@ function YoungHome({ data, rec }: { data: HomeData; rec: Recommendation | null }
         </section>
         <GuideHello attempts={data.attempts} rewards={data.rewards} />
         <DailyChallenge rec={rec} progress={data.progress} attempts={data.attempts} rewards={data.rewards} />
+        <MathCard />
         <Status />
         <div className="topic-grid">
           {(topics ?? []).map((t) => {

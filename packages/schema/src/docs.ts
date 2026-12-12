@@ -41,6 +41,8 @@ export interface StudentDoc {
   quiz: { min: number; max: number };
   avatar?: string;
   theme?: string;
+  /** Math challenge prepared by the parent (ADR-023). */
+  mathChallenge?: { categories: string[]; tables: number[]; count: number; mode: string; setAt: string; label: string };
   /** Animal guide chosen by the child (emoji) or "none" (ADR-021). */
   guide?: string;
   /** Short revision prepared by the parent; shown first on the child's home page. */

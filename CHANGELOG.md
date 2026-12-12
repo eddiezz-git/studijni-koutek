@@ -3,6 +3,11 @@
 Formát podle [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/).
 
 
+## 2026-12-12 – Matematická rozcvička (ADR-023)
+- Nová sekce s generovanými příklady: násobilka, dělení, nuly, víceciferná čísla, zbytek, mix; 6 režimů včetně chytrého tréninku a tréninku na čas.
+- Mapa násobilky, stromy násobilek, odznaky, evidence spojů a opakování.
+- Rodičovská sekce Matematika s doporučením a zadáním výzvy.
+
 ## 2026-12-12 – Mapa znalostí (ADR-022, Etapa 4)
 - Rodičovská Mapa znalostí: dovednosti po předmětech a tématech, vývoj za 4 týdny, samostatnost, nápověda, opakované chyby, opakování.
 - Týdenní shrnutí s doporučeními podloženými daty.

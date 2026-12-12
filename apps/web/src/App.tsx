@@ -12,6 +12,8 @@ import { TopicPage } from "./features/topic/TopicPage";
 import { useSession } from "./session";
 import { OfflineBadge } from "./ui/OfflineBadge";
 import { Garden } from "./features/library/Garden";
+import { MathHome } from "./features/math/MathHome";
+import { MathSession } from "./features/math/MathSession";
 import { UpdatePrompt } from "./ui/UpdatePrompt";
 
 export function App() {
@@ -39,6 +41,8 @@ export function App() {
           <Route path="/vysledky" element={<StudentResults />} />
           <Route path="/znamky" element={<StudentGrades />} />
           <Route path="/zahrada" element={<Garden />} />
+          <Route path="/rozcvicka" element={<MathHome />} />
+          <Route path="/rozcvicka/trenink" element={<MathSession />} />
           <Route path="/" element={<StudentHome />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

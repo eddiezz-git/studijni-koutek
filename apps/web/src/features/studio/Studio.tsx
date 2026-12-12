@@ -10,6 +10,7 @@ import { ResultsPage } from "./ResultsPage";
 import { SettingsPage } from "./SettingsPage";
 import { TopicDetail } from "./TopicDetail";
 import { KnowledgeMap } from "./KnowledgeMap";
+import { MathStudio } from "./MathStudio";
 import { TopicsPage } from "./TopicsPage";
 
 interface StudioCtx {
@@ -74,6 +75,7 @@ export function Studio({ familyId }: { familyId: string }) {
               <NavLink to="/ucivo" className="pill">📚 Učivo</NavLink>
               <NavLink to="/import" className="pill">📥 Import</NavLink>
               <NavLink to="/mapa" className="pill">🗺️ Mapa znalostí</NavLink>
+              <NavLink to="/matematika" className="pill">🧮 Matematika</NavLink>
               <NavLink to="/vysledky" className="pill">🏆 Výsledky</NavLink>
               <NavLink to="/znamky" className="pill">📊 Známky</NavLink>
               <NavLink to="/nastaveni" className="pill">⚙️ Nastavení</NavLink>
@@ -86,6 +88,7 @@ export function Studio({ familyId }: { familyId: string }) {
           <Route path="/ucivo/:topicId" element={<TopicDetail />} />
           <Route path="/import" element={<ImportPage />} />
           <Route path="/mapa" element={<KnowledgeMap />} />
+          <Route path="/matematika" element={<MathStudio />} />
           <Route path="/vysledky" element={<ResultsPage />} />
           <Route path="/znamky" element={<GradesPage />} />
           <Route path="/nastaveni" element={<SettingsPage />} />

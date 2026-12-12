@@ -15,6 +15,7 @@ export function StudentShell({ children, attempts }: { children: ReactNode; atte
             <nav className="pill-nav" aria-label="Hlavní nabídka">
               <NavLink to="/" end className="pill">📖 Učení a kvízy</NavLink>
               <NavLink to="/zahrada" className="pill">🌳 Zahrada</NavLink>
+              <NavLink to="/rozcvicka" className="pill">🧮 Rozcvička</NavLink>
               <NavLink to="/vysledky" className="pill">🏆 Výsledky{attempts ? <span className="count">{attempts}</span> : null}</NavLink>
               {profile?.showGrades && <NavLink to="/znamky" className="pill">📊 Moje známky</NavLink>}
             </nav>

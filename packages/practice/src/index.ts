@@ -6,3 +6,5 @@ export * from "./leitner.js";
 export * from "./mastery.js";
 export * from "./adapt.js";
 export * from "./insights.js";
+export * from "./math/generate.js";
+export * from "./math/facts.js";

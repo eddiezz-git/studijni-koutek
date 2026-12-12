@@ -149,6 +149,18 @@ service cloud.firestore {
           allow delete: if false;
         }
 
+        // Matematická rozcvička (ADR-023): one compact state document per child.
+        match /math/{docId} {
+          allow read: if isParent(f) || isStudent(f, s);
+          allow create, update: if isStudent(f, s)
+            && docId == "state"
+            && request.resource.data.keys().hasOnly(["facts", "sessions", "records", "badges", "fixes", "settings", "updatedAt"])
+            && request.resource.data.facts is map
+            && request.resource.data.sessions is list && request.resource.data.sessions.size() <= 40
+            && request.resource.data.fixes is int;
+          allow delete: if false;
+        }
+
         // Forest collection: one animal per slot (every 5 stars), never changed.
         match /collection/{slot} {
           allow read: if isParent(f) || isStudent(f, s);

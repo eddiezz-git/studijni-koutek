@@ -15,6 +15,8 @@ import { StudentShell } from "./StudentShell";
 import { useStudent } from "./student";
 import { useRewards } from "./Challenge";
 import { setOwnGuide } from "../../data/repo";
+import { loadMath } from "../../data/math";
+import { tableLevel, type MathState } from "@sk/practice";
 
 /** Species by subject: the grown plant (levels 3–4). Levels 0–2 are seed, sprout, small plant. */
 const SPECIES: Record<string, { grown: string; name: string }> = {
@@ -71,8 +73,10 @@ export function Garden() {
   const { topics, familyId, studentId, profile } = useStudent();
   const [skills, setSkills] = useState<SkillDoc[] | null>(null);
   const [open, setOpen] = useState<Plant | null>(null);
+  const [math, setMath] = useState<MathState | null>(null);
   useEffect(() => {
     listSkills(familyId, studentId).then(setSkills);
+    loadMath(familyId, studentId).then(setMath);
   }, [familyId, studentId]);
   const today = todayIso();
   const plants = plantsOf(topics ?? [], skills ?? [], today);
@@ -126,6 +130,22 @@ export function Garden() {
               );
             })}
           </>
+        )}
+        {math && Object.keys(math.facts).some((k) => k.startsWith("m")) && (
+          <section className="garden-bed tone-blue">
+            <h2 className="section-title"><span aria-hidden="true">🧮</span> Stromy násobilek</h2>
+            <div className="plants">
+              {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => {
+                const tl = tableLevel(math, n);
+                return (
+                  <Link key={n} to="/rozcvicka" className={`plant level-${tl.level}`} aria-label={`Násobilka ${n}: ${tl.mastered} z 10 spojů zvládnuto`}>
+                    <span className="plant-icon" aria-hidden="true">{plantIcon("matematika", tl.level)}{tl.level >= 4 && <span className="bloom">✨</span>}</span>
+                    <span className="plant-name">Násobilka {n}<br /><span className="muted small">{tl.mastered}/10</span></span>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
         )}
         <GuidePicker current={profile?.guide} familyId={familyId} studentId={studentId} />
         {open && <PlantDetail plant={open} onClose={() => setOpen(null)} />}
