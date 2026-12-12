@@ -16,6 +16,8 @@ import { useStudent } from "./student";
 import { useRewards } from "./Challenge";
 import { setOwnGuide } from "../../data/repo";
 import { loadMath } from "../../data/math";
+import { listChildHabits, listLogs, type Habit } from "../../data/habits";
+import { notesOf } from "@sk/practice";
 import { tableLevel, type MathState } from "@sk/practice";
 
 /** Species by subject: the grown plant (levels 3–4). Levels 0–2 are seed, sprout, small plant. */
@@ -74,9 +76,11 @@ export function Garden() {
   const [skills, setSkills] = useState<SkillDoc[] | null>(null);
   const [open, setOpen] = useState<Plant | null>(null);
   const [math, setMath] = useState<MathState | null>(null);
+  const [music, setMusic] = useState<{ h: Habit; notes: number }[]>([]);
   useEffect(() => {
     listSkills(familyId, studentId).then(setSkills);
     loadMath(familyId, studentId).then(setMath);
+    listChildHabits(familyId, studentId).then(async (hs) => setMusic(await Promise.all(hs.filter((h) => h.gamification && h.status !== "archived").map(async (h) => ({ h, notes: notesOf(await listLogs(familyId, studentId, h.id)) })))));
   }, [familyId, studentId]);
   const today = todayIso();
   const plants = plantsOf(topics ?? [], skills ?? [], today);
@@ -144,6 +148,19 @@ export function Garden() {
                   </Link>
                 );
               })}
+            </div>
+          </section>
+        )}
+        {music.length > 0 && (
+          <section className="garden-bed">
+            <h2 className="section-title"><span aria-hidden="true">🎵</span> Hudební strom</h2>
+            <div className="plants">
+              {music.map(({ h, notes }) => (
+                <Link key={h.id} to={`/navyk/${h.id}`} className="plant">
+                  <span className="plant-icon" aria-hidden="true">{notes >= 30 ? "🌳" : notes >= 5 ? "🌿" : notes >= 1 ? "🌱" : "🌰"}</span>
+                  <span className="plant-name">{h.icon} {h.title}<br /><span className="muted small">🎵 {notes}</span></span>
+                </Link>
+              ))}
             </div>
           </section>
         )}

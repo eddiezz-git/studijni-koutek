@@ -233,6 +233,31 @@ describe("grade visibility, daily stars, collection (ADR-017)", () => {
   });
 });
 
+describe("habits (ADR-024)", () => {
+  const habit = { studentId: A, title: "Klavír", icon: "🎹", minMinutes: 5, maxMinutes: 10, schedules: [], startDate: "2026-12-12", status: "active", gamification: true, exceptions: {} };
+  it("parent defines, own child reads, sibling and child cannot change", async () => {
+    await assertSucceeds(setDoc(doc(parent(), `families/${FAM}/habits/klavir-a`), habit));
+    await assertSucceeds(getDoc(doc(studentA(), `families/${FAM}/habits/klavir-a`)));
+    await assertFails(getDoc(doc(studentB(), `families/${FAM}/habits/klavir-a`)));
+    await assertFails(setDoc(doc(studentA(), `families/${FAM}/habits/klavir-a`), { ...habit, minMinutes: 1 }));
+    await assertSucceeds(getDocs(query(collection(studentA(), `families/${FAM}/habits`), where("studentId", "==", A))));
+  });
+  it("one log per day with a matching id; child can correct it; sibling cannot", async () => {
+    const lg = { habitId: "klavir-a", date: "2026-12-12", home: "done", by: "child", updatedAt: "x" };
+    await assertSucceeds(setDoc(doc(studentA(), `families/${FAM}/students/${A}/habitLogs/klavir-a_2026-12-12`), lg));
+    await assertSucceeds(setDoc(doc(studentA(), `families/${FAM}/students/${A}/habitLogs/klavir-a_2026-12-12`), { ...lg, home: "not" }));
+    await assertFails(setDoc(doc(studentA(), `families/${FAM}/students/${A}/habitLogs/klavir-a_2026-12-13`), lg));
+    await assertFails(setDoc(doc(studentA(), `families/${FAM}/students/${A}/habitLogs/klavir-a_2026-12-12`), { ...lg, home: "maybe" }));
+    await assertFails(setDoc(doc(studentB(), `families/${FAM}/students/${A}/habitLogs/klavir-a_2026-12-12`), lg));
+    await assertSucceeds(setDoc(doc(parent(), `families/${FAM}/students/${A}/habitLogs/klavir-a_2026-12-12`), { ...lg, by: "parent" }));
+  });
+  it("milestones are never removed", async () => {
+    await assertSucceeds(setDoc(doc(studentA(), `families/${FAM}/students/${A}/habitProgress/klavir-a`), { unlocked: { a: "1", b: "2" } }));
+    await assertFails(setDoc(doc(studentA(), `families/${FAM}/students/${A}/habitProgress/klavir-a`), { unlocked: { a: "1" } }));
+    await assertSucceeds(setDoc(doc(studentA(), `families/${FAM}/students/${A}/habitProgress/klavir-a`), { unlocked: { a: "1", b: "2", c: "3" } }));
+  });
+});
+
 describe("math state (ADR-023)", () => {
   const st = { facts: { m7x8: { a: 1, c: 1, w: 0, h: 0, r: "c", d: ["2026-12-12"], wa: [], last: "2026-12-12", lvl: 1, peak: 1 } }, sessions: [], records: {}, badges: {}, fixes: 0 };
   it("child writes own state, sibling not, parent reads, other doc ids refused", async () => {

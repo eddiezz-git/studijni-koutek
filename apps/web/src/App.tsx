@@ -14,6 +14,7 @@ import { OfflineBadge } from "./ui/OfflineBadge";
 import { Garden } from "./features/library/Garden";
 import { MathHome } from "./features/math/MathHome";
 import { MathSession } from "./features/math/MathSession";
+import { MusicTreePage } from "./features/habits/MusicTree";
 import { UpdatePrompt } from "./ui/UpdatePrompt";
 
 export function App() {
@@ -42,6 +43,7 @@ export function App() {
           <Route path="/znamky" element={<StudentGrades />} />
           <Route path="/zahrada" element={<Garden />} />
           <Route path="/rozcvicka" element={<MathHome />} />
+          <Route path="/navyk/:habitId" element={<MusicTreePage />} />
           <Route path="/rozcvicka/trenink" element={<MathSession />} />
           <Route path="/" element={<StudentHome />} />
           <Route path="*" element={<Navigate to="/" replace />} />

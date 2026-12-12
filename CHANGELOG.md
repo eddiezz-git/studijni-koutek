@@ -3,6 +3,11 @@
 Formát podle [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/).
 
 
+## 2026-12-12 – Moje návyky (ADR-024)
+- Nová funkce pro pravidelné aktivity (první: klavír s kroužkem ve středu): karta na úvodu s týdnem, rychlý záznam, oprava, časovač.
+- Notičky a hudební strom s milníky, oddělené od studijních hvězd.
+- Studio → Návyky: rozvrh, výjimky, kalendář, statistiky a oprava záznamů.
+
 ## 2026-12-12 – Matematická rozcvička (ADR-023)
 - Nová sekce s generovanými příklady: násobilka, dělení, nuly, víceciferná čísla, zbytek, mix; 6 režimů včetně chytrého tréninku a tréninku na čas.
 - Mapa násobilky, stromy násobilek, odznaky, evidence spojů a opakování.

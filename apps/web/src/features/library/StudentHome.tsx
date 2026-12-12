@@ -8,6 +8,7 @@ import { SubjectChip, examText, isUpcoming, subjectMeta, vocative } from "../../
 import { StudentShell } from "./StudentShell";
 import { recommend, type Recommendation } from "./recommend";
 import { useStudent } from "./student";
+import { HabitCards } from "../habits/HabitCard";
 import { TEXT } from "../../ui/skin";
 
 type Bucket = "upcoming" | "past" | "all";
@@ -103,6 +104,7 @@ function OlderHome({ data, rec }: { data: HomeData; rec: Recommendation | null }
         </section>
         <GuideHello attempts={attempts} rewards={rewards} />
         <DailyChallenge rec={rec} progress={progress} attempts={attempts} rewards={rewards} />
+        <HabitCards />
         <MathCard />
 
         <section className="stack">
@@ -327,6 +329,7 @@ function YoungHome({ data, rec }: { data: HomeData; rec: Recommendation | null }
         </section>
         <GuideHello attempts={data.attempts} rewards={data.rewards} />
         <DailyChallenge rec={rec} progress={data.progress} attempts={data.attempts} rewards={data.rewards} />
+        <HabitCards />
         <MathCard />
         <Status />
         <div className="topic-grid">

@@ -8,3 +8,4 @@ export * from "./adapt.js";
 export * from "./insights.js";
 export * from "./math/generate.js";
 export * from "./math/facts.js";
+export * from "./habits.js";
