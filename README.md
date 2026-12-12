@@ -1,24 +1,36 @@
 # Studijní koutek
 
+> **English summary.** A family learning app (installable PWA) that my two daughters use for home practice alongside school. Children work through notes, flashcards, quizzes and a mental-math warm-up on a tablet or phone, also offline. A parent studio manages the content, approves it and tracks progress in a mastery-based knowledge map. Study material is generated outside the app with Claude from textbook photos and school assignments, validated against a Zod schema and imported as versioned JSON packages. Runs in production on the Firebase free tier (no billing, no AI API in the app).
+>
+> **Highlights**
+> - **Mastery learning** – every question maps to a skill; mastery levels, spaced review, adaptive question order and hints are pure, unit-tested TypeScript (`packages/practice`, design in [docs/MASTERY.md](docs/MASTERY.md)).
+> - **Security by rules, not UI** – role, family and child are custom claims; Firestore Security Rules enforce every read and write and are covered by emulator tests (`firebase/tests`).
+> - **Offline-first PWA** – Firestore persistent cache, Workbox precache, works on a child's tablet without internet.
+> - **Monorepo** – npm workspaces: Zod schemas, grading, practice logic, React app and an admin CLI (accounts, claims, backups).
+> - **Documented decisions** – 26 architecture decision records in [docs/DECISIONS.md](docs/DECISIONS.md).
+> - **Tests** – Vitest (200 unit tests) and Firestore rules tests in the Firebase Emulator Suite.
+>
+> Stack: React 19, TypeScript, Vite, vite-plugin-pwa, Cloud Firestore, Firebase Authentication and Hosting, Zod, Vitest. The UI and documentation are in Czech. Developed with AI pair programming (Claude); requirements, design decisions and review are mine.
+
 Rodinná vzdělávací aplikace (PWA) pro domácí přípravu dětí na školní výuku. Pracovní název projektu: Rodinný studijní prostor.
 
 Děti v aplikaci procvičují výpisky, kartičky a kvízy na tabletu, telefonu nebo počítači, i bez internetu. Rodič v rodičovském studiu spravuje učivo, schvaluje materiály a sleduje výsledky. Studijní materiály vznikají mimo aplikaci v Claude a do aplikace se importují jako JSON.
 
 ## Stav
 
-Fáze 0 je dokončena, kroky 1a (sdílené balíčky), 1b (Security Rules, admin CLI) 1c (PWA pro děti) a 1d (rodičovské studio) jsou hotové a ověřené proti emulátoru. Zbývá krok 1e: nasazení a test na skutečných zařízeních. Založení Firebase projektu: [docs/SETUP.md](docs/SETUP.md). Viz [docs/ROADMAP.md](docs/ROADMAP.md).
+Aplikace běží v produkci na Firebase Hosting a rodina ji denně používá. Hotové je procvičování (výpisky, kartičky, kvízy, sebehodnocení otevřených odpovědí), Dnešní výzva, mapa znalostí s mastery learningem, matematická rozcvička, návyky a rodičovské studio. Přehled změn je v [CHANGELOG.md](CHANGELOG.md), další plán v [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Základní principy
 
 - Provoz za 0 Kč měsíčně: Firebase Spark bez fakturace.
 - Žádné AI API v aplikaci. Obsah generuje rodič v Claude a importuje ho.
 - Oprávnění vynucují Firestore Security Rules, ne uživatelské rozhraní.
-- Žádné osobní údaje dětí ve zdrojovém kódu ani v historii Gitu.
+- Žádné osobní údaje dětí ve zdrojovém kódu. Testy a příklady používají smyšlená jména.
 - Kompletní export dat do dokumentovaného JSON.
 
 ## Technologie
 
-React + TypeScript + Vite, PWA (Workbox), Cloud Firestore, Firebase Authentication, Firebase Hosting, Web Speech API. Admin nástroje v Node.js s Firebase Admin SDK. Testy: Vitest, Firebase Emulator Suite, Playwright.
+React + TypeScript + Vite, PWA (Workbox), Cloud Firestore, Firebase Authentication, Firebase Hosting, Web Speech API. Admin nástroje v Node.js s Firebase Admin SDK. Testy: Vitest, Firebase Emulator Suite.
 
 ## Vývoj
 
@@ -70,3 +82,7 @@ docs/              dokumentace
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Architektonická rozhodnutí |
 | [CLAUDE.md](CLAUDE.md) | Instrukce pro Claude Code |
 | [CHANGELOG.md](CHANGELOG.md) | Historie změn |
+
+## Licence
+
+[MIT](LICENSE)
