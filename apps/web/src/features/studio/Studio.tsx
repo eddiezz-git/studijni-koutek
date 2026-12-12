@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { NavLink, Navigate, Route, Routes } from "react-router-dom";
+import { Link, NavLink, Navigate, Route, Routes } from "react-router-dom";
 import { listStudents, type Student, type Topic } from "../../data/repo";
 import { watchAllTopics } from "../../data/studio";
 import { AccountBar } from "../../ui/AccountSwitcher";
@@ -67,7 +67,7 @@ export function Studio({ familyId }: { familyId: string }) {
       <div className="studio">
         <header className="appbar">
           <div className="appbar-inner">
-            <span className="brand"><span className="brand-logo" aria-hidden="true">📚</span><span className="brand-name">Studijní koutek</span></span>
+            <Link to="/" className="brand" aria-label="Studijní koutek – hlavní stránka"><span className="brand-logo" aria-hidden="true">📚</span><span className="brand-name">Studijní koutek</span></Link>
             <nav className="pill-nav studio-nav" aria-label="Rodičovské studio">
               <NavLink to="/" end className="pill">🏠 Přehled</NavLink>
               <NavLink to="/ucivo" className="pill">📚 Učivo</NavLink>

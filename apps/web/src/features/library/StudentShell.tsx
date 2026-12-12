@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { NavLink } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { AccountBar } from "../../ui/AccountSwitcher";
 import { useStudent } from "./student";
 
@@ -10,7 +10,7 @@ export function StudentShell({ children, attempts }: { children: ReactNode; atte
     <>
       <header className="appbar">
         <div className="appbar-inner">
-          <span className="brand"><span className="brand-logo" aria-hidden="true">📚</span><span className="brand-name">Studijní koutek</span></span>
+          <Link to="/" className="brand" aria-label="Studijní koutek – hlavní stránka"><span className="brand-logo" aria-hidden="true">📚</span><span className="brand-name">Studijní koutek</span></Link>
           {!young && (
             <nav className="pill-nav" aria-label="Hlavní nabídka">
               <NavLink to="/" end className="pill">📖 Učení a kvízy</NavLink>

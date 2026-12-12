@@ -620,3 +620,5 @@ table.grades tr.summary-row td { background: color-mix(in srgb, #f59e0b 10%, var
 :root[data-skin="magic"] .quiz .progress-bar { background: #ffffff22; }
 :root[data-skin="magic"] .answer { background: #f8efd9; border-color: #c9a768; color: var(--text); }
 :root[data-skin="magic"] .answer.dim { opacity: .7; }
+.brand { text-decoration: none; color: inherit; }
+.brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 8px; }
