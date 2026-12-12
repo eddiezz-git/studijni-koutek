@@ -33,7 +33,7 @@ export function SubjectChip({ subject }: { subject: string }) {
   );
 }
 
-/** Czech vocative for a greeting: Maruška → Maruško. Names not ending in -a stay as they are. */
+/** Czech vocative for a greeting: Jana → Jano. Names not ending in -a stay as they are. */
 export function vocative(name: string): string {
   if (/[aá]$/.test(name)) return name.slice(0, -1) + "o";
   return name;

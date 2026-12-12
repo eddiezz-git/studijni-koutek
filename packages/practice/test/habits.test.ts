@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { dayState, habitStats, mondayOf, newlyUnlocked, nextMilestone, notesOf, pianoPreset, planOf, pragueDate, reachedGoal, weekProgress, weekView, weekday, type HabitLog } from "../src/habits.js";
 
-const h = pianoPreset("maruska", "2026-12-09", true); // Wednesday
+const h = pianoPreset("student-a", "2026-12-09", true); // Wednesday
 const log = (date: string, p: Partial<HabitLog> = {}): HabitLog => ({ habitId: "h", date, home: "done", by: "child", updatedAt: "x", ...p });
 const map = (ls: HabitLog[]) => new Map(ls.map((l) => [l.date, l]));
 
