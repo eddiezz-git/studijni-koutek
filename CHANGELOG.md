@@ -3,6 +3,11 @@
 Formát podle [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/).
 
 
+## 2026-12-12 – Mapa znalostí (ADR-022, Etapa 4)
+- Rodičovská Mapa znalostí: dovednosti po předmětech a tématech, vývoj za 4 týdny, samostatnost, nápověda, opakované chyby, opakování.
+- Týdenní shrnutí s doporučeními podloženými daty.
+- Detail dovednosti s chybnými odpověďmi dítěte a přípravou cílené výzvy jedním klikem.
+
 ## 2026-12-12 – Zahrada znalostí a průvodce (ADR-021, Etapa 3)
 - Nová stránka Zahrada: rostlinka za každou dovednost, druh podle předmětu, roste s úrovní a nikdy neuschne.
 - Konvička 💧 u dovedností k opakování, detail s krátkým procvičením 2 příkladů.

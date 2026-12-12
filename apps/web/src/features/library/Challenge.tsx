@@ -86,8 +86,11 @@ export function DailyChallenge({ rec, progress, attempts, rewards }: { rec: Reco
     const views = new Map<string, SkillView>(rewards.skills.map((k) => [k.skillId, { id: k.skillId, title: k.title, events: k.events, level: k.level, peak: k.peak }]));
     for (const k of rec.topic.skills ?? []) if (!views.has(k.id)) views.set(k.id, { id: k.id, title: k.title, events: [], level: 0, peak: 0 });
     const seed = [...`${rec.topic.id}${todayIso()}`].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7);
-    return composeChallenge(rec.topic.questions as unknown as PlanQuestion[], views, {
-      size: n, today: todayIso(), examInDays: rec.examInDays, byParent: rec.byParent, lastActive,
+    // Parent's targeted practice of one skill (ADR-022): only that skill's questions, if there are any.
+    const all = rec.topic.questions as unknown as PlanQuestion[];
+    const target = rec.byParent && focus?.skillId ? all.filter((q) => q.skillId === focus.skillId) : [];
+    return composeChallenge(target.length ? target : all, views, {
+      size: target.length ? Math.min(3, target.length) : n, today: todayIso(), examInDays: rec.examInDays, byParent: rec.byParent, lastActive,
       recentlyAsked: new Set(progress[rec.topic.id]?.lastQuizIds ?? []), rng: seededRng(seed),
     });
   })();
@@ -101,6 +104,8 @@ export function DailyChallenge({ rec, progress, attempts, rewards }: { rec: Reco
         <h2><span aria-hidden="true">{m.icon} </span>{rec.topic.title}</h2>
         {grade ? (
           <p>{gradeReason(grade, rec.topic.title)}</p>
+        ) : rec.byParent && focus?.skillId ? (
+          <p>Rodič ti připravil krátký trénink: {rec.topic.skills?.find((k) => k.id === focus.skillId)?.title ?? "vybraná dovednost"}.</p>
         ) : plan && plan.reason.kind !== "practice" && plan.reason.kind !== "parent" ? (
           <p>{reasonText(plan.reason)}</p>
         ) : (

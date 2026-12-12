@@ -670,3 +670,14 @@ table.grades tr.summary-row td { background: color-mix(in srgb, #f59e0b 10%, var
 .guide-line { color: var(--muted); }
 .garden-teaser { display: flex; gap: .8rem; align-items: center; text-decoration: none; color: inherit; }
 .garden-teaser-icons { font-size: 1.6rem; white-space: nowrap; }
+
+/* ── Knowledge map (ADR-022) ── */
+.km-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: .8rem; margin: 1rem 0; }
+.km-summary ul { display: grid; gap: .4rem; margin: 0; padding: 0; list-style: none; }
+.km-table caption { text-align: left; font-weight: 700; padding: .4rem 0; }
+.km-table tbody tr { cursor: pointer; }
+.km-table tbody tr:hover { background: var(--surface-2); }
+.km-table tr.need-problem td:first-child { box-shadow: inset 4px 0 0 var(--bad); }
+.km-table tr.need-due td:first-child { box-shadow: inset 4px 0 0 var(--warn); }
+.trend { display: inline-flex; align-items: flex-end; gap: 3px; height: 26px; }
+.trend-bar { width: 9px; background: var(--accent); border-radius: 3px 3px 0 0; }

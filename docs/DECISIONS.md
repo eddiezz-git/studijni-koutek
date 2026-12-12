@@ -170,3 +170,16 @@ Na konci se ukáže „Napodruhé správně: N ✓“ a které dovednosti povyro
 **Detail rostliny:** název, úroveň (případně „zatím málo údajů“), co už dítě zvládlo (počet otázek samostatně, počet dní), co může procvičit a tlačítko na 2 příklady této dovednosti („💧 Zalít – 2 příklady“). Úvod dítěte má odkaz se souhrnem zahrady.
 
 **Průvodce.** Dítě si v zahradě vybere průvodce (liška, sova, ježek, veverka nebo zvířátko ze svého lesa) nebo „Bez průvodce“; ukládá se `students/{s}.guide`, pravidla to dítěti dovolují stejně jako avatar a vzhled. Průvodce se objeví jen po výběru a reaguje na skutečné události: pozdrav s dnešní výzvou, návrat po pauze delší než 4 dny, chyba, oprava napodruhé, zlepšení dovednosti (po kvízu, kde dovednost povyrostla z úrovně ≥ 1) a závěr. Šablony mají více variant, jsou rodově neutrální a bez online AI.
+
+## ADR-022: Mapa znalostí pro rodiče (Etapa 4)
+
+Stránka Studia `/mapa` („🗺️ Mapa znalostí“), po dětech (záložky), předmětech a tématech. U každé dovednosti: úroveň a rostlinka, vývoj za 4 týdny (sloupce = vážená úspěšnost v každém týdnu, v popisku počet odpovědí), počet samostatně správných odpovědí, podíl odpovědí s nápovědou, počet opakovaně chybných otázek, poslední procvičení a další opakování. Řádek potřebující procvičení má barevný proužek.
+
+**Detail dovednosti:** úroveň (i nejvyšší dosažená), souhrnná čísla, návazné dovednosti, opakovaně chybné otázky, posledních 8 chybných odpovědí s tím, co dítě skutečně napsalo (z pokusů), seznam otázek dovednosti a tlačítko „Připravit krátkou výzvu na tuto dovednost“. To uloží `focus` s `skillId`; Dnešní výzva dítěte pak vezme 3 otázky jen z této dovednosti a napíše „Rodič ti připravil krátký trénink: …“.
+
+**Shrnutí** (`packages/practice/src/insights.ts`, vše z napočítaných dat):
+- *Co se tento týden podařilo:* počet odpovědí a samostatných úspěchů za 7 dní, dovednosti, jejichž úroveň (aspoň Rostu) je vyšší než úroveň spočtená z dat starších týdne.
+- *Co potřebuje procvičit:* dovednosti ve stavu „problém“ nebo „na řadě k opakování“ s důvodem (kolik z posledních odpovědí bylo správně, kdy naposledy).
+- *S čím může rodič pomoci:* u problémové dovednosti v tomto pořadí: slabá návazná dovednost (s úspěšností a nejčastěji chybnou otázkou), opakovaně chybné stejné otázky, převaha odpovědí s nápovědou, jinak obecné doporučení s čísly.
+
+Propojení se známkami zůstává beze změny (doporučení z písemky ve Známkách). Známka mění jen prioritu výzvy, úroveň dovedností se počítá výhradně z odpovědí.

@@ -56,6 +56,8 @@ export interface StudentFocus {
   setAt: string;
   /** Grade (school doc id) the revision comes from; the child sees this one grade. */
   gradeId?: string;
+  /** Skill the parent wants practised (ADR-022); the challenge takes its questions. */
+  skillId?: string;
 }
 
 /** Daily star: families/{f}/students/{s}/daily/{YYYY-MM-DD}, created once by the child. */
