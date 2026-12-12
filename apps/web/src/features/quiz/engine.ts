@@ -98,12 +98,13 @@ export function responseText(q: Question, r: Response): string {
   return r.selected.join(", ");
 }
 
-export function gradeItem(item: QuizItem, response: Response, hintLevel: number | boolean = 0): { answer: AttemptAnswer; result: GradeResult; mistake?: string } {
+export function gradeItem(item: QuizItem, response: Response, hintLevel: number | boolean = 0): { answer: AttemptAnswer; result: GradeResult; mistake?: string; mistakeSkill?: string } {
   const q = item.question;
   const result = gradeQuestion(q, response);
   const level = typeof hintLevel === "boolean" ? (hintLevel ? 1 : 0) : hintLevel;
   const text = responseText(q, response);
-  const mistake = result.outcome === "incorrect" ? mistakeFeedback(q, text) : undefined;
+  const matched = result.outcome === "incorrect" ? matchMistake(q, text) : undefined;
+  const mistake = matched?.feedback;
   return {
     result,
     answer: {
@@ -119,6 +120,7 @@ export function gradeItem(item: QuizItem, response: Response, hintLevel: number 
       ...(q.skillId ? { skillId: q.skillId } : {}),
     },
     ...(mistake ? { mistake } : {}),
+    ...(matched?.skillId ? { mistakeSkill: matched.skillId } : {}),
   };
 }
 
@@ -130,9 +132,27 @@ export function hintSteps(q: { hints?: string[]; hint?: string }): string[] {
 const norm = (s: string) => s.normalize("NFC").toLowerCase().replace(/\s+/g, "").replace(",", ".");
 
 /** Targeted explanation when the wrong answer is a known typical mistake. */
-export function mistakeFeedback(q: { mistakes?: { answer: string; feedback: string }[] }, response: string): string | undefined {
+export function matchMistake(q: { mistakes?: { answer: string; feedback: string; skillId?: string }[] }, response: string): { feedback: string; skillId?: string } | undefined {
   const r = norm(response);
-  return q.mistakes?.find((m) => norm(m.answer) === r)?.feedback;
+  return q.mistakes?.find((m) => norm(m.answer) === r);
+}
+export function mistakeFeedback(q: { mistakes?: { answer: string; feedback: string }[] }, response: string): string | undefined {
+  return matchMistake(q, response)?.feedback;
+}
+
+/** Quiz items for given question ids in this order (options arranged as usual). */
+export function itemsFor(questions: Question[], ids: string[], rng: Rng = Math.random): QuizItem[] {
+  const byId = new Map(questions.map((q) => [q.id, q]));
+  const positions: number[] = [];
+  return ids.filter((id) => byId.has(id)).map((id): QuizItem => {
+    const question = byId.get(id)!;
+    if (question.type === "single-choice" || question.type === "multi-choice") {
+      const arranged = arrangeOptions(question.options, question.answer.correct, rng, positions);
+      if (arranged.correctPositions.length === 1) positions.push(arranged.correctPositions[0]!);
+      return { question, optionOrder: arranged.options.map((o) => o.id) };
+    }
+    return { question };
+  });
 }
 
 export interface QuizSummary {

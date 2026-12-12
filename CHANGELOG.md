@@ -3,6 +3,12 @@
 Formát podle [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/).
 
 
+## 2026-12-12 – Chytré opakování a adaptivní procvičování (ADR-020, Etapa 2)
+- Dnešní výzva skládá otázky podle dovedností (rozjezd, aktuální učivo, problémy, opakování) a vysvětluje důvod.
+- Po chybě nebo výrazné nápovědě podobný příklad; při opakovaných chybách krátké ověření základů a návrat k původní otázce.
+- Opakování dovedností v intervalech 1/3/7/14/30 dní, po pauze krátká výzva.
+- Obtížnost zbývajících otázek se přizpůsobuje výsledkům.
+
 ## 2026-12-12 – Dovednosti a nápovědy po krocích (ADR-019, Etapa 1)
 - Témata mají dovednosti se stabilním id; otázky, výpisky a kartičky se k nim přiřazují. Starší témata lze doplnit ve Studiu bez ztráty historie.
 - Nápověda po krocích (až 3 kroky + celý postup), ukládá se nejvyšší použitá úroveň.

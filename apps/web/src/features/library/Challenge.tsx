@@ -4,6 +4,9 @@ import { Link } from "react-router-dom";
 import type { AttemptDoc, CollectionDoc, DailyDoc, ProgressDoc } from "@sk/schema";
 import { STARS_PER_ANIMAL, listCollection, listDaily, pickAnimal, todayIso, totalStars } from "../../data/rewards";
 import { listGrades, type Grade } from "../../data/school";
+import { listSkills } from "../../data/skills";
+import { composeChallenge, reasonText, seededRng, type PlanQuestion, type SkillView } from "@sk/practice";
+import type { SkillDoc } from "@sk/schema";
 import { Modal } from "../../ui/Modal";
 import { QUESTIONS, outOf, plural } from "../../ui/plural";
 import { subjectMeta } from "../../ui/subjects";
@@ -17,6 +20,7 @@ export interface RewardData {
   daily: DailyDoc[];
   collection: CollectionDoc[];
   grades: Grade[];
+  skills: SkillDoc[];
   reload: () => void;
 }
 
@@ -25,14 +29,16 @@ export function useRewards(): RewardData {
   const [daily, setDaily] = useState<DailyDoc[]>([]);
   const [collection, setCollection] = useState<CollectionDoc[]>([]);
   const [grades, setGrades] = useState<Grade[]>([]);
+  const [skills, setSkills] = useState<SkillDoc[]>([]);
   const [tick, setTick] = useState(0);
   const showAll = profile?.showGrades === true;
   useEffect(() => {
     listDaily(familyId, studentId).then(setDaily);
     listCollection(familyId, studentId).then(setCollection);
     listGrades(familyId, studentId, !showAll).then(setGrades, () => setGrades([]));
+    listSkills(familyId, studentId).then(setSkills);
   }, [familyId, studentId, showAll, tick]);
-  return { daily, collection, grades, reload: () => setTick((t) => t + 1) };
+  return { daily, collection, grades, skills, reload: () => setTick((t) => t + 1) };
 }
 
 /** Questions in a normal daily challenge. */
@@ -70,7 +76,20 @@ export function DailyChallenge({ rec, progress, attempts, rewards }: { rec: Reco
   const grade = rec.byParent && focus?.gradeId ? rewards.grades.find((g) => g.id === focus.gradeId) : undefined;
   const since = rec.byParent && focus ? Date.parse(focus.setAt) : null;
   const after = since === null ? undefined : attempts.filter((a) => a.topicId === rec.topic.id && toMs(a.finishedAt) > since).sort((a, b) => toMs(b.finishedAt) - toMs(a.finishedAt))[0];
-  const to = repeat ? `/tema/${rec.topic.id}/kviz/mistakes?vyzva=1&n=${n}` : `/tema/${rec.topic.id}/kviz/learn?vyzva=1&n=${n}`;
+  // Adaptive composition inside the topic (ADR-020): warm-up, current work, problem skills, review.
+  const lastActive = attempts.reduce<string | null>((m, a) => { const t = toMs(a.finishedAt); const d = t ? todayIso(new Date(t)) : null; return d && (!m || d > m) ? d : m; }, null);
+  // Same plan on every render today (seed from topic and day), new mix tomorrow. No hook: this runs after early returns.
+  const plan = repeat ? null : (() => {
+    const views = new Map<string, SkillView>(rewards.skills.map((k) => [k.skillId, { id: k.skillId, title: k.title, events: k.events, level: k.level, peak: k.peak }]));
+    for (const k of rec.topic.skills ?? []) if (!views.has(k.id)) views.set(k.id, { id: k.id, title: k.title, events: [], level: 0, peak: 0 });
+    const seed = [...`${rec.topic.id}${todayIso()}`].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7);
+    return composeChallenge(rec.topic.questions as unknown as PlanQuestion[], views, {
+      size: n, today: todayIso(), examInDays: rec.examInDays, byParent: rec.byParent, lastActive,
+      recentlyAsked: new Set(progress[rec.topic.id]?.lastQuizIds ?? []), rng: seededRng(seed),
+    });
+  })();
+  const count = plan ? plan.questionIds.length : n;
+  const to = repeat ? `/tema/${rec.topic.id}/kviz/mistakes?vyzva=1&n=${n}` : `/tema/${rec.topic.id}/kviz/learn?vyzva=1&n=${count}&plan=${plan!.questionIds.join(",")}`;
 
   return (
     <section className={`recommend card tone-${m.tone}`} aria-label="Dnešní výzva">
@@ -79,6 +98,8 @@ export function DailyChallenge({ rec, progress, attempts, rewards }: { rec: Reco
         <h2><span aria-hidden="true">{m.icon} </span>{rec.topic.title}</h2>
         {grade ? (
           <p>{gradeReason(grade, rec.topic.title)}</p>
+        ) : plan && plan.reason.kind !== "practice" && plan.reason.kind !== "parent" ? (
+          <p>{reasonText(plan.reason)}</p>
         ) : (
           <p className="muted">
             {m.label}
@@ -89,7 +110,7 @@ export function DailyChallenge({ rec, progress, attempts, rewards }: { rec: Reco
         {after && <p className="progress-note">Naposledy máš {outOf(after.score.correct, after.score.total)} správně.</p>}
       </div>
       <div className="recommend-actions">
-        <Link className="btn primary big" to={to}>{repeat ? `🔁 Zopakovat ${plural(n, QUESTIONS)}` : `▶️ Procvičit ${plural(n, QUESTIONS)}`}</Link>
+        <Link className="btn primary big" to={to}>{repeat ? `🔁 Zopakovat ${plural(n, QUESTIONS)}` : `▶️ Procvičit ${plural(count, QUESTIONS)}`}</Link>
         <Link className="btn" to={`/tema/${rec.topic.id}`}>Otevřít téma</Link>
       </div>
     </section>

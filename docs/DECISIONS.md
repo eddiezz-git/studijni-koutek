@@ -145,3 +145,18 @@ Rodič v Přehledu nastaví u dítěte vzhled (`students/{s}.theme`: `classic` n
 - 3 🌳 Umím: úspěšnost ≥ 0,75, ≥ 3 různé otázky samostatně, ve ≥ 2 různých dnech.
 - 4 🌸 Mám zvládnuto: úspěšnost ≥ 0,8, ≥ 5 různých otázek samostatně, ve ≥ 3 dnech, samostatný úspěch aspoň 5 dní po prvním (opakování s odstupem), bez opakované stejné chyby, a otázka obtížnosti ≥ 2, je-li obtížnost známá.
 Opakování jedné otázky nestačí na úroveň 3 ani 4 (počítají se různé otázky a dny). Dosaženou úroveň udrží nižší úspěšnost (2: 0,4; 3: 0,6; 4: 0,7), takže jedna chyba nic nesrazí, a úroveň klesá nejvýš o jeden stupeň najednou. `peak` (rostlinka) nikdy neklesá. Když dítě s `peak` ≥ 3 udělá 2 chyby z posledních 3 odpovědí, stav je „potřebuje osvěžit“.
+
+## ADR-020: Chytré opakování a adaptivní procvičování (Etapa 2)
+
+Logika je v `packages/practice/src/adapt.ts`, parametry v `SPACING` a `ADAPT`.
+
+**Opakování podle dovednosti** (`skillDue`): chyba → ještě dnes (v procvičování se otázka vrátí po 3 dalších), správně s výraznou pomocí → zítra, samostatně → za 3 dny, úspěch ve 2 dnech po sobě → 7, ve 3 → 14, „Mám zvládnuto“ → 30 dní. Po pauze delší než 4 dny se nic nehromadí: výzva má nejvýš 3 otázky („Vítej zpátky! Dáme si něco krátkého.“).
+
+**Adaptivní Dnešní výzva** (`composeChallenge`): téma vybere dosavadní doporučení (rodič → písemka → chyby). Uvnitř tématu: 1 snazší otázka na rozjezd, 2 z aktuálního učiva (nové / rozpracované dovednosti), 2 z problémových dovedností, 1 ze zvládnuté dovednosti, která je na řadě k opakování; doplní se zbytkem, při nedostatku otázek je výzva kratší. Otázky z posledního procvičování mají nižší přednost. Plán je pro daný den stabilní (seed z tématu a data) a předává se do kvízu jako seznam otázek. Dítě vidí důvod výběru („Za 3 dny tě čeká písemka. Zopakujeme si: …“, „Minule nám nešlo: …“, „Dnes si připomeneme něco, co už umíš: …“). Oprava 1–2 konkrétních chyb zůstává jako samostatná varianta výzvy.
+
+**Během procvičování** (jen výukový režim a oprava chyb, ne test nanečisto), nejvýš 3 vložené otázky:
+- po chybě nebo výrazné pomoci následuje podobný příklad téže dovednosti („Teď to zkus na podobném příkladu.“), přednostně `variantOf` a podobná obtížnost;
+- po 2 chybách v dovednosti, nebo když chybná odpověď odpovídá typické chybě s `skillId` základní dovednosti, se vloží 1–2 otázky z návazné základní dovednosti (diagnostické první) a potom znovu původní otázka („Zkusíme si nejdřív dva jednodušší příklady. Potom se sem vrátíme.“); nikdy se nic neblokuje;
+- chyba bez podobné otázky → stejná otázka znovu po 3 dalších;
+- obtížnost: 2 samostatné úspěchy po sobě → zbývající otázky dovednosti od nejtěžší, chyba → od nejsnazší.
+Na konci se ukáže „Napodruhé správně: N ✓“ a které dovednosti povyrostly.

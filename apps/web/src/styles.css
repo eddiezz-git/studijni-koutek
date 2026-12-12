@@ -640,3 +640,5 @@ table.grades tr.summary-row td { background: color-mix(in srgb, #f59e0b 10%, var
 .skill-growth { text-align: left; max-width: 460px; margin: 1rem auto; }
 .skill-growth ul { display: grid; gap: .35rem; margin: 0; padding: 0; list-style: none; }
 .skill-growth .grew { font-weight: 800; color: var(--good); }
+.adapt-note { background: var(--accent-soft); border-radius: 12px; padding: .5rem .8rem; font-weight: 600; margin: 0 0 .6rem; }
+.corrected { font-weight: 700; color: var(--good); }

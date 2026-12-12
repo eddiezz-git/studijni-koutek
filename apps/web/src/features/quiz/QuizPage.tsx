@@ -14,7 +14,8 @@ import { QUESTIONS, plural, outOf } from "../../ui/plural";
 import { SpeakButton } from "../../ui/SpeakButton";
 import { useStudent } from "../library/student";
 import { clearDraft, loadDraft, saveDraft, type QuizDraft } from "./draft";
-import { REASON_TEXT, applyAttempt, buildQuiz, gradeItem, hintSteps, summarize, type QuizItem } from "./engine";
+import { REASON_TEXT, applyAttempt, buildQuiz, gradeItem, hintSteps, itemsFor, summarize, type QuizItem } from "./engine";
+import { adaptAfterAnswer, reorderRemaining, type AnswerInfo, type PlanQuestion } from "@sk/practice";
 
 const APP_VERSION = "0.1.0";
 
@@ -25,6 +26,8 @@ export function QuizPage() {
   const [params] = useSearchParams();
   const challenge = params.get("vyzva") === "1";
   const count = Number(params.get("n")) || 0;
+  // Planned challenge: exact question ids chosen by composeChallenge (ADR-020).
+  const planIds = params.get("plan")?.split(",").filter(Boolean) ?? [];
   const [setup, setSetup] = useState<{ draft: QuizDraft; items: QuizItem[]; progress: ProgressDoc | null } | null>(null);
   const [error, setError] = useState("");
 
@@ -46,7 +49,7 @@ export function QuizPage() {
       const mode: AttemptMode = modeParam === "test" || modeParam === "mistakes" ? modeParam : "learn";
       const base = profile?.quiz ?? (young ? { min: 5, max: 8 } : { min: 10, max: 15 });
       const limits = count > 0 ? { min: count, max: count } : base;
-      const plan = buildQuiz(topic.questions, progress, mode, limits);
+      const plan = planIds.length && mode === "learn" ? { mode, items: itemsFor(topic.questions, planIds) } : buildQuiz(topic.questions, progress, mode, limits);
       if (!plan.items.length) return setError("Není co procvičovat.");
       const draft: QuizDraft = {
         id: crypto.randomUUID(),
@@ -87,11 +90,15 @@ interface RunnerProps {
   rewardMode: "percent" | "per-correct";
 }
 
-function QuizRunner({ topic, draft: initialDraft, items, progress, familyId, studentId, young, skin, rewardMode }: RunnerProps) {
+function QuizRunner({ topic, draft: initialDraft, items: initialItems, progress, familyId, studentId, young, skin, rewardMode }: RunnerProps) {
   const navigate = useNavigate();
   const voice = useVoice(topic.lang);
   const [draft, setDraft] = useState(initialDraft);
-  const [feedback, setFeedback] = useState<{ result: GradeResult; answer: AttemptAnswer; response: Response; mistake?: string } | null>(null);
+  const [feedback, setFeedback] = useState<{ result: GradeResult; answer: AttemptAnswer; response: Response; mistake?: string; mistakeSkill?: string } | null>(null);
+  // Adaptive practice (ADR-020): the list can grow by a similar example, basics or a retry.
+  const [items, setItems] = useState(initialItems);
+  const [notes, setNotes] = useState<Record<number, string>>({});
+  const adapt = useRef({ inserted: 0, retried: new Set<string>(), basicsDone: new Set<string>(), mistakeSkill: undefined as string | undefined });
   const [leaving, setLeaving] = useState(false);
   // Hint step shown: 0 none, 1–3 hints, 4 full solution (ADR-019).
   const [hintLevel, setHintLevel] = useState(0);
@@ -110,16 +117,55 @@ function QuizRunner({ topic, draft: initialDraft, items, progress, familyId, stu
   const submit = (response: Response) => {
     if (!item || feedback) return;
     const graded = gradeItem(item, response, hintLevel);
+    adapt.current.mistakeSkill = graded.mistakeSkill;
     if (learn || graded.result.outcome === "review") setFeedback({ ...graded, response });
     else commit(graded.answer);
   };
 
+  const info = (a: AttemptAnswer): AnswerInfo => ({ questionId: a.questionId, ...(a.skillId ? { skillId: a.skillId } : {}), correct: a.outcome === "correct", hintLevel: a.hintLevel ?? 0 });
+
+  /** New item list after an answer: insert a similar example / basics / retry, or adjust difficulty. */
+  const adaptItems = (answer: AttemptAnswer): { list: QuizItem[]; orders: Record<string, string[]> } => {
+    const at = draft.answers.length; // position of the answered item
+    if (draft.mode === "test" || answer.outcome === "review") return { list: items, orders: {} };
+    const plan = topic.questions as unknown as PlanQuestion[];
+    const ins = adaptAfterAnswer(
+      { ...info(answer), ...(adapt.current.mistakeSkill ? { mistakeSkill: adapt.current.mistakeSkill } : {}) },
+      {
+        questions: plan,
+        used: new Set(items.map((i) => i.question.id)),
+        history: draft.answers.map(info),
+        inserted: adapt.current.inserted,
+        prerequisites: (id) => topic.skills?.find((k) => k.id === id)?.prerequisites ?? [],
+        retried: adapt.current.retried,
+        basicsDone: adapt.current.basicsDone,
+      },
+    );
+    if (ins) {
+      const add = itemsFor(topic.questions, ins.ids);
+      const pos = ins.at === "next" ? at + 1 : Math.min(at + 1 + ins.at, items.length);
+      const list = [...items.slice(0, pos), ...add, ...items.slice(pos)];
+      adapt.current.inserted += ins.kind === "retry" ? 1 : add.length;
+      if (ins.kind === "retry") adapt.current.retried.add(answer.questionId);
+      if (ins.kind === "basics" && answer.skillId) adapt.current.basicsDone.add(answer.skillId);
+      setNotes((n) => ({ ...n, [pos]: ins.message }));
+      return { list, orders: Object.fromEntries(add.filter((i) => i.optionOrder).map((i) => [i.question.id, i.optionOrder!])) };
+    }
+    const head = items.slice(0, at + 1);
+    const rest = reorderRemaining(items.slice(at + 1).map((i) => i.question as unknown as PlanQuestion), answer.skillId, [...draft.answers, answer].map(info));
+    const byId = new Map(items.slice(at + 1).map((i) => [i.question.id, i]));
+    return { list: [...head, ...rest.map((q) => byId.get(q.id)!)], orders: {} };
+  };
+
   const commit = (answer: AttemptAnswer) => {
-    const next = { ...draft, answers: [...draft.answers, answer], hintsUsed: draft.hintsUsed + (hintLevel > 0 ? 1 : 0) };
+    const { list, orders } = adaptItems(answer);
+    adapt.current.mistakeSkill = undefined;
+    if (list !== items) setItems(list);
+    const next = { ...draft, itemIds: list.map((i) => i.question.id), optionOrders: { ...draft.optionOrders, ...orders }, answers: [...draft.answers, answer], hintsUsed: draft.hintsUsed + (hintLevel > 0 ? 1 : 0) };
     setDraft(next);
     setFeedback(null);
     setHintLevel(0);
-    if (next.answers.length === items.length) finish(next);
+    if (next.answers.length === list.length) finish(next);
     else void saveDraft(studentId, next);
   };
 
@@ -180,6 +226,7 @@ function QuizRunner({ topic, draft: initialDraft, items, progress, familyId, stu
         <span className="muted">{index + 1}/{items.length}</span>
       </header>
 
+      {notes[index] && !feedback && <p className="adapt-note" role="status">{notes[index]}</p>}
       <section className="question">
         <p className="prompt">{q.prompt}</p>
         {/* In a foreign-language topic only questions with "speech" are read aloud (a Czech prompt must not be read in the foreign voice). */}
@@ -399,6 +446,7 @@ function Results({ topic, answers, rewardMode, young, test, star, skin, grown }:
         <h1>{TEXT[skin].doneTitle}</h1>
         <p className="lead">Dnes máš {outOf(s.correct, known)} správně.</p>
         {line && <p className="magic-line">{line}</p>}
+        {corrected(answers) > 0 && <p className="corrected">Napodruhé správně: {corrected(answers)} ✓</p>}
         <SkillGrowth grown={grown} />
         <section className="daily-star card" role="status">
           {star === "won" && <><p className="stars">⭐</p><p><b>{TEXT[skin].starWon}</b></p></>}
@@ -422,6 +470,7 @@ function Results({ topic, answers, rewardMode, young, test, star, skin, grown }:
       {line && <p className="magic-line">{line}</p>}
       {/* What the child managed alone and with help (ADR-019). */}
       {!young && answers.some((a) => a.hintLevel) && <p className="muted">Samostatně: {answers.filter((a) => a.outcome === "correct" && !a.hintLevel).length}, s nápovědou: {answers.filter((a) => a.outcome === "correct" && a.hintLevel).length}</p>}
+      {corrected(answers) > 0 && <p className="corrected">Napodruhé správně: {corrected(answers)} ✓</p>}
       <SkillGrowth grown={grown} />
 
       {test && wrong.length > 0 && (
@@ -488,4 +537,15 @@ function SkillGrowth({ grown }: { grown: SkillChange[] }) {
       </ul>
     </section>
   );
+}
+
+/** Questions answered wrong first and right later in the same practice (ADR-020). */
+function corrected(answers: AttemptAnswer[]): number {
+  const wrong = new Set<string>();
+  const fixed = new Set<string>();
+  for (const a of answers) {
+    if (a.outcome === "incorrect") wrong.add(a.questionId);
+    else if (a.outcome === "correct" && wrong.has(a.questionId)) fixed.add(a.questionId);
+  }
+  return fixed.size;
 }

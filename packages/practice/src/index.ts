@@ -4,3 +4,4 @@ export * from "./options.js";
 export * from "./rewards.js";
 export * from "./leitner.js";
 export * from "./mastery.js";
+export * from "./adapt.js";
