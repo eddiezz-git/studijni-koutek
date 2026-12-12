@@ -8,7 +8,7 @@ Málo kolekcí s většími dokumenty. Téma včetně výpisků, kartiček a ot�
 | --- | --- | --- |
 | `families/{familyId}` | Family, Subject (pole), nastavení | Rodič |
 | `families/{f}/members/{uid}` | User: role, zobrazované jméno, vazba na dítě | Admin CLI |
-| `families/{f}/students/{studentId}` | StudentProfile, SchoolYear, nastavení rozhraní, Achievement | Rodič; dítě jen povolená pole |
+| `families/{f}/students/{studentId}` | StudentProfile, SchoolYear, nastavení rozhraní, Achievement; `focus` = opakování připravené rodičem (`topicId`, `mode`, `setAt`, ADR-016) | Rodič; dítě jen povolená pole |
 | `families/{f}/topics/{topicId}` | Topic + StudyNote, Flashcard, Question, Quiz, metadata AIGeneration | Rodič; MCP jen koncept |
 | `families/{f}/students/{s}/attempts/{attemptId}` | QuizAttempt + QuestionAttempt | Dítě, jen vytvoření |
 | `families/{f}/students/{s}/progress/{topicId}` | LearningProgress (statistiky otázek, stav kartiček) | Dítě; přepočitatelné |

@@ -76,6 +76,7 @@ export function authErrorText(e: unknown): string {
   const code = (e as { code?: string }).code ?? "";
   if (code.includes("wrong-password") || code.includes("invalid-credential") || code.includes("user-not-found")) return "Špatné heslo.";
   if (code.includes("too-many-requests")) return "Příliš mnoho pokusů. Zkus to za chvíli.";
+  if (code.includes("invalid-email")) return "E-mail nemá správný tvar.";
   if (code.includes("network")) return "Bez připojení k internetu se nejde poprvé přihlásit.";
   return "Přihlášení se nepovedlo.";
 }

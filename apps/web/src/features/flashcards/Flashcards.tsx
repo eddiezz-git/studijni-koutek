@@ -40,7 +40,7 @@ export function Flashcards({ topic, progress, onProgress }: { topic: Topic; prog
   return (
     <div className="stack">
       <p className="muted">
-        Umím {mastered} z {topic.flashcards.length} kartiček
+        Umím {mastered} z {topic.flashcards.length} {topic.flashcards.length === 1 ? "kartičky" : "kartiček"}
         {!young && (
           <label className="inline-check">
             <input type="checkbox" checked={onlyDue} onChange={(e) => { setOnlyDue(e.target.checked); setIndex(0); }} /> jen k opakování

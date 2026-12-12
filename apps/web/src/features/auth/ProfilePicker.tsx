@@ -103,6 +103,7 @@ function PasswordLogin({ familyId, profile, onBack }: { familyId: string; profil
         {error && <p className="error">{error}</p>}
         {!online && <p className="muted">Pro přihlášení je potřeba internet.</p>}
         <button className="btn primary big" disabled={busy || !password}>Přihlásit</button>
+        <p className="muted small center-text">Zapomněl/a jsi heslo? Řekni rodiči, nastaví ti nové.</p>
         <button type="button" className="btn ghost" onClick={onBack}>← Vybrat jiný profil</button>
       </form>
     </main>

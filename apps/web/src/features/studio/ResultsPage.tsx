@@ -1,20 +1,28 @@
 import { Fragment, useEffect, useState } from "react";
 import type { AttemptDoc, ProgressDoc } from "@sk/schema";
 import { listReviews, listStudentAttempts, listStudentProgress, reviewId, saveReview, type ReviewDoc } from "../../data/studio";
-import { formatDateTime, useStudio } from "./Studio";
+import { useSearchParams } from "react-router-dom";
+import { ChildTabs, formatDateTime, useStudio } from "./Studio";
+import { plural } from "../../ui/plural";
+import type { ReviewOutcome } from "../../data/studio";
 
 const MODE_LABEL = { learn: "procvičování", test: "test", mistakes: "oprava chyb" } as const;
 
 export function ResultsPage() {
-  const { students, familyId, topics } = useStudio();
-  const [studentId, setStudentId] = useState("");
+  const { students, familyId, topics, childId, setChildId } = useStudio();
+  const [params] = useSearchParams();
   const [attempts, setAttempts] = useState<AttemptDoc[] | null>(null);
   const [progress, setProgress] = useState<Record<string, ProgressDoc>>({});
   const [reviews, setReviews] = useState<Record<string, ReviewDoc>>({});
   const [open, setOpen] = useState<string | null>(null);
   const [error, setError] = useState("");
 
-  const current = studentId || students[0]?.id || "";
+  useEffect(() => {
+    const wanted = params.get("dite");
+    if (wanted && students.some((s) => s.id === wanted)) setChildId(wanted);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params, students]);
+  const current = childId;
   useEffect(() => {
     if (!current) return;
     setAttempts(null);
@@ -40,37 +48,27 @@ export function ResultsPage() {
 
   return (
     <main className="page">
-      <header className="row-between">
-        <h1>Výsledky</h1>
-        <select value={current} onChange={(e) => setStudentId(e.target.value)} aria-label="Dítě">
-          {students.map((s) => <option key={s.id} value={s.id}>{s.displayName}</option>)}
-        </select>
-      </header>
+      <h1>Výsledky</h1>
+      <ChildTabs />
       {error && <p className="error">{error}</p>}
 
       {pending.length > 0 && (
         <section className="card stack">
-          <h2>Ke kontrole ({pending.length})</h2>
+          <h2>Ke kontrole: {plural(pending.length, ["odpověď", "odpovědi", "odpovědí"])}</h2>
           {pending.map(({ a, x }) => (
-            <div key={reviewId(a.id, x.questionId)} className="review-item">
-              <p className="muted small">{title(a.topicId)} · {formatDateTime(a.finishedAt)}</p>
-              <p><strong>{x.prompt}</strong></p>
-              <p>Odpověď: „{x.response || "—"}“ {x.expected && <span className="muted">({x.type === "open" ? "vzor" : "očekáváno"}: {x.expected})</span>}</p>
-              <div className="row-tight">
-                {(["correct", "incorrect"] as const).map((outcome) => (
-                  <button
-                    key={outcome}
-                    className={`btn small ${outcome === "correct" ? "primary" : ""}`}
-                    onClick={async () => {
-                      await saveReview(familyId, current, a.id, x.questionId, outcome);
-                      setReviews({ ...reviews, [reviewId(a.id, x.questionId)]: { attemptId: a.id, questionId: x.questionId, outcome, gradedAt: null } });
-                    }}
-                  >
-                    {outcome === "correct" ? "Uznat" : "Neuznat"}
-                  </button>
-                ))}
-              </div>
-            </div>
+            <PendingReview
+              key={reviewId(a.id, x.questionId)}
+              title={title(a.topicId)}
+              when={formatDateTime(a.finishedAt)}
+              prompt={x.prompt}
+              response={x.response}
+              expected={x.expected}
+              open={x.type === "open"}
+              onSave={async (outcome, feedback) => {
+                await saveReview(familyId, current, a.id, x.questionId, outcome, feedback);
+                setReviews({ ...reviews, [reviewId(a.id, x.questionId)]: { attemptId: a.id, questionId: x.questionId, outcome, feedback, gradedAt: null } });
+              }}
+            />
           ))}
         </section>
       )}
@@ -115,8 +113,9 @@ export function ResultsPage() {
                               const r = reviews[reviewId(a.id, x.questionId)];
                               const outcome = r?.outcome ?? x.outcome;
                               return (
-                                <li key={x.questionId} className={outcome === "correct" ? "good" : outcome === "incorrect" ? "bad-text" : "muted"}>
-                                  {outcome === "correct" ? "✓" : outcome === "incorrect" ? "✗" : "?"} {x.prompt} – „{x.response}“{outcome !== "correct" && x.expected ? ` → ${x.expected}` : ""}
+                                <li key={x.questionId} className={outcome === "correct" ? "good" : outcome === "incorrect" ? "bad-text" : outcome === "partial" ? "warn-text" : "muted"}>
+                                  {outcome === "correct" ? "✓" : outcome === "incorrect" ? "✗" : outcome === "partial" ? "◐" : "?"} {x.prompt} – „{x.response}“{outcome !== "correct" && x.expected ? ` → ${x.expected}` : ""}
+                                  {r?.feedback && <div className="muted small">Tvoje zpětná vazba: {r.feedback}</div>}
                                 </li>
                               );
                             })}
@@ -133,5 +132,35 @@ export function ResultsPage() {
       </section>
       <p className="muted small">Výsledky doma nejsou důkazem zvládnutí učiva a souvislost se školními známkami nemusí být příčinná.</p>
     </main>
+  );
+}
+
+/** One answer waiting for the parent: accept, partly, reject, with optional feedback. */
+function PendingReview({ title, when, prompt, response, expected, open, onSave }: { title: string; when: string; prompt: string; response: string; expected?: string; open: boolean; onSave: (o: ReviewOutcome, feedback: string) => Promise<void> }) {
+  const [feedback, setFeedback] = useState("");
+  const [busy, setBusy] = useState(false);
+  const save = async (o: ReviewOutcome) => {
+    setBusy(true);
+    try {
+      await onSave(o, feedback);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="review-item">
+      <p className="muted small">{title} · {when}</p>
+      <p><strong>{prompt}</strong></p>
+      <p>Odpověď: „{response || "—"}“ {expected && <span className="muted">({open ? "vzor" : "očekáváno"}: {expected})</span>}</p>
+      <label className="field">
+        <span className="small">Zpětná vazba pro dítě (nepovinné)</span>
+        <input value={feedback} maxLength={500} placeholder="např. Správně kyslík. Doplň ještě, že les zadržuje vodu a je domovem zvířat." onChange={(e) => setFeedback(e.target.value)} />
+      </label>
+      <div className="row-tight wrap">
+        <button className="btn small primary" disabled={busy} onClick={() => save("correct")}>Uznat</button>
+        <button className="btn small" disabled={busy} onClick={() => save("partial")}>Částečně správně</button>
+        <button className="btn small" disabled={busy} onClick={() => save("incorrect")}>Neuznat</button>
+      </div>
+    </div>
   );
 }

@@ -4,7 +4,7 @@ import type { Student } from "../../data/repo";
 import { diffGrades, importGrades, listGrades, setGradeTopic, type Grade } from "../../data/school";
 import { Modal } from "../../ui/Modal";
 import { GradesView } from "../grades/GradesView";
-import { useStudio } from "./Studio";
+import { ChildTabs, useStudio } from "./Studio";
 
 /** Stable pseudonyms for the exchange file: students sorted by id → student-a, student-b … */
 export function pseudonyms(students: Student[]): Map<string, string> {
@@ -12,12 +12,11 @@ export function pseudonyms(students: Student[]): Map<string, string> {
 }
 
 export function GradesPage() {
-  const { familyId, students, topics } = useStudio();
-  const [current, setCurrent] = useState("");
+  const { familyId, students, topics, childId } = useStudio();
   const [grades, setGrades] = useState<Grade[] | null>(null);
   const [open, setOpen] = useState(false);
   const [reload, setReload] = useState(0);
-  const studentId = current || students[0]?.id || "";
+  const studentId = childId;
 
   useEffect(() => {
     if (!studentId) return;
@@ -33,13 +32,7 @@ export function GradesPage() {
         <h1>Známky</h1>
         <button className="btn primary" onClick={() => setOpen(true)} disabled={!students.length}>⬇️ Stáhnout známky z Edookitu</button>
       </div>
-      <div className="seg-tabs" role="tablist" aria-label="Dítě">
-        {students.map((s) => (
-          <button key={s.id} role="tab" aria-selected={studentId === s.id} className={studentId === s.id ? "on" : ""} onClick={() => setCurrent(s.id)}>
-            {s.avatar ?? "🙂"} {s.displayName}
-          </button>
-        ))}
-      </div>
+      <ChildTabs />
       {lastImport && <p className="muted small">Naposledy staženo {new Date(lastImport).toLocaleString("cs-CZ", { dateStyle: "short", timeStyle: "short" })}. Děti známky jen vidí, stahuje je rodič.</p>}
       {grades === null ? (
         <p className="muted">Načítám…</p>

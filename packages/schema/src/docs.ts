@@ -39,6 +39,15 @@ export interface StudentDoc {
   quiz: { min: number; max: number };
   avatar?: string;
   theme?: string;
+  /** Short revision prepared by the parent; shown first on the child's home page. */
+  focus?: StudentFocus;
+}
+
+export interface StudentFocus {
+  topicId: string;
+  /** "mistakes": repeat wrong questions, "learn": normal practice. */
+  mode: "mistakes" | "learn";
+  setAt: string;
 }
 
 export type AttemptMode = "learn" | "test" | "mistakes";

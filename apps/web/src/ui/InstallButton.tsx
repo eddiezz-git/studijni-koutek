@@ -13,7 +13,7 @@ export function InstallButton() {
   );
 }
 
-function InstallDialog({ onClose }: { onClose: () => void }) {
+export function InstallDialog({ onClose }: { onClose: () => void }) {
   const { available, install } = useInstallPrompt();
   const [done, setDone] = useState(false);
   const installed = isInstalled();

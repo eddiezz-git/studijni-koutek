@@ -2,7 +2,9 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { validatePackageText, type StudyPackage, type ValidationMessage } from "@sk/schema";
 import promptTemplate from "../../../../../prompts/topic-v1.md?raw";
-import { prepareImport, runImport, type ImportItem } from "../../data/studio";
+import { prepareImport, runImport, setTopicStatus, type ImportItem } from "../../data/studio";
+import { plural } from "../../ui/plural";
+import { formatDate } from "./Studio";
 import { subjectLabel } from "../library/student";
 import { useStudio } from "./Studio";
 
@@ -13,7 +15,7 @@ export function ImportPage() {
   const [warnings, setWarnings] = useState<ValidationMessage[]>([]);
   const [pkg, setPkg] = useState<StudyPackage | null>(null);
   const [items, setItems] = useState<ImportItem[]>([]);
-  const [done, setDone] = useState<number | null>(null);
+  const [done, setDone] = useState<{ count: number; approved: string[] } | null>(null);
   const [busy, setBusy] = useState(false);
 
   const check = async (source: string) => {
@@ -35,11 +37,20 @@ export function ImportPage() {
     setItems(await prepareImport(familyId, r.data.topics, (t) => byGrade(t.grade)));
   };
 
-  const confirmImport = async () => {
+  const confirmImport = async (approve: boolean) => {
     if (!pkg) return;
     setBusy(true);
     try {
-      setDone(await runImport(familyId, pkg, items));
+      const count = await runImport(familyId, pkg, items);
+      const approved: string[] = [];
+      if (approve) {
+        for (const it of items) {
+          if (it.action === "skip" || !it.studentIds.length) continue;
+          await setTopicStatus(familyId, it.topic.externalKey, "approved");
+          approved.push(`${it.topic.title} (${it.studentIds.map((id) => students.find((s) => s.id === id)?.displayName ?? id).join(", ")})`);
+        }
+      }
+      setDone({ count, approved });
       setText("");
       setPkg(null);
       setItems([]);
@@ -90,7 +101,12 @@ export function ImportPage() {
             <ul>{errors.slice(0, 20).map((e, i) => <li key={i}>{e.path ? <code>{e.path}</code> : null} {e.message}</li>)}</ul>
           </div>
         )}
-        {done !== null && <p className="ok">Importováno {done} {done === 1 ? "téma" : "témat"} jako koncept. Zkontroluj a schval je v sekci <Link to="/ucivo">Učivo</Link>.</p>}
+        {done !== null &&
+          (done.approved.length ? (
+            <p className="ok">Schváleno a zpřístupněno: {done.approved.join("; ")}. Dítě téma uvidí v Moje témata.</p>
+          ) : (
+            <p className="ok">Importováno {plural(done.count, ["téma", "témata", "témat"])} ke schválení. Schválíš je v sekci <Link to="/ucivo">Učivo</Link>.</p>
+          ))}
       </section>
 
       {pkg && (
@@ -108,8 +124,9 @@ export function ImportPage() {
                 <div>
                   <strong>{item.topic.title}</strong>
                   <div className="muted small">
-                    {subjectLabel(item.topic.subject)} · {item.topic.grade}. třída · {item.topic.notes.length} výpisků · {item.topic.flashcards.length} kartiček · {item.topic.questions.length} otázek
+                    {subjectLabel(item.topic.subject)} · {item.topic.grade}. třída · {plural(item.topic.notes.length, ["výpisek", "výpisky", "výpisků"])} · {plural(item.topic.flashcards.length, ["kartička", "kartičky", "kartiček"])} · {plural(item.topic.questions.length, ["otázka", "otázky", "otázek"])}
                   </div>
+                  <div className="small">{item.topic.examRef?.date ? `📅 Písemka ${formatDate(item.topic.examRef.date)}` : "Bez termínu písemky"}</div>
                 </div>
                 {item.existing && (
                   <select
@@ -139,7 +156,11 @@ export function ImportPage() {
               </div>
             </div>
           ))}
-          <button className="btn primary" disabled={busy || items.every((x) => x.action === "skip")} onClick={confirmImport}>Importovat jako koncept</button>
+          <p className="muted small">Pro koho: zaškrtnuté dítě téma uvidí hned po schválení.</p>
+          <div className="row-tight wrap">
+            <button className="btn primary" disabled={busy || items.every((x) => x.action === "skip" || !x.studentIds.length)} onClick={() => confirmImport(true)}>Schválit a zpřístupnit dítěti</button>
+            <button className="btn" disabled={busy || items.every((x) => x.action === "skip")} onClick={() => confirmImport(false)}>Importovat jako koncept</button>
+          </div>
         </section>
       )}
     </main>

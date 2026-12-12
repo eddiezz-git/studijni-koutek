@@ -49,9 +49,4 @@ export function examText(date?: string): string | null {
   return `${d.getDate()}. ${d.getMonth() + 1}.`;
 }
 
-export function isUpcoming(date?: string): boolean {
-  if (!date) return false;
-  const today = new Date();
-  const iso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-  return date >= iso;
-}
+export { isUpcoming } from "./dates";

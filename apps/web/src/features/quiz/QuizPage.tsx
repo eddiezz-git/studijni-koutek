@@ -5,6 +5,8 @@ import type { AttemptAnswer, AttemptMode, ProgressDoc } from "@sk/schema";
 import { getProgress, saveAttempt, saveProgress, type Topic } from "../../data/repo";
 import { deviceId } from "../../device";
 import { speak, stopSpeaking, useVoice } from "../../speech";
+import { Modal } from "../../ui/Modal";
+import { QUESTIONS, plural } from "../../ui/plural";
 import { SpeakButton } from "../../ui/SpeakButton";
 import { useStudent } from "../library/student";
 import { clearDraft, loadDraft, saveDraft, type QuizDraft } from "./draft";
@@ -79,7 +81,8 @@ function QuizRunner({ topic, draft: initialDraft, items, progress, familyId, stu
   const navigate = useNavigate();
   const voice = useVoice(topic.lang);
   const [draft, setDraft] = useState(initialDraft);
-  const [feedback, setFeedback] = useState<{ result: GradeResult; answer: AttemptAnswer } | null>(null);
+  const [feedback, setFeedback] = useState<{ result: GradeResult; answer: AttemptAnswer; response: Response } | null>(null);
+  const [leaving, setLeaving] = useState(false);
   const [hint, setHint] = useState(false);
   const [finished, setFinished] = useState(false);
   const index = draft.answers.length;
@@ -94,7 +97,7 @@ function QuizRunner({ topic, draft: initialDraft, items, progress, familyId, stu
   const submit = (response: Response) => {
     if (!item || feedback) return;
     const graded = gradeItem(item, response, hint);
-    if (learn) setFeedback(graded);
+    if (learn) setFeedback({ ...graded, response });
     else commit(graded.answer);
   };
 
@@ -135,6 +138,14 @@ function QuizRunner({ topic, draft: initialDraft, items, progress, familyId, stu
     setFinished(true);
   };
 
+  const practiceTab = `/tema/${topic.id}?tab=practice`;
+  const leave = () => {
+    // An answered question waiting for "Další" is saved too, unless it was the last one.
+    if (feedback && index + 1 < items.length) commit(feedback.answer);
+    navigate(practiceTab);
+  };
+  const answered = index + (feedback ? 1 : 0);
+
   if (finished) return <Results topic={topic} answers={draft.answers} rewardMode={rewardMode} young={young} test={!learn} />;
   if (!item) return null;
 
@@ -142,7 +153,7 @@ function QuizRunner({ topic, draft: initialDraft, items, progress, familyId, stu
   return (
     <main className="page quiz">
       <header className="topbar">
-        <button className="btn small ghost" onClick={() => navigate(`/tema/${topic.id}`)} aria-label="Přerušit">✕</button>
+        <button className="btn small ghost" onClick={() => (answered === 0 ? navigate(practiceTab) : setLeaving(true))} aria-label="Přerušit">✕</button>
         <div className="progress-bar" aria-label={`Otázka ${index + 1} z ${items.length}`}>
           <span style={{ width: `${(index / items.length) * 100}%` }} />
         </div>
@@ -158,7 +169,7 @@ function QuizRunner({ topic, draft: initialDraft, items, progress, familyId, stu
         hint ? <p className="hint-box">{q.hint}</p> : <button className="btn small ghost" onClick={() => setHint(true)}>Nápověda</button>
       )}
 
-      <AnswerInput key={q.id} item={item} disabled={Boolean(feedback)} onSubmit={submit} young={young} lang={topic.lang} />
+      <AnswerInput key={q.id} item={item} disabled={Boolean(feedback)} onSubmit={submit} young={young} lang={topic.lang} reveal={feedback ? { response: feedback.response, outcome: feedback.result.outcome } : null} />
 
       {feedback && (
         <section className={`feedback ${feedback.result.outcome}`} role="status">
@@ -171,14 +182,59 @@ function QuizRunner({ topic, draft: initialDraft, items, progress, familyId, stu
               <p>Správně je: <b>{feedback.answer.expected}</b></p>
             </>
           )}
-          {q.explanation && feedback.result.outcome !== "correct" && <p className="muted">{q.explanation}</p>}
+          {q.explanation && <p className="explanation">💡 {q.explanation}</p>}
           <button className="btn primary big" autoFocus onClick={() => commit(feedback.answer)}>
             {index + 1 === items.length ? "Dokončit" : "Další"}
           </button>
         </section>
       )}
+      {leaving && (
+        <Modal
+          title="Přerušit kvíz?"
+          onClose={() => setLeaving(false)}
+          footer={
+            <>
+              <button className="btn" onClick={leave}>Ukončit</button>
+              <button className="btn primary" autoFocus onClick={() => setLeaving(false)}>Pokračovat v kvízu</button>
+            </>
+          }
+        >
+          <p>
+            {index + 1 >= items.length && feedback
+              ? "Zbývá jen dokončit poslední otázku. Když teď skončíš, kvíz se do výsledků nezapíše."
+              : `Hotovo: ${answered} z ${plural(items.length, QUESTIONS)}. Odpovědi zůstanou uložené a na kartě Procvičování můžeš pokračovat, kde jsi skončil${young ? "a" : "/a"}.`}
+          </p>
+        </Modal>
+      )}
     </main>
   );
+}
+
+interface Reveal {
+  response: Response;
+  outcome: GradeResult["outcome"];
+}
+
+/** Classes and label of an option after answering: your choice and the correct one. */
+function optionState(id: string, item: QuizItem, reveal: Reveal | null): { cls: string; label: string } {
+  if (!reveal || reveal.response.kind !== "choice") return { cls: "", label: "" };
+  const q = item.question;
+  const correct = q.type === "single-choice" || q.type === "multi-choice" ? q.answer.correct.includes(id) : false;
+  const chosen = reveal.response.selected.includes(id);
+  if (chosen && correct) return { cls: "chosen right", label: "✓ Tvoje odpověď, správně" };
+  if (chosen) return { cls: "chosen wrong", label: "✗ Tvoje odpověď" };
+  if (correct) return { cls: "right", label: "✓ Správná odpověď" };
+  return { cls: "dim", label: "" };
+}
+
+function boolState(value: boolean, item: QuizItem, reveal: Reveal | null): { cls: string; label: string } {
+  if (!reveal || reveal.response.kind !== "boolean" || item.question.type !== "true-false") return { cls: "", label: "" };
+  const correct = item.question.answer.correct === value;
+  const chosen = reveal.response.value === value;
+  if (chosen && correct) return { cls: "chosen right", label: "✓ Tvoje odpověď, správně" };
+  if (chosen) return { cls: "chosen wrong", label: "✗ Tvoje odpověď" };
+  if (correct) return { cls: "right", label: "✓ Správná odpověď" };
+  return { cls: "dim", label: "" };
 }
 
 /** Text without letters: an emoji picture or a number. Shown large, never read aloud (it would give the answer away). */
@@ -186,7 +242,7 @@ export function isPicture(text: string): boolean {
   return !/\p{L}/u.test(text);
 }
 
-function AnswerInput({ item, disabled, onSubmit, young, lang }: { item: QuizItem; disabled: boolean; onSubmit: (r: Response) => void; young: boolean; lang: string }) {
+function AnswerInput({ item, disabled, onSubmit, young, lang, reveal }: { item: QuizItem; disabled: boolean; onSubmit: (r: Response) => void; young: boolean; lang: string; reveal: Reveal | null }) {
   const q = item.question;
   const [text, setText] = useState("");
   const [multi, setMulti] = useState<Set<string>>(new Set());
@@ -200,8 +256,15 @@ function AnswerInput({ item, disabled, onSubmit, young, lang }: { item: QuizItem
   if (q.type === "true-false") {
     return (
       <div className="answers two">
-        <button className="answer" disabled={disabled} onClick={() => onSubmit({ kind: "boolean", value: true })}>{young ? "👍 Ano" : "Pravda"}</button>
-        <button className="answer" disabled={disabled} onClick={() => onSubmit({ kind: "boolean", value: false })}>{young ? "👎 Ne" : "Nepravda"}</button>
+        {([true, false] as const).map((v) => {
+          const st = boolState(v, item, reveal);
+          return (
+            <button key={String(v)} className={`answer ${st.cls}`} disabled={disabled} onClick={() => onSubmit({ kind: "boolean", value: v })}>
+              {v ? (young ? "👍 Ano" : "Pravda") : young ? "👎 Ne" : "Nepravda"}
+              {st.label && <span className="answer-mark">{st.label}</span>}
+            </button>
+          );
+        })}
       </div>
     );
   }
@@ -211,14 +274,23 @@ function AnswerInput({ item, disabled, onSubmit, young, lang }: { item: QuizItem
     return (
       <div className={`answers ${pictures ? "pictures" : ""}`}>
         {options.map((o) =>
-          isPicture(o.text) ? (
-            <button key={o.id} className="answer picture" disabled={disabled} onClick={() => onSubmit({ kind: "choice", selected: [o.id] })}>{o.text}</button>
-          ) : (
-            <div key={o.id} className="answer-row">
-              <button className="answer" disabled={disabled} onClick={() => onSubmit({ kind: "choice", selected: [o.id] })}>{o.text}</button>
-              {young && <SpeakButton text={o.text} lang={lang} />}
-            </div>
-          ),
+          {
+            const st = optionState(o.id, item, reveal);
+            return isPicture(o.text) ? (
+              <button key={o.id} className={`answer picture ${st.cls}`} disabled={disabled} onClick={() => onSubmit({ kind: "choice", selected: [o.id] })} aria-label={st.label ? `${o.text} – ${st.label}` : undefined}>
+                {o.text}
+                {st.label && <span className="answer-mark">{st.cls.includes("wrong") ? "✗" : "✓"}</span>}
+              </button>
+            ) : (
+              <div key={o.id} className="answer-row">
+                <button className={`answer ${st.cls}`} disabled={disabled} onClick={() => onSubmit({ kind: "choice", selected: [o.id] })}>
+                  {o.text}
+                  {st.label && <span className="answer-mark">{st.label}</span>}
+                </button>
+                {young && !reveal && <SpeakButton text={o.text} lang={lang} />}
+              </div>
+            );
+          },
         )}
       </div>
     );
@@ -230,7 +302,7 @@ function AnswerInput({ item, disabled, onSubmit, young, lang }: { item: QuizItem
         {options.map((o) => (
           <button
             key={o.id}
-            className={`answer ${multi.has(o.id) ? "selected" : ""}`}
+            className={`answer ${reveal ? optionState(o.id, item, reveal).cls : multi.has(o.id) ? "selected" : ""}`}
             aria-pressed={multi.has(o.id)}
             disabled={disabled}
             onClick={() => {
@@ -241,6 +313,7 @@ function AnswerInput({ item, disabled, onSubmit, young, lang }: { item: QuizItem
             }}
           >
             {o.text}
+            {reveal && optionState(o.id, item, reveal).label && <span className="answer-mark">{optionState(o.id, item, reveal).label}</span>}
           </button>
         ))}
         <button className="btn primary big" disabled={disabled || multi.size === 0} onClick={() => onSubmit({ kind: "choice", selected: [...multi] })}>Hotovo</button>
@@ -288,7 +361,7 @@ function Results({ topic, answers, rewardMode, young, test }: { topic: Topic; an
       <p className="stars" aria-label={`${s.stars} hvězdiček`}>{"⭐".repeat(Math.min(s.stars, 12)) || "💪"}</p>
       <h1>{young ? (s.correct === s.total ? "Všechno správně!" : "Hotovo, šikulko!") : `${s.correct} z ${s.total - s.review} správně`}</h1>
       {!young && s.total - s.review > 0 && <p className="big-number">{s.percent} %</p>}
-      {s.review > 0 && <p className="muted">{s.review} {s.review === 1 ? "odpověď zkontroluje" : "odpovědi zkontroluje"} rodič.</p>}
+      {s.review > 0 && <p className="muted">{plural(s.review, ["odpověď", "odpovědi", "odpovědí"])} zkontroluje rodič.</p>}
 
       {test && wrong.length > 0 && (
         <ul className="review-list">
@@ -303,7 +376,7 @@ function Results({ topic, answers, rewardMode, young, test }: { topic: Topic; an
 
       <div className="stack">
         {wrong.length > 0 && <button className="btn primary big" onClick={() => navigate(`/tema/${topic.id}/kviz/mistakes`, { replace: true })}>Opravit chyby</button>}
-        <button className="btn big" onClick={() => navigate(`/tema/${topic.id}`, { replace: true })}>Zpět na téma</button>
+        <button className="btn big" onClick={() => navigate(`/tema/${topic.id}?tab=practice`, { replace: true })}>Zpět na téma</button>
       </div>
     </main>
   );

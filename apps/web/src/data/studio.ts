@@ -1,7 +1,7 @@
 // Parent-only data access (rodičovské studio). Security Rules enforce the role.
-import type { AttemptDoc, PackageTopic, ProgressDoc, Question, StudyPackage, TopicDoc, TopicStatus } from "@sk/schema";
+import type { AttemptDoc, PackageTopic, ProgressDoc, Question, StudentFocus, StudyPackage, TopicDoc, TopicStatus } from "@sk/schema";
 import { bumpRevisions, packageTopicToDoc } from "@sk/schema";
-import {
+import { deleteField,
   Timestamp,
   collection,
   deleteDoc,
@@ -150,12 +150,22 @@ export async function listStudentProgress(familyId: string, studentId: string): 
   return Object.fromEntries(snap.docs.map((d) => [d.id, d.data() as ProgressDoc]));
 }
 
+/** Parent prepares a short revision: the child sees it first on the home page. No attempt is created. */
+export function setStudentFocus(familyId: string, studentId: string, focus: StudentFocus | null): Promise<void> {
+  return updateDoc(doc(db, `${fam(familyId)}/students/${studentId}`), { focus: focus ?? deleteField() });
+}
+
 export interface ReviewDoc {
   attemptId: string;
   questionId: string;
-  outcome: "correct" | "incorrect";
+  /** partial = part of the answer is right (counts as half in the parent's history). */
+  outcome: ReviewOutcome;
+  /** Short feedback for the child. */
+  feedback?: string;
   gradedAt: unknown;
 }
+
+export type ReviewOutcome = "correct" | "partial" | "incorrect";
 
 export async function listReviews(familyId: string, studentId: string): Promise<Record<string, ReviewDoc>> {
   const snap = await getDocs(collection(db, `${fam(familyId)}/students/${studentId}/reviews`));
@@ -165,11 +175,12 @@ export async function listReviews(familyId: string, studentId: string): Promise<
 export const reviewId = (attemptId: string, questionId: string) => `${attemptId}_${questionId}`;
 
 /** Parent's grade of an answer in review. Immutable by rules, one per answer. */
-export function saveReview(familyId: string, studentId: string, attemptId: string, questionId: string, outcome: "correct" | "incorrect"): Promise<void> {
+export function saveReview(familyId: string, studentId: string, attemptId: string, questionId: string, outcome: ReviewOutcome, feedback = ""): Promise<void> {
   return setDoc(doc(db, `${fam(familyId)}/students/${studentId}/reviews/${reviewId(attemptId, questionId)}`), {
     attemptId,
     questionId,
     outcome,
+    ...(feedback.trim() ? { feedback: feedback.trim().slice(0, 500) } : {}),
     gradedAt: serverTimestamp(),
   });
 }

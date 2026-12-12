@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { loadDevice, rememberedParentEmail } from "../device";
 import { authErrorText, useSession } from "../session";
-import { InstallButton } from "./InstallButton";
+import { InstallDialog } from "./InstallButton";
 import { Modal } from "./Modal";
 
 /**
@@ -12,16 +12,31 @@ import { Modal } from "./Modal";
 export function AccountBar({ current, label, icon, role }: { current: string; label: string; icon: string; role: string }) {
   const { signOutAll } = useSession();
   const [open, setOpen] = useState(false);
+  const [install, setInstall] = useState(false);
+  const menu = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const close = (e: MouseEvent) => {
+      if (menu.current?.open && !menu.current.contains(e.target as Node)) menu.current.open = false;
+    };
+    document.addEventListener("click", close);
+    return () => document.removeEventListener("click", close);
+  }, []);
   return (
     <div className="appbar-user">
       <span className="account-pill">
-        <span aria-hidden="true">{icon}</span> <strong>{label}</strong> <span className="muted small">({role})</span>
+        <span aria-hidden="true">{icon}</span> <strong>{label}</strong> <span className="muted small role">({role})</span>
         <span className="sep" aria-hidden="true" />
-        <button type="button" className="link-btn" onClick={() => setOpen(true)}>Přepnout</button>
+        <button type="button" className="link-btn" onClick={() => setOpen(true)}>Přepnout profil</button>
       </span>
-      <button className="btn small" onClick={() => signOutAll(false)}>Odhlásit se</button>
-      <InstallButton />
+      <details className="more-menu" ref={menu}>
+        <summary className="btn small" aria-label="Další volby">⋯</summary>
+        <div className="menu" role="menu">
+          <button role="menuitem" onClick={() => { if (menu.current) menu.current.open = false; setInstall(true); }}>📲 Do mobilu</button>
+          <button role="menuitem" onClick={() => signOutAll(false)}>🚪 Odhlásit se</button>
+        </div>
+      </details>
       {open && <SwitchDialog current={current} onClose={() => setOpen(false)} />}
+      {install && <InstallDialog onClose={() => setInstall(false)} />}
     </div>
   );
 }

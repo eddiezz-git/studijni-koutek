@@ -17,6 +17,9 @@ interface StudioCtx {
   topics: Topic[] | null;
   error: string;
   studentName: (id: string) => string;
+  /** Child selected in Výsledky and Známky (kept when switching between them). */
+  childId: string;
+  setChildId: (id: string) => void;
 }
 
 const Ctx = createContext<StudioCtx | null>(null);
@@ -36,7 +39,23 @@ function StudioProvider({ familyId, children }: { familyId: string; children: Re
     return watchAllTopics(familyId, setTopics, (e) => setError(e.message));
   }, [familyId]);
   const studentName = (id: string) => students.find((s) => s.id === id)?.displayName ?? id;
-  return <Ctx.Provider value={{ familyId, students, topics, error, studentName }}>{children}</Ctx.Provider>;
+  const [picked, setPicked] = useState(() => {
+    try {
+      return sessionStorage.getItem("sk.studioChild") ?? "";
+    } catch {
+      return "";
+    }
+  });
+  const childId = students.some((s) => s.id === picked) ? picked : students[0]?.id ?? "";
+  const setChildId = (id: string) => {
+    setPicked(id);
+    try {
+      sessionStorage.setItem("sk.studioChild", id);
+    } catch {
+      /* storage unavailable */
+    }
+  };
+  return <Ctx.Provider value={{ familyId, students, topics, error, studentName, childId, setChildId }}>{children}</Ctx.Provider>;
 }
 
 export function Studio({ familyId }: { familyId: string }) {
@@ -89,4 +108,19 @@ export function formatDateTime(value: unknown): string {
   const d = value && typeof value === "object" && "toDate" in value ? (value as { toDate: () => Date }).toDate() : null;
   if (!d) return "";
   return `${formatDate(value)} ${d.getHours()}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+
+/** Same child tabs in Výsledky and Známky. */
+export function ChildTabs() {
+  const { students, childId, setChildId } = useStudio();
+  if (students.length < 2) return null;
+  return (
+    <div className="seg-tabs" role="tablist" aria-label="Dítě">
+      {students.map((s) => (
+        <button key={s.id} role="tab" aria-selected={childId === s.id} className={childId === s.id ? "on" : ""} onClick={() => setChildId(s.id)}>
+          {s.avatar ?? "🙂"} {s.displayName}
+        </button>
+      ))}
+    </div>
+  );
 }

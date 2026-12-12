@@ -38,7 +38,7 @@ export function TopicDetail() {
         <span className={`status ${topic.status}`}>{STATUS_LABEL[topic.status]}</span>
       </header>
       <MetaEditor topic={topic} familyId={familyId} />
-      {editing ? <JsonEditor topic={topic} familyId={familyId} onDone={() => setEditing(false)} /> : <Preview topic={topic} onEdit={() => setEditing(true)} />}
+      {editing ? <JsonEditor topic={topic} familyId={familyId} onDone={() => setEditing(false)} /> : <Preview topic={topic} familyId={familyId} onEdit={() => setEditing(true)} />}
     </main>
   );
 }
@@ -124,7 +124,8 @@ function MetaEditor({ topic, familyId }: { topic: Topic; familyId: string }) {
   );
 }
 
-function Preview({ topic, onEdit }: { topic: Topic; onEdit: () => void }) {
+function Preview({ topic, familyId, onEdit }: { topic: Topic; familyId: string; onEdit: () => void }) {
+  const [editQ, setEditQ] = useState<string | null>(null);
   return (
     <>
       <section className="stack">
@@ -158,9 +159,16 @@ function Preview({ topic, onEdit }: { topic: Topic; onEdit: () => void }) {
         <ol className="question-list">
           {topic.questions.map((q) => (
             <li key={q.id}>
+              {editQ === q.id ? (
+                <QuestionEditor topic={topic} familyId={familyId} question={q} onDone={() => setEditQ(null)} />
+              ) : (
+              <>
               <div className="row-between">
                 <strong>{q.prompt}</strong>
-                <span className="muted small">{TYPE_LABEL[q.type]} · rev {q.rev}</span>
+                <span className="row-tight">
+                  <span className="muted small">{TYPE_LABEL[q.type]} · rev {q.rev}</span>
+                  <button className="btn small" onClick={() => setEditQ(q.id)}>✏️ Upravit otázku</button>
+                </span>
               </div>
               {(q.type === "single-choice" || q.type === "multi-choice") && (
                 <ul className="plain">
@@ -171,6 +179,8 @@ function Preview({ topic, onEdit }: { topic: Topic; onEdit: () => void }) {
               )}
               {q.type !== "single-choice" && q.type !== "multi-choice" && <p>{q.type === "open" ? "Vzor" : "Správně"}: <b>{expectedText(q) || "hodnotí rodič"}</b>{"accepted" in q.answer && q.answer.accepted.length > 1 ? ` (i: ${q.answer.accepted.slice(1).join(", ")})` : ""}</p>}
               {q.explanation && <p className="muted">{q.explanation}</p>}
+              </>
+              )}
             </li>
           ))}
         </ol>
@@ -217,5 +227,74 @@ function JsonEditor({ topic, familyId, onDone }: { topic: Topic; familyId: strin
         <button className="btn" onClick={onDone} disabled={busy}>Zrušit</button>
       </div>
     </section>
+  );
+}
+
+/**
+ * Fix typos in one question: prompt, option texts, hint and explanation.
+ * Type and correct answers stay; the change bumps the question revision.
+ */
+function QuestionEditor({ topic, familyId, question, onDone }: { topic: Topic; familyId: string; question: Question; onDone: () => void }) {
+  const [prompt, setPrompt] = useState(question.prompt);
+  const [hint, setHint] = useState(question.hint ?? "");
+  const [explanation, setExplanation] = useState(question.explanation ?? "");
+  const [options, setOptions] = useState<Record<string, string>>(() =>
+    question.type === "single-choice" || question.type === "multi-choice" ? Object.fromEntries(question.options.map((o) => [o.id, o.text])) : {},
+  );
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const save = async () => {
+    const edited = {
+      ...question,
+      prompt: prompt.trim(),
+      ...(question.type === "single-choice" || question.type === "multi-choice"
+        ? { options: question.options.map((o) => ({ ...o, text: (options[o.id] ?? o.text).trim() })) }
+        : {}),
+    } as Question;
+    // Firestore rejects undefined values: drop empty optional texts entirely.
+    if (hint.trim()) edited.hint = hint.trim();
+    else delete edited.hint;
+    if (explanation.trim()) edited.explanation = explanation.trim();
+    else delete edited.explanation;
+    const pkgTopic = topicToPackageTopic(topic);
+    pkgTopic.questions = pkgTopic.questions.map((x) => (x.id === question.id ? edited : x));
+    const r = validatePackage({ schema: "rsp.package", schemaVersion: 1, topics: [pkgTopic] });
+    if (!r.ok) return setError(r.errors.map((e) => e.message).join(" "));
+    setBusy(true);
+    try {
+      await replaceTopicContent(familyId, topic, r.data.topics[0]!);
+      onDone();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const correct = question.type === "single-choice" || question.type === "multi-choice" ? question.answer.correct : [];
+  return (
+    <div className="question-editor stack">
+      <label className="field"><span>Zadání</span><textarea rows={2} value={prompt} onChange={(e) => setPrompt(e.target.value)} /></label>
+      {Object.keys(options).length > 0 && (
+        <div className="stack-tight">
+          <span>Možnosti (správnost se nemění)</span>
+          {Object.entries(options).map(([id, text]) => (
+            <label key={id} className="option-edit">
+              <span className={correct.includes(id) ? "good" : "muted"}>{correct.includes(id) ? "✓" : "·"}</span>
+              <input value={text} onChange={(e) => setOptions({ ...options, [id]: e.target.value })} aria-label={`Možnost ${id}`} />
+            </label>
+          ))}
+        </div>
+      )}
+      {question.type !== "single-choice" && question.type !== "multi-choice" && <p className="muted small">Správná odpověď: {expectedText(question) || "hodnotí rodič"} (mění se v úpravě JSON)</p>}
+      <label className="field"><span>Nápověda</span><input value={hint} onChange={(e) => setHint(e.target.value)} /></label>
+      <label className="field"><span>Vysvětlení</span><textarea rows={2} value={explanation} onChange={(e) => setExplanation(e.target.value)} /></label>
+      {error && <p className="error">{error}</p>}
+      <div className="row-tight">
+        <button className="btn primary small" disabled={busy || !prompt.trim()} onClick={save}>Uložit otázku</button>
+        <button className="btn small" disabled={busy} onClick={onDone}>Zrušit</button>
+      </div>
+    </div>
   );
 }

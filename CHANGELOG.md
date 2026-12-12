@@ -6,6 +6,7 @@ Formát podle [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/).
 
 ### Přidáno
 
+- 2026-12-12: Úpravy podle průchodu aplikací: doporučené téma pod pozdravem dítěte („Zopakovat N otázek“), na přehledu rodiče „téma · písemka za N dní · N otázek k zopakování“ a akce Připravit krátké opakování (ADR-016); „Moje témata“ se všemi tématy, hledání a filtry až u větší knihovny; počty otázek na tlačítkách procvičování; vyznačení zvolené a správné odpovědi s vysvětlením; přerušení kvízu s potvrzením a návratem na Procvičování; import se „Schválit a zpřístupnit dítěti“ a termínem písemky; úprava jedné otázky bez JSON; hodnocení Částečně správně se zpětnou vazbou pro dítě; stejné záložky dětí ve Výsledcích a Známkách; nové texty přihlášení, Zapomenuté heslo, menu ⋯ (Do mobilu, Odhlásit se), „Přepnout profil“, navigace na jednom řádku kolem 774 px; skloňování počtů.
 - 2026-12-12: Známka → téma k procvičení: automaticky při stejné písemce v Edookitu (`examEdookitId` = `examRef.edookitId`), jinak návrh podle předmětu a slov v názvu (`suggestTopicForGrade`), který rodič potvrdí nebo vybere téma ručně (`topicId` u známky, opakovaný import ho zachová). Dítě má u propojené známky tlačítko Procvičit.
 - 2026-12-12: Import učiva: návod „Jak vytvořit kvíz z fotky učebnice nebo sešitu“, prompt pro jiný chat ve sbaleném bloku.
 - 2026-12-12: Pokyn pro stažení známek používá přezdívky dětí; jména v Edookitu a složky pro soubory řeší `children.json` Edookit MCP serveru. Ve studiu zmizela pole „jméno v Edookitu“.

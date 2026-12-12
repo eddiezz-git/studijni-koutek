@@ -103,3 +103,13 @@ Dítě je v souboru jen pseudonymem a ročníkem. Pseudonymy přiděluje studio 
 Známky se ukládají do `families/{f}/students/{s}/school/g-{edookitId}` (`kind: "grade"`). Dítě je čte (dlaždice „Známky ze školy“ a stránka Známky), zapisuje jen rodič. Průměr je vážený podle váhy; souhrnná hodnocení (čtvrtletí, pololetí) a nečíselné známky se do průměru nepočítají. Slovní hodnocení se uloží jako text známky a zobrazí se bez průměru.
 
 Známka se propojí s tématem k procvičení: automaticky, když téma míří na stejnou písemku (`examRef.edookitId` = `examEdookitId`), jinak aplikace navrhne téma stejného předmětu s podobnými slovy v názvu a rodič ho potvrdí, případně vybere ručně (`topicId` u známky; import ho nepřepisuje). Dítě vidí tlačítko Procvičit jen u jistých propojení a jen u schválených témat.
+
+## ADR-016 Doporučené procvičování, opakování připravené rodičem, částečné hodnocení
+
+2026-12-12 · přijato
+
+Dítě vidí hned pod pozdravem jedno doporučené téma: opakování připravené rodičem (`students/{s}.focus`, platí 14 dní), jinak nejbližší písemku s chybami, téma s nejvíc chybami, nejbližší písemku, nebo naposledy přidané téma. S chybami nabízí „Zopakovat N otázek“ (existující oprava chyb), bez nich běžné procvičování. Akce rodiče „Připravit krátké opakování“ jen zapíše `focus`, nezakládá pokus ve jménu dítěte.
+
+Úvod dítěte ukazuje ve výchozím stavu všechna schválená témata. Hledání, filtry, řazení a tabulka se zobrazí až u více než šesti témat, schované pod „Hledat a třídit“.
+
+Ruční hodnocení otevřené odpovědi má tři stavy (Uznat, Částečně správně, Neuznat) a nepovinnou zpětnou vazbu, kterou dítě vidí ve Výsledcích. Skóre pokusu se nemění (pokus je neměnný, ADR-004); hodnocení se ukazuje u odpovědi v historii rodiče i dítěte.

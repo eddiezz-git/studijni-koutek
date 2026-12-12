@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { rememberedParentEmail } from "../../device";
+import { sendPasswordResetEmail } from "firebase/auth";
+import { auth } from "../../firebase";
 import { authErrorText, useSession } from "../../session";
 
 export function ParentLogin({ firstRun = false }: { firstRun?: boolean }) {
@@ -9,15 +11,27 @@ export function ParentLogin({ firstRun = false }: { firstRun?: boolean }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [info, setInfo] = useState("");
+
+  const reset = async () => {
+    setError("");
+    setInfo("");
+    if (!email.trim()) return setError("Napiš svůj e-mail a pak klikni na Zapomenuté heslo.");
+    try {
+      await sendPasswordResetEmail(auth, email.trim());
+      setInfo(`Poslali jsme odkaz na nastavení nového hesla na ${email.trim()}. Zkontroluj i spam. Nové heslo: aspoň 6 znaků, písmena i číslice.`);
+    } catch (e) {
+      setError(authErrorText(e));
+    }
+  };
 
   return (
     <main className="page narrow">
       <div className="center-text">
-        <div className="avatar big parent-avatar" aria-hidden="true">🛡️</div>
-        <h1>Rodič</h1>
-        <p className="muted">Rodičovské studio: učivo, import a výsledky dětí</p>
+        <div className="avatar big parent-avatar" aria-hidden="true">{firstRun ? "📚" : "🛡️"}</div>
+        <h1>{firstRun ? "Nastav Studijní koutek pro své dítě" : "Rodič"}</h1>
+        <p className="muted">{firstRun ? "Přihlas se a vyber, které děti se na tomto zařízení budou učit." : "Přihlas se do rodičovského studia."}</p>
       </div>
-      {firstRun && <p className="muted">Toto zařízení ještě není nastavené. Přihlas se jako rodič a vyber, které děti ho budou používat.</p>}
       <form
         className="stack"
         onSubmit={async (e) => {
@@ -42,8 +56,11 @@ export function ParentLogin({ firstRun = false }: { firstRun?: boolean }) {
           <input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
         </label>
         {error && <p className="error">{error}</p>}
+        {info && <p className="ok">{info}</p>}
         <button className="btn primary" disabled={busy}>Přihlásit</button>
+        <button type="button" className="btn ghost small" onClick={reset}>Zapomenuté heslo</button>
       </form>
+      {firstRun && <p className="center-text muted first-child">👋 Jsi tu poprvé? Popros rodiče, aby ti připravil přístup.</p>}
       {!firstRun && <p><Link to="/">← Zpět na výběr profilu</Link></p>}
     </main>
   );

@@ -7,29 +7,32 @@ import { Flashcards } from "../flashcards/Flashcards";
 import { useStudent } from "../library/student";
 import { SubjectChip } from "../../ui/subjects";
 import { loadDraft } from "../quiz/draft";
+import { quizCounts, quizLimits } from "../library/recommend";
+import { QUESTIONS, plural } from "../../ui/plural";
 
 type Tab = "notes" | "cards" | "practice";
 
 export function TopicPage() {
   const { topicId = "" } = useParams();
-  const { topics, familyId, studentId, young } = useStudent();
+  const { topics, familyId, studentId, young, profile } = useStudent();
   const navigate = useNavigate();
   const topic = topics?.find((t) => t.id === topicId);
   const [progress, setProgress] = useState<ProgressDoc | null>(null);
-  const [hasDraft, setHasDraft] = useState(false);
+  const [draft, setDraft] = useState<{ done: number; total: number } | null>(null);
   const [params] = useSearchParams();
   const wanted = params.get("tab");
   const [tab, setTab] = useState<Tab>(wanted === "notes" || wanted === "cards" || wanted === "practice" ? wanted : young ? "practice" : "notes");
 
   useEffect(() => {
     getProgress(familyId, studentId, topicId).then(setProgress);
-    loadDraft(studentId, topicId).then((d) => setHasDraft(Boolean(d)));
+    loadDraft(studentId, topicId).then((d) => setDraft(d ? { done: d.answers.length, total: d.itemIds.length } : null));
   }, [familyId, studentId, topicId]);
 
   if (!topics) return <main className="page muted">Načítám…</main>;
   if (!topic) return <main className="page"><p>Téma nebylo nalezeno.</p><Link to="/">← Zpět</Link></main>;
 
-  const mistakes = Object.values(progress?.questions ?? {}).filter((q) => q.lastWasWrong).length;
+  const counts = quizCounts(topic, progress, quizLimits(profile, young));
+  const mistakes = counts.mistakes;
 
   return (
     <main className="page">
@@ -68,20 +71,20 @@ export function TopicPage() {
       {tab === "practice" && (
         <div className="stack">
           {topic.questions.length === 0 && <p className="muted">Téma zatím nemá otázky.</p>}
-          {hasDraft && (
-            <button className="btn primary big" onClick={() => navigate(`/tema/${topic.id}/kviz/pokracovat`)}>Pokračovat v rozdělaném</button>
+          {draft && (
+            <button className="btn primary big" onClick={() => navigate(`/tema/${topic.id}/kviz/pokracovat`)}>▶️ Pokračovat v rozdělaném ({draft.done} z {draft.total})</button>
           )}
           {topic.questions.length > 0 && (
             <>
               <button className="btn primary big" onClick={() => navigate(`/tema/${topic.id}/kviz/learn`)}>
-                {young ? "Hrát a učit se" : "Procvičovat (s nápovědou)"}
+                {young ? `Hrát a učit se · ${plural(counts.learn, QUESTIONS)}` : `Procvičovat s nápovědou · ${plural(counts.learn, QUESTIONS)}`}
               </button>
               {!young && (
-                <button className="btn big" onClick={() => navigate(`/tema/${topic.id}/kviz/test`)}>Test nanečisto</button>
+                <button className="btn big" onClick={() => navigate(`/tema/${topic.id}/kviz/test`)}>Test nanečisto · {plural(counts.test, QUESTIONS)}</button>
               )}
               {mistakes > 0 && (
                 <button className="btn big" onClick={() => navigate(`/tema/${topic.id}/kviz/mistakes`)}>
-                  Opravit chyby ({mistakes})
+                  🔁 Opravit chyby · {plural(mistakes, QUESTIONS)}
                 </button>
               )}
             </>
