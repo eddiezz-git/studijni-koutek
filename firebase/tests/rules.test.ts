@@ -202,12 +202,42 @@ describe("attempts", () => {
   });
 });
 
+describe("grade visibility, daily stars, collection (ADR-017)", () => {
+  const grade = { kind: "grade", edookitId: "9", date: "2026-12-02", subject: "matematika", subjectName: "Matematika", category: "written", title: "t", mark: "4", source: "edookit", importedAt: "2026-12-12T00:00:00Z" };
+  it("hides grades from the child unless allowed or recommended", async () => {
+    await assertSucceeds(setDoc(doc(parent(), `families/${FAM}/students/${A}/school/g-9`), grade));
+    await assertSucceeds(setDoc(doc(parent(), `families/${FAM}/students/${A}/school/g-10`), { ...grade, edookitId: "10", recommended: true }));
+    await assertFails(getDoc(doc(studentA(), `families/${FAM}/students/${A}/school/g-9`)));
+    await assertSucceeds(getDoc(doc(studentA(), `families/${FAM}/students/${A}/school/g-10`)));
+    await assertSucceeds(getDocs(query(collection(studentA(), `families/${FAM}/students/${A}/school`), where("kind", "==", "grade"), where("recommended", "==", true))));
+    await assertFails(getDocs(query(collection(studentA(), `families/${FAM}/students/${A}/school`), where("kind", "==", "grade"))));
+    await assertSucceeds(updateDoc(doc(parent(), `families/${FAM}/students/${A}`), { showGrades: true }));
+    await assertSucceeds(getDocs(query(collection(studentA(), `families/${FAM}/students/${A}/school`), where("kind", "==", "grade"))));
+    await assertFails(getDocs(query(collection(studentB(), `families/${FAM}/students/${A}/school`), where("kind", "==", "grade"))));
+  });
+  it("child cannot allow grades for itself", async () => {
+    await assertFails(updateDoc(doc(studentA(), `families/${FAM}/students/${A}`), { showGrades: true }));
+  });
+  it("one daily star per day, never overwritten", async () => {
+    const d = { date: "2026-12-12", topicId: "t", attemptId: "x", at: "now" };
+    await assertSucceeds(setDoc(doc(studentA(), `families/${FAM}/students/${A}/daily/2026-12-12`), d));
+    await assertFails(setDoc(doc(studentA(), `families/${FAM}/students/${A}/daily/2026-12-12`), { ...d, attemptId: "y" }));
+    await assertFails(setDoc(doc(studentB(), `families/${FAM}/students/${A}/daily/2026-12-13`), { ...d, date: "2026-12-13" }));
+    await assertFails(setDoc(doc(studentA(), `families/${FAM}/students/${A}/daily/2026-12-14`), { ...d, date: "2026-12-14", stars: 5 }));
+  });
+  it("collection slot is created once", async () => {
+    await assertSucceeds(setDoc(doc(studentA(), `families/${FAM}/students/${A}/collection/1`), { slot: 1, animal: "🦊", at: "now" }));
+    await assertFails(setDoc(doc(studentA(), `families/${FAM}/students/${A}/collection/1`), { slot: 1, animal: "🦉", at: "now" }));
+    await assertFails(setDoc(doc(studentA(), `families/${FAM}/students/${A}/collection/2`), { slot: 3, animal: "🦉", at: "now" }));
+  });
+});
+
 describe("school grades (rsp.school import)", () => {
   const grade = { kind: "grade", edookitId: "1", date: "2026-12-02", subject: "matematika", subjectName: "Matematika", category: "written", title: "t", mark: "2", source: "edookit", importedAt: "2026-12-12T00:00:00Z" };
   it("parent imports grades, child reads own list, sibling does not", async () => {
-    await assertSucceeds(setDoc(doc(parent(), `families/${FAM}/students/${A}/school/g-1`), grade));
-    await assertSucceeds(getDocs(query(collection(studentA(), `families/${FAM}/students/${A}/school`), where("kind", "==", "grade"))));
-    await assertFails(getDocs(query(collection(studentB(), `families/${FAM}/students/${A}/school`), where("kind", "==", "grade"))));
+    await assertSucceeds(setDoc(doc(parent(), `families/${FAM}/students/${A}/school/g-1`), { ...grade, recommended: true }));
+    await assertSucceeds(getDocs(query(collection(studentA(), `families/${FAM}/students/${A}/school`), where("kind", "==", "grade"), where("recommended", "==", true))));
+    await assertFails(getDocs(query(collection(studentB(), `families/${FAM}/students/${A}/school`), where("kind", "==", "grade"), where("recommended", "==", true))));
   });
   it("child cannot write or change grades", async () => {
     await assertFails(setDoc(doc(studentA(), `families/${FAM}/students/${A}/school/g-2`), grade));

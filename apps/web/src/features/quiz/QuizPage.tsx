@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import type { GradeResult, Response } from "@sk/grading";
 import type { AttemptAnswer, AttemptMode, ProgressDoc } from "@sk/schema";
 import { getProgress, saveAttempt, saveProgress, type Topic } from "../../data/repo";
 import { deviceId } from "../../device";
 import { speak, stopSpeaking, useVoice } from "../../speech";
 import { Modal } from "../../ui/Modal";
-import { QUESTIONS, plural } from "../../ui/plural";
+import { claimDaily } from "../../data/rewards";
+import { QUESTIONS, plural, outOf } from "../../ui/plural";
 import { SpeakButton } from "../../ui/SpeakButton";
 import { useStudent } from "../library/student";
 import { clearDraft, loadDraft, saveDraft, type QuizDraft } from "./draft";
@@ -18,6 +19,9 @@ export function QuizPage() {
   const { topicId = "", mode: modeParam = "learn" } = useParams();
   const { topics, familyId, studentId, profile, young } = useStudent();
   const topic = topics?.find((t) => t.id === topicId);
+  const [params] = useSearchParams();
+  const challenge = params.get("vyzva") === "1";
+  const count = Number(params.get("n")) || 0;
   const [setup, setSetup] = useState<{ draft: QuizDraft; items: QuizItem[]; progress: ProgressDoc | null } | null>(null);
   const [error, setError] = useState("");
 
@@ -37,7 +41,8 @@ export function QuizPage() {
         await clearDraft(studentId, topic.id); // content changed meanwhile: start again
       }
       const mode: AttemptMode = modeParam === "test" || modeParam === "mistakes" ? modeParam : "learn";
-      const limits = profile?.quiz ?? (young ? { min: 5, max: 8 } : { min: 10, max: 15 });
+      const base = profile?.quiz ?? (young ? { min: 5, max: 8 } : { min: 10, max: 15 });
+      const limits = count > 0 ? { min: count, max: count } : base;
       const plan = buildQuiz(topic.questions, progress, mode, limits);
       if (!plan.items.length) return setError("Není co procvičovat.");
       const draft: QuizDraft = {
@@ -50,6 +55,7 @@ export function QuizPage() {
         answers: [],
         startedAt: new Date().toISOString(),
         hintsUsed: 0,
+        ...(challenge ? { challenge: true } : {}),
       };
       if (!cancelled) setSetup({ draft, items: plan.items, progress });
     })();
@@ -85,6 +91,7 @@ function QuizRunner({ topic, draft: initialDraft, items, progress, familyId, stu
   const [leaving, setLeaving] = useState(false);
   const [hint, setHint] = useState(false);
   const [finished, setFinished] = useState(false);
+  const [star, setStar] = useState<"none" | "pending" | "won" | "had">("none");
   const index = draft.answers.length;
   const item = items[index];
   const learn = draft.mode !== "test";
@@ -97,7 +104,7 @@ function QuizRunner({ topic, draft: initialDraft, items, progress, familyId, stu
   const submit = (response: Response) => {
     if (!item || feedback) return;
     const graded = gradeItem(item, response, hint);
-    if (learn) setFeedback({ ...graded, response });
+    if (learn || graded.result.outcome === "review") setFeedback({ ...graded, response });
     else commit(graded.answer);
   };
 
@@ -135,18 +142,24 @@ function QuizRunner({ topic, draft: initialDraft, items, progress, familyId, stu
     });
     void saveProgress(familyId, studentId, d.topicId, applyAttempt(progress, studentId, d.answers, summary.percent, finishedAt)).catch(() => undefined);
     void clearDraft(studentId, d.topicId);
+    if (d.challenge) {
+      // Create-only document per day: a repeat (refresh, second device) is refused, so one star a day.
+      setStar("pending");
+      void claimDaily(familyId, studentId, d.topicId, d.id).then((won) => setStar(won ? "won" : "had"));
+    }
     setFinished(true);
   };
 
   const practiceTab = `/tema/${topic.id}?tab=practice`;
   const leave = () => {
     // An answered question waiting for "Další" is saved too, unless it was the last one.
-    if (feedback && index + 1 < items.length) commit(feedback.answer);
+    // A self-check not yet decided is left out (the question will come again).
+    if (feedback && feedback.result.outcome !== "review" && index + 1 < items.length) commit(feedback.answer);
     navigate(practiceTab);
   };
   const answered = index + (feedback ? 1 : 0);
 
-  if (finished) return <Results topic={topic} answers={draft.answers} rewardMode={rewardMode} young={young} test={!learn} />;
+  if (finished) return <Results topic={topic} answers={draft.answers} rewardMode={rewardMode} young={young} test={!learn} star={star} />;
   if (!item) return null;
 
   const q = item.question;
@@ -171,10 +184,23 @@ function QuizRunner({ topic, draft: initialDraft, items, progress, familyId, stu
 
       <AnswerInput key={q.id} item={item} disabled={Boolean(feedback)} onSubmit={submit} young={young} lang={topic.lang} reveal={feedback ? { response: feedback.response, outcome: feedback.result.outcome } : null} />
 
-      {feedback && (
+      {feedback && feedback.result.outcome === "review" && (
+        <section className="feedback review" role="status">
+          <strong>Zkontroluj se sám{young ? "a" : "/a"}</strong>
+          <p>Tvoje odpověď: <b>{String(feedback.answer.response || "—")}</b></p>
+          <p>Vzorová odpověď: <b>{feedback.answer.expected}</b></p>
+          {q.explanation && <p className="explanation">💡 {q.explanation}</p>}
+          <p className="muted">Mám to správně?</p>
+          <div className="row centered">
+            <button className="btn primary big" onClick={() => commit({ ...feedback.answer, outcome: "correct", selfGraded: true })}>✓ Mám to správně</button>
+            <button className="btn big" onClick={() => commit({ ...feedback.answer, outcome: "incorrect", selfGraded: true })}>Ještě to neumím</button>
+          </div>
+        </section>
+      )}
+      {feedback && feedback.result.outcome !== "review" && (
         <section className={`feedback ${feedback.result.outcome}`} role="status">
           <strong>
-            {feedback.result.outcome === "correct" ? (young ? "Výborně! ⭐" : "Správně") : feedback.result.outcome === "review" ? "Tohle zkontroluje rodič" : "Ještě ne"}
+            {feedback.result.outcome === "correct" ? (young ? "Výborně! ⭐" : "Správně") : "Ještě ne"}
           </strong>
           {feedback.result.outcome === "incorrect" && (
             <>
@@ -346,22 +372,40 @@ function AnswerInput({ item, disabled, onSubmit, young, lang, reveal }: { item: 
         placeholder={numeric ? (q.type === "quantity" ? "např. 1,5 m" : "číslo") : "odpověď"}
         aria-label="Odpověď"
       />
-      {q.type === "open" && <p className="muted">Odpověď zkontroluje rodič.</p>}
+      {q.type === "open" && <p className="muted">Pak si odpověď porovnáš se vzorem.</p>}
       <button className="btn primary big" disabled={disabled || !text.trim()}>Odeslat</button>
     </form>
   );
 }
 
-function Results({ topic, answers, rewardMode, young, test }: { topic: Topic; answers: AttemptAnswer[]; rewardMode: "percent" | "per-correct"; young: boolean; test: boolean }) {
+function Results({ topic, answers, rewardMode, young, test, star }: { topic: Topic; answers: AttemptAnswer[]; rewardMode: "percent" | "per-correct"; young: boolean; test: boolean; star: "none" | "pending" | "won" | "had" }) {
   const navigate = useNavigate();
+  if (star !== "none") {
+    const s = summarize(answers, rewardMode);
+    const known = s.total - s.review;
+    return (
+      <main className="page results center-text">
+        <h1>Hotovo pro dnešek ✓</h1>
+        <p className="lead">Dnes máš {outOf(s.correct, known)} správně.</p>
+        <section className="daily-star card" role="status">
+          {star === "won" && <><p className="stars">⭐</p><p><b>Dnešní hvězda je tvoje.</b> Hvězda je za dokončenou výzvu.</p></>}
+          {star === "had" && <p>Dnešní hvězdu už máš. Další výzva bude zítra.</p>}
+          {star === "pending" && <p className="muted">Ukládám…</p>}
+        </section>
+        <div className="stack">
+          <button className="btn primary big" onClick={() => navigate("/", { replace: true })}>Hotovo</button>
+          <button className="btn big" onClick={() => navigate(`/tema/${topic.id}?tab=practice`, { replace: true })}>Chci ještě procvičovat</button>
+        </div>
+      </main>
+    );
+  }
   const s = summarize(answers, rewardMode);
   const wrong = answers.filter((a) => a.outcome === "incorrect");
   return (
     <main className="page results center-text">
-      <p className="stars" aria-label={`${s.stars} hvězdiček`}>{"⭐".repeat(Math.min(s.stars, 12)) || "💪"}</p>
+      <p className="stars" aria-hidden="true">{s.correct === s.total - s.review ? "🎉" : "💪"}</p>
       <h1>{young ? (s.correct === s.total ? "Všechno správně!" : "Hotovo, šikulko!") : `${s.correct} z ${s.total - s.review} správně`}</h1>
       {!young && s.total - s.review > 0 && <p className="big-number">{s.percent} %</p>}
-      {s.review > 0 && <p className="muted">{plural(s.review, ["odpověď", "odpovědi", "odpovědí"])} zkontroluje rodič.</p>}
 
       {test && wrong.length > 0 && (
         <ul className="review-list">

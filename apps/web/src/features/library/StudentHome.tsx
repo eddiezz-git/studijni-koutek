@@ -1,13 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { gradeAverage, type AttemptDoc, type ProgressDoc } from "@sk/schema";
+import type { AttemptDoc, ProgressDoc } from "@sk/schema";
 import { listAttempts, listProgress, type Topic } from "../../data/repo";
-import { listGrades, type Grade } from "../../data/school";
+import { DailyChallenge, Forest, useRewards, type RewardData } from "./Challenge";
 import { QUESTIONS, TOPICS, plural } from "../../ui/plural";
 import { SubjectChip, examText, isUpcoming, subjectMeta, vocative } from "../../ui/subjects";
-import { formatAverage } from "../grades/GradesView";
 import { StudentShell } from "./StudentShell";
-import { inDaysText, quizCounts, quizLimits, recommend, type Recommendation } from "./recommend";
+import { recommend, type Recommendation } from "./recommend";
 import { useStudent } from "./student";
 
 type Bucket = "upcoming" | "past" | "all";
@@ -55,7 +54,7 @@ export function attemptPercent(a: AttemptDoc): number | null {
 interface HomeData {
   attempts: AttemptDoc[];
   progress: Record<string, ProgressDoc>;
-  grades: Grade[];
+  rewards: RewardData;
 }
 
 /** Attempts, per-topic progress and school grades of the signed-in child. */
@@ -63,13 +62,12 @@ function useHomeData(): HomeData {
   const { familyId, studentId } = useStudent();
   const [attempts, setAttempts] = useState<AttemptDoc[]>([]);
   const [progress, setProgress] = useState<Record<string, ProgressDoc>>({});
-  const [grades, setGrades] = useState<Grade[]>([]);
+  const rewards = useRewards();
   useEffect(() => {
     listAttempts(familyId, studentId).then(setAttempts, () => setAttempts([]));
     listProgress(familyId, studentId).then(setProgress);
-    listGrades(familyId, studentId).then(setGrades);
   }, [familyId, studentId]);
-  return { attempts, progress, grades };
+  return { attempts, progress, rewards };
 }
 
 export function StudentHome() {
@@ -88,67 +86,21 @@ function Status() {
   return null;
 }
 
-/* ── Recommended practice ───────────────────────────────────────────── */
-
-function RecommendCard({ rec, progress }: { rec: Recommendation; progress: Record<string, ProgressDoc> }) {
-  const { profile, young } = useStudent();
-  const counts = quizCounts(rec.topic, progress[rec.topic.id], quizLimits(profile, young));
-  const m = subjectMeta(rec.topic.subject);
-  const repeat = rec.mode === "mistakes" && counts.mistakes > 0;
-  return (
-    <section className={`recommend card tone-${m.tone}`} aria-label="Doporučené procvičování">
-      <div className="recommend-text">
-        <span className="eyebrow">{rec.byParent ? "Připravil rodič" : "Doporučujeme procvičit"}</span>
-        <h2>{young && <span aria-hidden="true">{m.icon} </span>}{rec.topic.title}</h2>
-        <p className="muted">
-          {m.label}
-          {rec.examInDays !== null && <> · písemka {inDaysText(rec.examInDays)}</>}
-          {repeat && <> · {plural(counts.mistakes, QUESTIONS)} k zopakování</>}
-        </p>
-      </div>
-      <div className="recommend-actions">
-        {repeat ? (
-          <Link className="btn primary big" to={`/tema/${rec.topic.id}/kviz/mistakes`}>🔁 Zopakovat {plural(counts.mistakes, QUESTIONS)}</Link>
-        ) : (
-          <Link className="btn primary big" to={`/tema/${rec.topic.id}/kviz/learn`}>
-            {young ? "▶️ Hrát" : `🚀 Procvičovat · ${plural(counts.learn, QUESTIONS)}`}
-          </Link>
-        )}
-        <Link className="btn" to={`/tema/${rec.topic.id}`}>Otevřít téma</Link>
-      </div>
-    </section>
-  );
-}
-
-/** "Známky ze školy" tile: weighted average and count, links to the grades page. */
-function GradesTile({ grades }: { grades: Grade[] }) {
-  if (!grades.length) return null;
-  const { average, count } = gradeAverage(grades);
-  return (
-    <Link to="/znamky" className="stat good stat-link">
-      <strong>🏅 Ø {formatAverage(average)} ({count}×)</strong>
-      <span>Známky ze školy</span>
-    </Link>
-  );
-}
-
 /* ── Older child ────────────────────────────────────────────────────── */
 
 function OlderHome({ data, rec }: { data: HomeData; rec: Recommendation | null }) {
   const { topics, displayName } = useStudent();
   const all = topics ?? [];
-  const { attempts, progress, grades } = data;
+  const { attempts, progress, rewards } = data;
   const percents = attempts.map(attemptPercent).filter((p): p is number => p !== null);
   const average = percents.length ? Math.round(percents.reduce((s, p) => s + p, 0) / percents.length) : null;
-  const stars = attempts.reduce((s, a) => s + (a.stars ?? 0), 0);
-
   return (
     <StudentShell attempts={attempts.length}>
       <main className="page wide">
         <section className="hero-plain">
           <h1>Ahoj {vocative(displayName)}! Jdeme trénovat?</h1>
         </section>
-        {rec && <RecommendCard rec={rec} progress={progress} />}
+        <DailyChallenge rec={rec} progress={progress} attempts={attempts} rewards={rewards} />
 
         <section className="stack">
           <div className="row-between">
@@ -160,11 +112,10 @@ function OlderHome({ data, rec }: { data: HomeData; rec: Recommendation | null }
         </section>
 
         <section className="stat-row compact" aria-label="Moje statistiky">
-          <GradesTile grades={grades} />
           <Link to="/vysledky" className="stat stat-link"><strong>{attempts.length}</strong><span>Splněné kvízy</span></Link>
           <div className="stat"><strong>{average === null ? "–" : `${average} %`}</strong><span>Průměr kvízů</span></div>
-          <div className="stat"><strong>{stars} ⭐</strong><span>Získané hvězdy</span></div>
         </section>
+        <Forest attempts={attempts} rewards={rewards} />
       </main>
     </StudentShell>
   );
@@ -360,8 +311,7 @@ function TopicCards({ topics, progress }: { topics: Topic[]; progress: Record<st
 /* ── Younger child: big picture cards, no filters ───────────────────── */
 
 function YoungHome({ data, rec }: { data: HomeData; rec: Recommendation | null }) {
-  const { topics, displayName, avatar } = useStudent();
-  const stars = data.attempts.reduce((s, a) => s + (a.stars ?? 0), 0);
+  const { topics, displayName, avatar, profile } = useStudent();
   return (
     <StudentShell>
       <main className="page">
@@ -369,11 +319,9 @@ function YoungHome({ data, rec }: { data: HomeData; rec: Recommendation | null }
           <span className="hero-avatar" aria-hidden="true">{avatar}</span>
           <div>
             <h1>Ahoj {vocative(displayName)}!</h1>
-            <p className="stars-total">{stars} ⭐</p>
           </div>
-          <div className="young-grades"><GradesTile grades={data.grades} /></div>
         </section>
-        {rec && <RecommendCard rec={rec} progress={data.progress} />}
+        <DailyChallenge rec={rec} progress={data.progress} attempts={data.attempts} rewards={data.rewards} />
         <Status />
         <div className="topic-grid">
           {(topics ?? []).map((t) => {
@@ -387,6 +335,8 @@ function YoungHome({ data, rec }: { data: HomeData; rec: Recommendation | null }
             );
           })}
         </div>
+        <Forest attempts={data.attempts} rewards={data.rewards} />
+        {profile?.showGrades && <Link className="btn" to="/znamky">📊 Moje známky</Link>}
       </main>
     </StudentShell>
   );

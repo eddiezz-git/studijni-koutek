@@ -41,6 +41,8 @@ export interface StudentDoc {
   theme?: string;
   /** Short revision prepared by the parent; shown first on the child's home page. */
   focus?: StudentFocus;
+  /** Parent allows the child to see all school grades (default off, ADR-017). */
+  showGrades?: boolean;
 }
 
 export interface StudentFocus {
@@ -48,6 +50,23 @@ export interface StudentFocus {
   /** "mistakes": repeat wrong questions, "learn": normal practice. */
   mode: "mistakes" | "learn";
   setAt: string;
+  /** Grade (school doc id) the revision comes from; the child sees this one grade. */
+  gradeId?: string;
+}
+
+/** Daily star: families/{f}/students/{s}/daily/{YYYY-MM-DD}, created once by the child. */
+export interface DailyDoc {
+  date: string;
+  topicId: string;
+  attemptId: string;
+  at: unknown;
+}
+
+/** Animal in the child's forest collection: families/{f}/students/{s}/collection/{slot}. */
+export interface CollectionDoc {
+  slot: number;
+  animal: string;
+  at: unknown;
 }
 
 export type AttemptMode = "learn" | "test" | "mistakes";
@@ -65,6 +84,8 @@ export interface AttemptAnswer {
   outcome: AnswerOutcome;
   reason?: string;
   hintUsed?: boolean;
+  /** Open answer the child compared with the sample and graded itself. */
+  selfGraded?: boolean;
 }
 
 export interface AttemptDoc {

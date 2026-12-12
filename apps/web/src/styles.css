@@ -515,3 +515,22 @@ table.grades tr.summary-row td { background: color-mix(in srgb, #f59e0b 10%, var
   .appbar-inner .studio-nav .pill { flex: none; padding: 0 10px; font-size: 0.9em; }
   .appbar-inner .pill-nav .count { min-width: 20px; padding: 0 5px; }
 }
+
+/* ── Daily challenge, forest, neutral grades (ADR-017) ── */
+.mark.m-neutral { background: var(--surface-2, #eef2f8); color: var(--text, #1f2a44); border: 1px solid var(--border, #d6deea); }
+.recommend.done { border-left: 4px solid var(--good, #2e9e5b); }
+.progress-note { margin: .4rem 0 0; font-weight: 600; }
+.forest { display: grid; gap: .6rem; }
+.forest-row { display: flex; gap: .5rem; justify-content: space-between; }
+.forest-slot { flex: 1; aspect-ratio: 1; max-width: 72px; display: grid; place-items: center; font-size: 2rem; border-radius: 16px; background: var(--surface-2, #eef6ee); opacity: .55; }
+.forest-slot.filled { opacity: 1; background: #e5f4e5; }
+.animal-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; }
+.animal-pick { font-size: 2.2rem; padding: .5rem; border-radius: 14px; border: 1px solid var(--border, #d6deea); background: #fff; cursor: pointer; }
+.animal-pick:hover { background: #eef6ee; }
+.daily-star { margin: 1rem auto; max-width: 420px; }
+.feedback.review { border-color: var(--border, #d6deea); }
+.grade-recommend { display: grid; gap: .5rem; margin-top: .5rem; }
+.child-preview { pointer-events: none; }
+.check-row { display: flex; gap: .6rem; align-items: center; font-weight: 600; }
+.check-row input { width: 1.2rem; height: 1.2rem; }
+.recommended-tag { font-weight: 600; white-space: nowrap; }

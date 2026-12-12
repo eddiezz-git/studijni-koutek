@@ -111,7 +111,7 @@ export function validateSchoolPackageText(text: string): SchoolValidationResult 
 
 /** Firestore document of a grade: families/{f}/students/{s}/school/g-{edookitId}. */
 /** topicId: topic to practise, set by the parent (kept across re-imports). */
-export type SchoolGradeDoc = SchoolGrade & { kind: "grade"; source: "edookit"; importedAt: string; topicId?: string };
+export type SchoolGradeDoc = SchoolGrade & { kind: "grade"; source: "edookit"; importedAt: string; topicId?: string; recommended?: boolean };
 
 export const gradeDocId = (edookitId: string) => `g-${edookitId}`;
 

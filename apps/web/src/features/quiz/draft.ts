@@ -12,6 +12,8 @@ export interface QuizDraft {
   answers: AttemptAnswer[];
   startedAt: string;
   hintsUsed: number;
+  /** Started as today's challenge ("Dnešní výzva", ADR-017). */
+  challenge?: boolean;
 }
 
 const key = (studentId: string, topicId: string) => `sk.draft.${studentId}.${topicId}`;

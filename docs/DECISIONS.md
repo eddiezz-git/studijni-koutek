@@ -113,3 +113,13 @@ Dítě vidí hned pod pozdravem jedno doporučené téma: opakování připraven
 Úvod dítěte ukazuje ve výchozím stavu všechna schválená témata. Hledání, filtry, řazení a tabulka se zobrazí až u více než šesti témat, schované pod „Hledat a třídit“.
 
 Ruční hodnocení otevřené odpovědi má tři stavy (Uznat, Částečně správně, Neuznat) a nepovinnou zpětnou vazbu, kterou dítě vidí ve Výsledcích. Skóre pokusu se nemění (pokus je neměnný, ADR-004); hodnocení se ukazuje u odpovědi v historii rodiče i dítěte.
+
+## ADR-017: Dnešní výzva, denní hvězda, lesní sbírka, viditelnost známek
+
+**Otevřené odpovědi.** Dítě po odeslání otevřené odpovědi vidí vzorovou odpověď a samo zvolí „Mám to správně“ nebo „Ještě to neumím“. Odpověď se uloží jako `correct`/`incorrect` s `selfGraded: true`, rodiči nepřibude nic ke kontrole. Starší pokusy s výsledkem `review` zůstávají a rodič je může dál hodnotit.
+
+**Známky.** Rodič u každého dítěte zapíná „Zpřístupnit dítěti celý přehled známek“ (`students/{s}.showGrades`, výchozí vypnuto). Pravidla Firestore pustí dítě ke známce jen při zapnutém přepínači, nebo když má známka `recommended: true`. Omezení tedy platí i pro přímý odkaz a přepnutí na sourozence. Dítě vidí známky v jedné neutrální barvě a bez průměrů.
+
+**Doporučení ze známky.** Rodič u známky propojené s tématem zvolí „Doporučit dítěti k procvičení“, vidí náhled karty a potvrdí. Zapíše se `focus` s `gradeId` a známka dostane `recommended: true`. Ze známky se neodvozují konkrétní slabé otázky, výzva vybírá z celého tématu (3 otázky). Náhled u rodiče nic nezapisuje.
+
+**Dnešní výzva a hvězdy.** Karta pod pozdravem: doporučení rodiče, jinak automatické doporučení (písemka a chyby). Běžná výzva má 3 otázky (mladší dítě, doporučení rodiče) nebo 5 otázek, oprava chyb jen skutečný počet chyb (max. 5). Za první dokončenou výzvu dne (i s chybami; přerušená se nepočítá) dítě dostane jednu hvězdu: dokument `students/{s}/daily/{YYYY-MM-DD}`, který pravidla dovolí jen vytvořit. Obnovení stránky, druhé zařízení ani opakované dokončení tak nepřidají další hvězdu. Hvězdy z pokusů před první denní hvězdou se započítají (dosavadní stav), pozdější pokusy hvězdy nepřidávají, aby se nic nepočítalo dvakrát. Za každých 5 hvězd si dítě vybere zvířátko do lesa (`collection/{slot}`, jen vytvořit). Bez série, bez soutěže sourozenců, bez odměn za rychlost, známky nebo „Umím“.

@@ -150,6 +150,11 @@ export async function listStudentProgress(familyId: string, studentId: string): 
   return Object.fromEntries(snap.docs.map((d) => [d.id, d.data() as ProgressDoc]));
 }
 
+/** Parent switch: the child may see all school grades. */
+export function setShowGrades(familyId: string, studentId: string, on: boolean): Promise<void> {
+  return updateDoc(doc(db, `${fam(familyId)}/students/${studentId}`), { showGrades: on });
+}
+
 /** Parent prepares a short revision: the child sees it first on the home page. No attempt is created. */
 export function setStudentFocus(familyId: string, studentId: string, focus: StudentFocus | null): Promise<void> {
   return updateDoc(doc(db, `${fam(familyId)}/students/${studentId}`), { focus: focus ?? deleteField() });

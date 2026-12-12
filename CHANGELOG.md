@@ -2,6 +2,14 @@
 
 Formát podle [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/).
 
+
+## 2026-12-12 – Dnešní výzva a hvězdy (ADR-017)
+- Otevřené odpovědi si dítě zkontroluje se vzorem a ohodnotí samo; rodiči nepřibývají ke kontrole.
+- Úvod dítěte: karta „Dnešní výzva“ (3–5 otázek nebo skutečný počet chyb), po dokončení „Hotovo pro dnešek ✓“ a „Chci ještě procvičovat“.
+- Jedna hvězda denně za dokončenou výzvu, lesní sbírka zvířátek za každých 5 hvězd; dosavadní hvězdy zůstávají.
+- Známky: z úvodu dítěte zmizel průměr; přepínač „Zpřístupnit dítěti celý přehled známek“ u každého dítěte, neutrální zobrazení pro dítě.
+- Rodič doporučí procvičení ze známky s náhledem karty dítěte; lze změnit a zrušit.
+- Pravidla Firestore: viditelnost známek, `daily` a `collection` jen pro vytvoření.
 ## [Nevydáno]
 
 ### Přidáno

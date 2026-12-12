@@ -14,6 +14,8 @@ import { TopicsPage } from "./TopicsPage";
 interface StudioCtx {
   familyId: string;
   students: Student[];
+  /** Local update after a write (focus, showGrades). */
+  patchStudent: (id: string, patch: Partial<Student>) => void;
   topics: Topic[] | null;
   error: string;
   studentName: (id: string) => string;
@@ -39,6 +41,7 @@ function StudioProvider({ familyId, children }: { familyId: string; children: Re
     return watchAllTopics(familyId, setTopics, (e) => setError(e.message));
   }, [familyId]);
   const studentName = (id: string) => students.find((s) => s.id === id)?.displayName ?? id;
+  const patchStudent = (id: string, patch: Partial<Student>) => setStudents((list) => list.map((s) => (s.id === id ? { ...s, ...patch } : s)));
   const [picked, setPicked] = useState(() => {
     try {
       return sessionStorage.getItem("sk.studioChild") ?? "";
@@ -55,7 +58,7 @@ function StudioProvider({ familyId, children }: { familyId: string; children: Re
       /* storage unavailable */
     }
   };
-  return <Ctx.Provider value={{ familyId, students, topics, error, studentName, childId, setChildId }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ familyId, students, patchStudent, topics, error, studentName, childId, setChildId }}>{children}</Ctx.Provider>;
 }
 
 export function Studio({ familyId }: { familyId: string }) {

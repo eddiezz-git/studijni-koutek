@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { validateSchoolPackageText, type SchoolPackage } from "@sk/schema";
 import type { Student } from "../../data/repo";
-import { diffGrades, importGrades, listGrades, setGradeTopic, type Grade } from "../../data/school";
+import { diffGrades, importGrades, listGrades, setGradeRecommended, setGradeTopic, type Grade } from "../../data/school";
+import { setShowGrades, setStudentFocus } from "../../data/studio";
+import type { Topic } from "../../data/repo";
+import { gradeReason } from "../library/Challenge";
+import { subjectMeta } from "../../ui/subjects";
 import { Modal } from "../../ui/Modal";
 import { GradesView } from "../grades/GradesView";
 import { ChildTabs, useStudio } from "./Studio";
@@ -12,7 +16,9 @@ export function pseudonyms(students: Student[]): Map<string, string> {
 }
 
 export function GradesPage() {
-  const { familyId, students, topics, childId } = useStudio();
+  const { familyId, students, topics, childId, patchStudent } = useStudio();
+  const [preview, setPreview] = useState<{ grade: Grade; topic: Topic } | null>(null);
+  const [busy, setBusy] = useState(false);
   const [grades, setGrades] = useState<Grade[] | null>(null);
   const [open, setOpen] = useState(false);
   const [reload, setReload] = useState(0);
@@ -24,6 +30,38 @@ export function GradesPage() {
     listGrades(familyId, studentId).then(setGrades);
   }, [familyId, studentId, reload]);
 
+  const child = students.find((s) => s.id === studentId);
+  const focus = child?.focus;
+  const recommendedId = focus?.gradeId;
+
+  const toggleShow = async (on: boolean) => {
+    patchStudent(studentId, { showGrades: on });
+    await setShowGrades(familyId, studentId, on).catch(() => patchStudent(studentId, { showGrades: !on }));
+  };
+  const cancel = async () => {
+    if (recommendedId) await setGradeRecommended(familyId, studentId, recommendedId, false).catch(() => undefined);
+    await setStudentFocus(familyId, studentId, null);
+    patchStudent(studentId, { focus: undefined });
+    setGrades((list) => (list ?? []).map((x) => (x.id === recommendedId ? { ...x, recommended: undefined } : x)));
+  };
+  const confirm = async () => {
+    if (!preview) return;
+    setBusy(true);
+    try {
+      const { grade, topic } = preview;
+      if (recommendedId && recommendedId !== grade.id) await setGradeRecommended(familyId, studentId, recommendedId, false).catch(() => undefined);
+      if (grade.topicId !== topic.id) await setGradeTopic(familyId, studentId, grade.id, topic.id);
+      await setGradeRecommended(familyId, studentId, grade.id, true);
+      const next = { topicId: topic.id, mode: "learn" as const, setAt: new Date().toISOString(), gradeId: grade.id };
+      await setStudentFocus(familyId, studentId, next);
+      patchStudent(studentId, { focus: next });
+      setGrades((list) => (list ?? []).map((x) => (x.id === grade.id ? { ...x, topicId: topic.id, recommended: true } : x.id === recommendedId ? { ...x, recommended: undefined } : x)));
+      setPreview(null);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const lastImport = grades?.reduce<string>((m, g) => (g.importedAt > m ? g.importedAt : m), "");
 
   return (
@@ -33,6 +71,17 @@ export function GradesPage() {
         <button className="btn primary" onClick={() => setOpen(true)} disabled={!students.length}>⬇️ Stáhnout známky z Edookitu</button>
       </div>
       <ChildTabs />
+      {child && (
+        <section className="card stack">
+          <label className="check-row">
+            <input type="checkbox" checked={child.showGrades === true} onChange={(e) => void toggleShow(e.target.checked)} />
+            <span>Zpřístupnit dítěti celý přehled známek</span>
+          </label>
+          <p className="muted small">
+            {child.showGrades ? `${child.displayName} vidí v nabídce „Moje známky“ všechny známky.` : `${child.displayName} známky nevidí.`} Když doporučíš procvičování z konkrétní písemky, dítě u tématu uvidí známku z této písemky.
+          </p>
+        </section>
+      )}
       {lastImport && <p className="muted small">Naposledy staženo {new Date(lastImport).toLocaleString("cs-CZ", { dateStyle: "short", timeStyle: "short" })}. Děti známky jen vidí, stahuje je rodič.</p>}
       {grades === null ? (
         <p className="muted">Načítám…</p>
@@ -42,6 +91,9 @@ export function GradesPage() {
           topics={(topics ?? []).filter((t) => t.status !== "archived" && t.studentIds.includes(studentId))}
           mode={{
             kind: "parent",
+            recommendedId,
+            onRecommend: (grade, topic) => setPreview({ grade, topic }),
+            onCancel: () => void cancel(),
             onLink: async (g, topicId) => {
               await setGradeTopic(familyId, studentId, g.id, topicId);
               setGrades((list) => (list ?? []).map((x) => (x.id === g.id ? { ...x, topicId: topicId ?? undefined } : x)));
@@ -50,6 +102,29 @@ export function GradesPage() {
         />
       )}
       <p className="muted small">🔗 propojeno (dítě vidí tlačítko Procvičit) · 💡 návrh podle předmětu a názvu, potvrď tlačítkem Propojit. Téma musí být schválené, aby ho dítě otevřelo.</p>
+      {preview && (
+        <Modal
+          title="Doporučit k procvičení"
+          onClose={() => setPreview(null)}
+          footer={
+            <>
+              <button className="btn" onClick={() => setPreview(null)}>Zpět</button>
+              <button className="btn primary" disabled={busy} onClick={() => void confirm()}>Doporučit dítěti k procvičení</button>
+            </>
+          }
+        >
+          <p className="muted small">Takhle kartu uvidí {child?.displayName ?? "dítě"} na úvodní stránce jako Dnešní výzvu. Náhled nic nezapíše do výsledků.</p>
+          <section className={`recommend card child-preview tone-${subjectMeta(preview.topic.subject).tone}`} aria-label="Náhled karty dítěte">
+            <div className="recommend-text">
+              <span className="eyebrow">Dnešní výzva · připravil rodič</span>
+              <h2><span aria-hidden="true">{subjectMeta(preview.topic.subject).icon} </span>{preview.topic.title}</h2>
+              <p>{gradeReason(preview.grade, preview.topic.title)}</p>
+            </div>
+            <div className="recommend-actions"><span className="btn primary big" aria-disabled="true">▶️ Procvičit 3 otázky</span></div>
+          </section>
+          <p className="muted small">Známka neříká, které otázky dítěti nejdou, proto výzva vybere otázky z celého tématu.{recommendedId && recommendedId !== preview.grade.id ? " Předchozí doporučení se nahradí." : ""}</p>
+        </Modal>
+      )}
       {open && (
         <ImportDialog
           familyId={familyId}

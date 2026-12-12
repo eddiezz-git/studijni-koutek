@@ -21,9 +21,9 @@ function markTone(mark: string): string {
   return `m-${Math.round(v)}`;
 }
 
-export function MarkBadge({ mark, summary = false }: { mark: string; summary?: boolean }) {
+export function MarkBadge({ mark, summary = false, neutral = false }: { mark: string; summary?: boolean; neutral?: boolean }) {
   const short = mark.length > 6 ? mark.slice(0, 5) + "…" : mark;
-  return <span className={`mark ${markTone(mark)} ${summary ? "summary" : ""}`} title={mark}>{short}</span>;
+  return <span className={`mark ${neutral ? "m-neutral" : markTone(mark)} ${summary ? "summary" : ""}`} title={mark}>{short}</span>;
 }
 
 interface GradeLink {
@@ -45,7 +45,7 @@ export function gradeLink(g: Grade, topics: Topic[]): GradeLink | null {
 
 type Mode =
   | { kind: "child" }
-  | { kind: "parent"; onLink: (grade: Grade, topicId: string | null) => Promise<void> };
+  | { kind: "parent"; onLink: (grade: Grade, topicId: string | null) => Promise<void>; recommendedId?: string; onRecommend?: (grade: Grade, topic: Topic) => void; onCancel?: () => void };
 
 /** Grades of one child: overall average, subject cards and a detailed list. */
 export function GradesView({ grades, topics = [], mode = { kind: "child" } }: { grades: Grade[]; topics?: Topic[]; mode?: Mode }) {
@@ -58,26 +58,28 @@ export function GradesView({ grades, topics = [], mode = { kind: "child" } }: { 
   const overall = gradeAverage(grades);
   const visible = subject ? grades.filter((g) => g.subject === subject) : grades;
   const links = useMemo(() => new Map(grades.map((g) => [g.id, gradeLink(g, topics)])), [grades, topics]);
+  // The child sees marks in one neutral colour and no averages (ADR-017).
+  const child = mode.kind === "child";
   const showPractice = mode.kind === "parent" || [...links.values()].some((l) => l?.sure);
 
   if (!grades.length) return <p className="empty-box">Zatím žádné známky. Rodič je stáhne z Edookitu.</p>;
 
   return (
     <div className="stack">
-      <div className="stat-row">
+      {!child && <div className="stat-row">
         <div className="stat good"><strong>🏅 Ø {formatAverage(overall.average)}</strong><span>vážený průměr ({overall.count}×)</span></div>
         <div className="stat"><strong>{grades.length}</strong><span>hodnocení celkem</span></div>
         <div className="stat"><strong>{subjects.length}</strong><span>předmětů</span></div>
-      </div>
+      </div>}
 
       <div className="subject-grades">
         {subjects.map(([s, list]) => {
           const avg = gradeAverage(list);
           return (
             <button key={s} className={`subject-card ${subject === s ? "on" : ""}`} onClick={() => setSubject(subject === s ? "" : s)} aria-pressed={subject === s}>
-              <div className="row-between"><SubjectChip subject={s} /><strong className="avg">Ø {formatAverage(avg.average)}</strong></div>
+              <div className="row-between"><SubjectChip subject={s} />{!child && <strong className="avg">Ø {formatAverage(avg.average)}</strong>}</div>
               <div className="marks">
-                {[...list].reverse().map((g) => <MarkBadge key={g.id} mark={g.mark} summary={g.category === "summary"} />)}
+                {[...list].reverse().map((g) => <MarkBadge key={g.id} mark={g.mark} summary={g.category === "summary"} neutral={child} />)}
               </div>
             </button>
           );
@@ -100,12 +102,12 @@ export function GradesView({ grades, topics = [], mode = { kind: "child" } }: { 
                 <td><SubjectChip subject={g.subject} /></td>
                 <td>{g.title || "—"}</td>
                 <td className="muted small">{g.categoryLabel ?? g.category}</td>
-                <td className="center-cell"><MarkBadge mark={g.mark} summary={g.category === "summary"} /></td>
+                <td className="center-cell"><MarkBadge mark={g.mark} summary={g.category === "summary"} neutral={child} /></td>
                 <td className="center-cell">{g.weight ?? "–"}</td>
                 <td className="small">{g.note ?? ""}</td>
                 <td className="muted small nowrap">{g.teacher ?? ""}</td>
                 {showPractice && (
-                  <td>{mode.kind === "parent" ? <ParentLinkCell grade={g} link={links.get(g.id) ?? null} topics={topics} onLink={mode.onLink} /> : <PracticeButton grade={g} link={links.get(g.id) ?? null} />}</td>
+                  <td>{mode.kind === "parent" ? <ParentLinkCell grade={g} link={links.get(g.id) ?? null} topics={topics} onLink={mode.onLink} recommended={mode.recommendedId === g.id} onRecommend={mode.onRecommend} onCancel={mode.onCancel} /> : <PracticeButton grade={g} link={links.get(g.id) ?? null} />}</td>
                 )}
               </tr>
             ))}
@@ -127,7 +129,7 @@ function PracticeButton({ grade, link }: { grade: Grade; link: GradeLink | null 
   );
 }
 
-function ParentLinkCell({ grade, link, topics, onLink }: { grade: Grade; link: GradeLink | null; topics: Topic[]; onLink: (g: Grade, topicId: string | null) => Promise<void> }) {
+function ParentLinkCell({ grade, link, topics, onLink, recommended, onRecommend, onCancel }: { grade: Grade; link: GradeLink | null; topics: Topic[]; onLink: (g: Grade, topicId: string | null) => Promise<void>; recommended?: boolean; onRecommend?: (g: Grade, t: Topic) => void; onCancel?: () => void }) {
   const [busy, setBusy] = useState(false);
   const run = async (topicId: string | null) => {
     setBusy(true);
@@ -142,7 +144,12 @@ function ParentLinkCell({ grade, link, topics, onLink }: { grade: Grade; link: G
     return (
       <span className="link-cell">
         <span className="linked" title={grade.topicId ? "propojeno ručně" : "stejná písemka v Edookitu"}>🔗 {link.topic.title}</span>
-        {grade.topicId && <button className="link-btn small" disabled={busy} onClick={() => run(null)}>Odpojit</button>}
+        {grade.topicId && !recommended && <button className="link-btn small" disabled={busy} onClick={() => run(null)}>Odpojit</button>}
+        {recommended ? (
+          <span className="recommended-tag">⭐ Doporučeno dítěti <button className="link-btn small" onClick={onCancel}>Zrušit</button></span>
+        ) : (
+          onRecommend && <button className="btn small" onClick={() => onRecommend(grade, link.topic)}>Doporučit dítěti k procvičení</button>
+        )}
       </span>
     );
   }
