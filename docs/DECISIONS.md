@@ -101,3 +101,5 @@ Přezdívky dětí (jak jsou ve studiu) převádí na jména v Edookitu a na slo
 Dítě je v souboru jen pseudonymem a ročníkem. Pseudonymy přiděluje studio podle abecedního pořadí ID dětí; při importu se kontroluje i ročník a přiřazení jde ručně změnit.
 
 Známky se ukládají do `families/{f}/students/{s}/school/g-{edookitId}` (`kind: "grade"`). Dítě je čte (dlaždice „Známky ze školy“ a stránka Známky), zapisuje jen rodič. Průměr je vážený podle váhy; souhrnná hodnocení (čtvrtletí, pololetí) a nečíselné známky se do průměru nepočítají. Slovní hodnocení se uloží jako text známky a zobrazí se bez průměru.
+
+Známka se propojí s tématem k procvičení: automaticky, když téma míří na stejnou písemku (`examRef.edookitId` = `examEdookitId`), jinak aplikace navrhne téma stejného předmětu s podobnými slovy v názvu a rodič ho potvrdí, případně vybere ručně (`topicId` u známky; import ho nepřepisuje). Dítě vidí tlačítko Procvičit jen u jistých propojení a jen u schválených témat.

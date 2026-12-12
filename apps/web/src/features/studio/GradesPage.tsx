@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { validateSchoolPackageText, type SchoolPackage } from "@sk/schema";
 import type { Student } from "../../data/repo";
-import { diffGrades, importGrades, listGrades, type Grade } from "../../data/school";
+import { diffGrades, importGrades, listGrades, setGradeTopic, type Grade } from "../../data/school";
 import { Modal } from "../../ui/Modal";
 import { GradesView } from "../grades/GradesView";
 import { useStudio } from "./Studio";
@@ -12,7 +12,7 @@ export function pseudonyms(students: Student[]): Map<string, string> {
 }
 
 export function GradesPage() {
-  const { familyId, students } = useStudio();
+  const { familyId, students, topics } = useStudio();
   const [current, setCurrent] = useState("");
   const [grades, setGrades] = useState<Grade[] | null>(null);
   const [open, setOpen] = useState(false);
@@ -41,7 +41,22 @@ export function GradesPage() {
         ))}
       </div>
       {lastImport && <p className="muted small">Naposledy staženo {new Date(lastImport).toLocaleString("cs-CZ", { dateStyle: "short", timeStyle: "short" })}. Děti známky jen vidí, stahuje je rodič.</p>}
-      {grades === null ? <p className="muted">Načítám…</p> : <GradesView grades={grades} />}
+      {grades === null ? (
+        <p className="muted">Načítám…</p>
+      ) : (
+        <GradesView
+          grades={grades}
+          topics={(topics ?? []).filter((t) => t.status !== "archived" && t.studentIds.includes(studentId))}
+          mode={{
+            kind: "parent",
+            onLink: async (g, topicId) => {
+              await setGradeTopic(familyId, studentId, g.id, topicId);
+              setGrades((list) => (list ?? []).map((x) => (x.id === g.id ? { ...x, topicId: topicId ?? undefined } : x)));
+            },
+          }}
+        />
+      )}
+      <p className="muted small">🔗 propojeno (dítě vidí tlačítko Procvičit) · 💡 návrh podle předmětu a názvu, potvrď tlačítkem Propojit. Téma musí být schválené, aby ho dítě otevřelo.</p>
       {open && (
         <ImportDialog
           familyId={familyId}

@@ -444,3 +444,9 @@ table.grades tr.summary-row td { background: color-mix(in srgb, #f59e0b 10%, var
 .prompt-details { background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; }
 .prompt-details > summary { cursor: pointer; font-weight: 800; list-style-position: inside; }
 .prompt-details[open] > summary { margin-bottom: 12px; }
+
+.link-cell { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; min-width: 180px; }
+.link-cell .linked { font-weight: 700; color: var(--good); font-size: 0.9em; }
+.link-cell .suggest { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 0.85em; color: var(--warn); font-weight: 600; }
+.link-cell select { min-height: 36px; font-size: 0.85em; }
+.link-btn.small { min-height: 28px; font-size: 0.8em; padding: 0 6px; }

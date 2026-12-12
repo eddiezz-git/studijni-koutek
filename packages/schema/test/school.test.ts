@@ -54,3 +54,24 @@ describe("validateSchoolPackageText", () => {
     expect(validateSchoolPackageText(JSON.stringify(dup)).ok).toBe(false);
   });
 });
+
+import { suggestTopicForGrade } from "../src/school.js";
+
+describe("suggestTopicForGrade", () => {
+  const topics = [
+    { id: "les", subject: "prirodoveda", title: "Les (ekosystém)", examRef: { date: "2026-12-15", edookitId: "79778" } },
+    { id: "mat", subject: "matematika", title: "Písemné sčítání a odčítání, závorky, násobení" },
+    { id: "zlomky", subject: "matematika", title: "Zlomky – úvod" },
+  ];
+  it("links the same written test first", () => {
+    expect(suggestTopicForGrade({ subject: "prirodoveda", title: "Les", date: "2026-12-15", examEdookitId: "79778" }, topics)).toMatchObject({ topicId: "les", reason: "exam" });
+  });
+  it("suggests a topic of the same subject with matching words", () => {
+    expect(suggestTopicForGrade({ subject: "matematika", title: "Opakování - +, -, závorky, velká násobilka", date: "2026-12-08" }, topics)).toMatchObject({ topicId: "mat", reason: "text" });
+    expect(suggestTopicForGrade({ subject: "matematika", title: "Písemné +, -", date: "2026-12-11" }, topics)?.topicId).toBe("mat");
+  });
+  it("ignores other subjects and unrelated titles", () => {
+    expect(suggestTopicForGrade({ subject: "cesky-jazyk", title: "Písemné cvičení", date: "2026-12-01" }, topics)).toBeNull();
+    expect(suggestTopicForGrade({ subject: "matematika", title: "kruh a kružnice", date: "2026-12-02" }, topics)).toBeNull();
+  });
+});

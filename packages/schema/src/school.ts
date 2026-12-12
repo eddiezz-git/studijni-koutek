@@ -110,6 +110,62 @@ export function validateSchoolPackageText(text: string): SchoolValidationResult 
 }
 
 /** Firestore document of a grade: families/{f}/students/{s}/school/g-{edookitId}. */
-export type SchoolGradeDoc = SchoolGrade & { kind: "grade"; source: "edookit"; importedAt: string };
+/** topicId: topic to practise, set by the parent (kept across re-imports). */
+export type SchoolGradeDoc = SchoolGrade & { kind: "grade"; source: "edookit"; importedAt: string; topicId?: string };
 
 export const gradeDocId = (edookitId: string) => `g-${edookitId}`;
+
+/* ── Linking grades to study topics ─────────────────────────────────── */
+
+export interface TopicLike {
+  id: string;
+  subject: string;
+  title: string;
+  description?: string;
+  examRef?: { date?: string; edookitId?: string | null };
+}
+
+const STOP = new Set(["opakovani", "test", "pisemka", "prace", "hodnoceni", "obecne", "aktivita", "tema", "cast", "uvod"]);
+
+function stems(text: string): Set<string> {
+  return new Set(
+    text
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[̀-ͯ]/g, "")
+      .split(/[^a-z0-9]+/)
+      .filter((w) => w.length >= 4 && !STOP.has(w))
+      .map((w) => w.slice(0, 5)),
+  );
+}
+
+/**
+ * Topic to practise for a grade: the same Edookit written test first
+ * ("exam"), otherwise the same subject with matching words in the titles
+ * ("text", a suggestion for the parent to confirm).
+ */
+export function suggestTopicForGrade(
+  grade: Pick<SchoolGrade, "subject" | "title" | "date" | "examEdookitId">,
+  topics: TopicLike[],
+): { topicId: string; reason: "exam" | "text"; score: number } | null {
+  if (grade.examEdookitId) {
+    const t = topics.find((x) => x.examRef?.edookitId && x.examRef.edookitId === grade.examEdookitId);
+    if (t) return { topicId: t.id, reason: "exam", score: 100 };
+  }
+  const g = stems(grade.title);
+  if (!g.size) return null;
+  let best: { topicId: string; reason: "text"; score: number } | null = null;
+  for (const t of topics) {
+    if (t.subject !== grade.subject) continue;
+    const words = stems(`${t.title} ${t.description ?? ""}`);
+    let score = 0;
+    g.forEach((w) => {
+      if (words.has(w)) score++;
+    });
+    if (!score) continue;
+    const examDate = t.examRef?.date;
+    if (examDate && Math.abs(Date.parse(examDate) - Date.parse(grade.date)) <= 14 * 86_400_000) score += 0.5;
+    if (!best || score > best.score) best = { topicId: t.id, reason: "text", score };
+  }
+  return best;
+}
