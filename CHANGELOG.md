@@ -3,6 +3,13 @@
 Formát podle [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/).
 
 
+## 2026-12-12 – Dovednosti a nápovědy po krocích (ADR-019, Etapa 1)
+- Témata mají dovednosti se stabilním id; otázky, výpisky a kartičky se k nim přiřazují. Starší témata lze doplnit ve Studiu bez ztráty historie.
+- Nápověda po krocích (až 3 kroky + celý postup), ukládá se nejvyšší použitá úroveň.
+- Typické chyby s cílenou radou.
+- Úroveň zvládnutí každé dovednosti pro každé dítě (🌰 🌱 🌿 🌳 🌸), na konci kvízu „Tvoje dovednosti“.
+- Rozšířený import, prompt pro Clauda a vzorový balíček.
+
 ## 2026-12-12 – Vzhled Kouzelnická akademie (ADR-018)
 - Rodič může dítěti v Přehledu zapnout vzhled „Kouzelnická akademie“ (noční obloha, pergamen, vlastní kouzelnické hlášky po odpovědi a po kvízu, sbírka kouzelných tvorů).
 

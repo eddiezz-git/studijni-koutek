@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { LocalId, NonEmptyText, NumericString } from "./primitives.js";
+import { LocalId, NonEmptyText, NumericString, SkillId } from "./primitives.js";
 
 const ChoiceOption = z.object({
   id: LocalId,
@@ -16,6 +16,19 @@ const QuestionBase = z.object({
   difficulty: z.number().int().min(1).max(5).optional(),
   /** Text read aloud instead of the prompt (e.g. without symbols). */
   speech: z.string().optional(),
+  /** Primary skill of the question (topic.skills), ADR-019. */
+  skillId: SkillId.optional(),
+  /**
+   * Stepped hints, revealed one by one: 1 direction, 2 principle, 3 concrete step.
+   * The full solution is `explanation` (level 4). Legacy `hint` is the first step.
+   */
+  hints: z.array(NonEmptyText).max(3).optional(),
+  /** Typical wrong answers with a targeted explanation (compared like the answer). */
+  mistakes: z.array(z.object({ answer: NonEmptyText, feedback: NonEmptyText, skillId: SkillId.optional() })).max(8).optional(),
+  /** This question is a similar example of another one (same principle, used to check understanding). */
+  variantOf: LocalId.optional(),
+  /** Short check of a basic skill, offered when the cause of an error is unclear. */
+  diagnostic: z.boolean().optional(),
 });
 
 export const SingleChoiceQuestion = QuestionBase.extend({

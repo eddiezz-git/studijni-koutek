@@ -232,6 +232,21 @@ describe("grade visibility, daily stars, collection (ADR-017)", () => {
   });
 });
 
+describe("skills (ADR-019)", () => {
+  const sk = { skillId: "mat-mala-nasobilka", title: "Malá násobilka", subject: "matematika", topicIds: ["t1"], events: [], totals: { answers: 0, correct: 0, independent: 0, hints: 0 }, level: 2, peak: 3, updatedAt: "x", attemptIds: ["a1"] };
+  it("child writes own skill, sibling cannot, parent reads", async () => {
+    await assertSucceeds(setDoc(doc(studentA(), `families/${FAM}/students/${A}/skills/mat-mala-nasobilka`), sk));
+    await assertFails(setDoc(doc(studentB(), `families/${FAM}/students/${A}/skills/mat-mala-nasobilka`), sk));
+    await assertSucceeds(getDoc(doc(parent(), `families/${FAM}/students/${A}/skills/mat-mala-nasobilka`)));
+  });
+  it("peak never goes down and level stays in range", async () => {
+    await assertSucceeds(setDoc(doc(studentA(), `families/${FAM}/students/${A}/skills/mat-mala-nasobilka`), sk));
+    await assertFails(setDoc(doc(studentA(), `families/${FAM}/students/${A}/skills/mat-mala-nasobilka`), { ...sk, peak: 2, level: 1 }));
+    await assertFails(setDoc(doc(studentA(), `families/${FAM}/students/${A}/skills/mat-jine`), { ...sk, skillId: "mat-jine", level: 5, peak: 5 }));
+    await assertFails(setDoc(doc(studentA(), `families/${FAM}/students/${A}/skills/mat-mala-nasobilka`), { ...sk, extra: 1 }));
+  });
+});
+
 describe("school grades (rsp.school import)", () => {
   const grade = { kind: "grade", edookitId: "1", date: "2026-12-02", subject: "matematika", subjectName: "Matematika", category: "written", title: "t", mark: "2", source: "edookit", importedAt: "2026-12-12T00:00:00Z" };
   it("parent imports grades, child reads own list, sibling does not", async () => {

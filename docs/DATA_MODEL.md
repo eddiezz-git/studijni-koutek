@@ -105,3 +105,12 @@ Povinné testovací případy: 1,5 ≠ 15; −3 ≠ 3; 1/2 ≠ 12; 0,5 = 1/2 (po
 - Parametry podle profilu: Dítě B 5–8 otázek, Dítě A 10–15.
 - Priorita otázky: chybovost, doba od posledního procvičení, dosud neviděno.
 - Kartičky: Leitnerovy přihrádky (5 přihrádek, intervaly 1, 2, 4, 8, 16 dní). FSRS zvážit ve fázi 3.
+
+## Dovednosti (ADR-019)
+
+- `topics/{id}.skills[]`: `{ id, title, description?, prerequisites[] }`.
+- Otázka: `skillId?`, `hints?[]` (max. 3), `mistakes?[] { answer, feedback, skillId? }`, `variantOf?`, `diagnostic?`, `difficulty?`.
+- Výpisek a kartička: `skillId?`.
+- Odpověď v pokusu: `hintLevel?` (0–4), `skillId?`.
+- `families/{f}/students/{s}/skills/{skillId}`: `{ skillId, title, subject, topicIds[], events[{q,d,o,h,k}] (max. 60), totals{answers,correct,independent,hints}, level, peak, updatedAt, attemptIds[] }`. Zapisuje dítě, čte rodič i dítě.
+- Vzor: `fixtures/package-skills-sample.json`, návod pro generování: `prompts/topic-v1.md`.

@@ -37,6 +37,34 @@ function checkTopic(topic: PackageTopic, t: number, errors: ValidationMessage[],
   dup(topic.notes, "výpisku", "notes");
   dup(topic.flashcards, "kartičky", "flashcards");
   dup(topic.questions, "otázky", "questions");
+  dup(topic.skills, "dovednosti", "skills");
+
+  // Skills (ADR-019): references inside the topic must exist; prerequisites may be elsewhere.
+  const skillIds = new Set(topic.skills.map((s) => s.id));
+  const qIds = new Set(topic.questions.map((q) => q.id));
+  const checkSkill = (id: string | undefined, path: string) => {
+    if (id && !skillIds.has(id)) errors.push({ path, message: `Dovednost „${id}“ není v seznamu skills.` });
+  };
+  topic.notes.forEach((n, i) => checkSkill(n.skillId, `${base}.notes[${i}].skillId`));
+  topic.flashcards.forEach((c, i) => checkSkill(c.skillId, `${base}.flashcards[${i}].skillId`));
+  topic.questions.forEach((q, i) => {
+    checkSkill(q.skillId, `${base}.questions[${i}].skillId`);
+    q.mistakes?.forEach((m, k) => {
+      if (m.skillId && !skillIds.has(m.skillId)) warnings.push({ path: `${base}.questions[${i}].mistakes[${k}].skillId`, message: `Dovednost „${m.skillId}“ je mimo toto téma.` });
+    });
+    if (q.variantOf && !qIds.has(q.variantOf)) errors.push({ path: `${base}.questions[${i}].variantOf`, message: `Otázka „${q.variantOf}“ neexistuje.` });
+    if (q.variantOf === q.id) errors.push({ path: `${base}.questions[${i}].variantOf`, message: "Otázka nemůže být variantou sama sebe." });
+    if (q.hint && q.hints?.length) warnings.push({ path: `${base}.questions[${i}].hint`, message: "Otázka má hint i hints; použije se hints." });
+  });
+  topic.skills.forEach((sk, i) => {
+    if (sk.prerequisites.includes(sk.id)) errors.push({ path: `${base}.skills[${i}].prerequisites`, message: "Dovednost nemůže navazovat sama na sebe." });
+    if (topic.questions.length > 0 && !topic.questions.some((q) => q.skillId === sk.id))
+      warnings.push({ path: `${base}.skills[${i}]`, message: `Dovednost „${sk.title}“ nemá žádnou otázku.` });
+  });
+  if (topic.skills.length > 0) {
+    const without = topic.questions.filter((q) => !q.skillId).length;
+    if (without > 0) warnings.push({ path: `${base}.questions`, message: `${without} otázek nemá skillId.` });
+  }
 
   topic.questions.forEach((q, i) => {
     const qp = `${base}.questions[${i}]`;

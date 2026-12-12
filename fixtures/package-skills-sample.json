@@ -1,0 +1,44 @@
+{
+  "schema": "rsp.package",
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-12T14:00:00+01:00",
+  "generator": { "tool": "claude", "promptId": "topic-v1", "sources": ["vzorový příklad dovedností (ADR-019)"] },
+  "topics": [
+    {
+      "externalKey": "matematika-nasobeni-s-nulami",
+      "student": "student-a",
+      "grade": 4,
+      "subject": "matematika",
+      "title": "Násobení s nulami",
+      "lang": "cs",
+      "difficulty": 2,
+      "skills": [
+        { "id": "mat-mala-nasobilka", "title": "Malá násobilka", "prerequisites": [] },
+        { "id": "mat-nasobeni-s-nulami", "title": "Násobení s nulami", "prerequisites": ["mat-mala-nasobilka"] }
+      ],
+      "notes": [
+        { "id": "n1", "text": "Při násobení čísel s nulami vynásobím čísla bez nul a nuly připíšu.", "skillId": "mat-nasobeni-s-nulami" }
+      ],
+      "flashcards": [
+        { "id": "f1", "front": "8 × 3", "back": "24", "skillId": "mat-mala-nasobilka" },
+        { "id": "f2", "front": "80 × 30", "back": "2 400", "skillId": "mat-nasobeni-s-nulami" }
+      ],
+      "questions": [
+        { "id": "q1", "type": "numeric", "prompt": "8 × 3 = ?", "answer": { "value": "24" }, "skillId": "mat-mala-nasobilka", "difficulty": 1, "diagnostic": true, "explanation": "8 × 3 = 24." },
+        { "id": "q2", "type": "numeric", "prompt": "7 × 4 = ?", "answer": { "value": "28" }, "skillId": "mat-mala-nasobilka", "difficulty": 1, "explanation": "7 × 4 = 28." },
+        { "id": "q3", "type": "numeric", "prompt": "80 × 30 = ?", "answer": { "value": "2400" }, "skillId": "mat-nasobeni-s-nulami", "difficulty": 2,
+          "hints": ["Zkus nejdřív jednodušší příklad. Kolik je 8 × 3?", "8 × 3 je 24. Kolik nul mají obě čísla na konci dohromady?", "Počítáme 8 desítek krát 3 desítky. To je 24 stovek."],
+          "explanation": "80 × 30 = 8 × 3 × 100 = 2 400.",
+          "mistakes": [
+            { "answer": "240", "feedback": "Zkontroluj ještě počet nul." },
+            { "answer": "24", "feedback": "Násobilku máš správně. Teď ještě započítej desítky." },
+            { "answer": "110", "feedback": "Podívej se ještě jednou na znaménko. Tady násobíme." }
+          ] },
+        { "id": "q4", "type": "numeric", "prompt": "70 × 40 = ?", "answer": { "value": "2800" }, "skillId": "mat-nasobeni-s-nulami", "difficulty": 2, "variantOf": "q3",
+          "hints": ["Kolik je 7 × 4?", "Dvě nuly připiš na konec."], "explanation": "70 × 40 = 7 × 4 × 100 = 2 800." },
+        { "id": "q5", "type": "numeric", "prompt": "60 × 5 = ?", "answer": { "value": "300" }, "skillId": "mat-nasobeni-s-nulami", "difficulty": 1,
+          "hints": ["Kolik je 6 × 5?"], "explanation": "6 × 5 = 30, připíšu jednu nulu: 300.", "mistakes": [{ "answer": "30", "feedback": "Ještě připiš nulu z čísla 60." }] }
+      ]
+    }
+  ]
+}

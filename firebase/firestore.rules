@@ -135,6 +135,20 @@ service cloud.firestore {
           allow update, delete: if false;
         }
 
+        // Skill mastery (ADR-019): the child's own app writes it after a finished quiz.
+        match /skills/{skillId} {
+          allow read: if isParent(f) || isStudent(f, s);
+          allow create, update: if isStudent(f, s)
+            && skillId.matches("^[a-z0-9]+(-[a-z0-9]+){0,9}$")
+            && request.resource.data.keys().hasOnly(["skillId", "title", "subject", "topicIds", "events", "totals", "level", "peak", "updatedAt", "attemptIds"])
+            && request.resource.data.skillId == skillId
+            && request.resource.data.level is int && request.resource.data.level >= 0 && request.resource.data.level <= 4
+            && request.resource.data.peak is int && request.resource.data.peak >= request.resource.data.level && request.resource.data.peak <= 4
+            && (resource == null || request.resource.data.peak >= resource.data.peak)
+            && request.resource.data.events is list && request.resource.data.events.size() <= 60;
+          allow delete: if false;
+        }
+
         // Forest collection: one animal per slot (every 5 stars), never changed.
         match /collection/{slot} {
           allow read: if isParent(f) || isStudent(f, s);

@@ -1,18 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import type { GradeResult, Response } from "@sk/grading";
-import type { AttemptAnswer, AttemptMode, ProgressDoc } from "@sk/schema";
+import type { AttemptAnswer, AttemptMode, ProgressDoc, Question } from "@sk/schema";
 import { getProgress, saveAttempt, saveProgress, type Topic } from "../../data/repo";
 import { deviceId } from "../../device";
 import { speak, stopSpeaking, useVoice } from "../../speech";
 import { Modal } from "../../ui/Modal";
 import { claimDaily } from "../../data/rewards";
+import { updateSkills, type SkillChange } from "../../data/skills";
+import { LEVELS } from "@sk/practice";
 import { TEXT, answerLine, resultLine, type Skin } from "../../ui/skin";
 import { QUESTIONS, plural, outOf } from "../../ui/plural";
 import { SpeakButton } from "../../ui/SpeakButton";
 import { useStudent } from "../library/student";
 import { clearDraft, loadDraft, saveDraft, type QuizDraft } from "./draft";
-import { REASON_TEXT, applyAttempt, buildQuiz, gradeItem, summarize, type QuizItem } from "./engine";
+import { REASON_TEXT, applyAttempt, buildQuiz, gradeItem, hintSteps, summarize, type QuizItem } from "./engine";
 
 const APP_VERSION = "0.1.0";
 
@@ -89,11 +91,13 @@ function QuizRunner({ topic, draft: initialDraft, items, progress, familyId, stu
   const navigate = useNavigate();
   const voice = useVoice(topic.lang);
   const [draft, setDraft] = useState(initialDraft);
-  const [feedback, setFeedback] = useState<{ result: GradeResult; answer: AttemptAnswer; response: Response } | null>(null);
+  const [feedback, setFeedback] = useState<{ result: GradeResult; answer: AttemptAnswer; response: Response; mistake?: string } | null>(null);
   const [leaving, setLeaving] = useState(false);
-  const [hint, setHint] = useState(false);
+  // Hint step shown: 0 none, 1–3 hints, 4 full solution (ADR-019).
+  const [hintLevel, setHintLevel] = useState(0);
   const [finished, setFinished] = useState(false);
   const [star, setStar] = useState<"none" | "pending" | "won" | "had">("none");
+  const [grown, setGrown] = useState<SkillChange[]>([]);
   const index = draft.answers.length;
   const item = items[index];
   const learn = draft.mode !== "test";
@@ -105,16 +109,16 @@ function QuizRunner({ topic, draft: initialDraft, items, progress, familyId, stu
 
   const submit = (response: Response) => {
     if (!item || feedback) return;
-    const graded = gradeItem(item, response, hint);
+    const graded = gradeItem(item, response, hintLevel);
     if (learn || graded.result.outcome === "review") setFeedback({ ...graded, response });
     else commit(graded.answer);
   };
 
   const commit = (answer: AttemptAnswer) => {
-    const next = { ...draft, answers: [...draft.answers, answer], hintsUsed: draft.hintsUsed + (hint ? 1 : 0) };
+    const next = { ...draft, answers: [...draft.answers, answer], hintsUsed: draft.hintsUsed + (hintLevel > 0 ? 1 : 0) };
     setDraft(next);
     setFeedback(null);
-    setHint(false);
+    setHintLevel(0);
     if (next.answers.length === items.length) finish(next);
     else void saveDraft(studentId, next);
   };
@@ -144,6 +148,7 @@ function QuizRunner({ topic, draft: initialDraft, items, progress, familyId, stu
     });
     void saveProgress(familyId, studentId, d.topicId, applyAttempt(progress, studentId, d.answers, summary.percent, finishedAt)).catch(() => undefined);
     void clearDraft(studentId, d.topicId);
+    void updateSkills(familyId, studentId, topic, d.answers, d.id, finishedAt).then(setGrown, () => undefined);
     if (d.challenge) {
       // Create-only document per day: a repeat (refresh, second device) is refused, so one star a day.
       setStar("pending");
@@ -161,7 +166,7 @@ function QuizRunner({ topic, draft: initialDraft, items, progress, familyId, stu
   };
   const answered = index + (feedback ? 1 : 0);
 
-  if (finished) return <Results topic={topic} answers={draft.answers} rewardMode={rewardMode} young={young} test={!learn} star={star} skin={skin} />;
+  if (finished) return <Results topic={topic} answers={draft.answers} rewardMode={rewardMode} young={young} test={!learn} star={star} skin={skin} grown={grown} />;
   if (!item) return null;
 
   const q = item.question;
@@ -181,9 +186,7 @@ function QuizRunner({ topic, draft: initialDraft, items, progress, familyId, stu
         {(q.speech || topic.lang === "cs") && <SpeakButton text={q.speech ?? q.prompt} lang={topic.lang} large={young} />}
       </section>
 
-      {learn && q.hint && !feedback && (
-        hint ? <p className="hint-box">{q.hint}</p> : <button className="btn small ghost" onClick={() => setHint(true)}>Nápověda</button>
-      )}
+      {learn && !feedback && <SteppedHints q={q} level={hintLevel} onLevel={setHintLevel} young={young} />}
 
       <AnswerInput key={q.id} item={item} disabled={Boolean(feedback)} onSubmit={submit} young={young} lang={topic.lang} reveal={feedback ? { response: feedback.response, outcome: feedback.result.outcome } : null} />
 
@@ -208,6 +211,7 @@ function QuizRunner({ topic, draft: initialDraft, items, progress, familyId, stu
           {feedback.result.outcome === "incorrect" && (
             <>
               {feedback.result.reason && REASON_TEXT[feedback.result.reason] && <p>{REASON_TEXT[feedback.result.reason]}</p>}
+              {feedback.mistake && <p className="mistake-tip">🔎 {feedback.mistake}</p>}
               <p>Správně je: <b>{feedback.answer.expected}</b></p>
             </>
           )}
@@ -381,7 +385,7 @@ function AnswerInput({ item, disabled, onSubmit, young, lang, reveal }: { item: 
   );
 }
 
-function Results({ topic, answers, rewardMode, young, test, star, skin }: { topic: Topic; answers: AttemptAnswer[]; rewardMode: "percent" | "per-correct"; young: boolean; test: boolean; star: "none" | "pending" | "won" | "had"; skin: Skin }) {
+function Results({ topic, answers, rewardMode, young, test, star, skin, grown }: { topic: Topic; answers: AttemptAnswer[]; rewardMode: "percent" | "per-correct"; young: boolean; test: boolean; star: "none" | "pending" | "won" | "had"; skin: Skin; grown: SkillChange[] }) {
   const navigate = useNavigate();
   const [line] = useState(() => {
     const s0 = summarize(answers, rewardMode);
@@ -395,6 +399,7 @@ function Results({ topic, answers, rewardMode, young, test, star, skin }: { topi
         <h1>{TEXT[skin].doneTitle}</h1>
         <p className="lead">Dnes máš {outOf(s.correct, known)} správně.</p>
         {line && <p className="magic-line">{line}</p>}
+        <SkillGrowth grown={grown} />
         <section className="daily-star card" role="status">
           {star === "won" && <><p className="stars">⭐</p><p><b>{TEXT[skin].starWon}</b></p></>}
           {star === "had" && <p>Dnešní hvězdu už máš. Další výzva bude zítra.</p>}
@@ -415,6 +420,9 @@ function Results({ topic, answers, rewardMode, young, test, star, skin }: { topi
       <h1>{young ? (s.correct === s.total ? "Všechno správně!" : "Hotovo, šikulko!") : `${s.correct} z ${s.total - s.review} správně`}</h1>
       {!young && s.total - s.review > 0 && <p className="big-number">{s.percent} %</p>}
       {line && <p className="magic-line">{line}</p>}
+      {/* What the child managed alone and with help (ADR-019). */}
+      {!young && answers.some((a) => a.hintLevel) && <p className="muted">Samostatně: {answers.filter((a) => a.outcome === "correct" && !a.hintLevel).length}, s nápovědou: {answers.filter((a) => a.outcome === "correct" && a.hintLevel).length}</p>}
+      <SkillGrowth grown={grown} />
 
       {test && wrong.length > 0 && (
         <ul className="review-list">
@@ -432,5 +440,52 @@ function Results({ topic, answers, rewardMode, young, test, star, skin }: { topi
         <button className="btn big" onClick={() => navigate(`/tema/${topic.id}?tab=practice`, { replace: true })}>Zpět na téma</button>
       </div>
     </main>
+  );
+}
+
+/** Hints revealed one by one; after each step the child can answer alone (ADR-019). */
+function SteppedHints({ q, level, onLevel, young }: { q: Question; level: number; onLevel: (n: number) => void; young: boolean }) {
+  const steps = hintSteps(q);
+  const solution = q.explanation && steps.length > 0 ? q.explanation : undefined;
+  if (steps.length === 0) return null;
+  const shown = Math.min(level, steps.length);
+  return (
+    <section className="hints" aria-live="polite">
+      {steps.slice(0, shown).map((h, i) => (
+        <p key={i} className="hint-box"><span className="hint-step">{i + 1}.</span> {h}</p>
+      ))}
+      {level >= 4 && solution && <p className="hint-box solution">💡 {solution}</p>}
+      {shown < steps.length ? (
+        <button className="btn small ghost" onClick={() => onLevel(shown + 1)}>
+          {shown === 0 ? "Nápověda" : "Další nápověda"}{steps.length > 1 ? ` (${shown + 1} z ${steps.length})` : ""}
+        </button>
+      ) : (
+        solution && level < 4 && <button className="btn small ghost" onClick={() => onLevel(4)}>Ukázat postup</button>
+      )}
+      {shown > 0 && level < 4 && <p className="muted small">{young ? "Teď to zkus." : "Zkus odpovědět, nebo si vezmi další nápovědu."}</p>}
+    </section>
+  );
+}
+
+/** Which skills grew in this practice (ADR-019). Shown only when something changed or is new. */
+function SkillGrowth({ grown }: { grown: SkillChange[] }) {
+  if (grown.length === 0) return null;
+  return (
+    <section className="skill-growth card" aria-label="Dovednosti">
+      <h2 className="section-title">Tvoje dovednosti</h2>
+      <ul className="plain">
+        {grown.map((g) => {
+          const lv = LEVELS[g.after]!;
+          return (
+            <li key={g.skillId} className="row-between">
+              <span>{g.title}</span>
+              <span className={g.after > g.before ? "grew" : "muted"}>
+                {g.after > g.before ? `${LEVELS[g.before]!.icon} → ${lv.icon} ${lv.name}` : `${lv.icon} ${lv.name}`}
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }

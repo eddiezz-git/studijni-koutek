@@ -98,9 +98,12 @@ export function responseText(q: Question, r: Response): string {
   return r.selected.join(", ");
 }
 
-export function gradeItem(item: QuizItem, response: Response, hintUsed = false): { answer: AttemptAnswer; result: GradeResult } {
+export function gradeItem(item: QuizItem, response: Response, hintLevel: number | boolean = 0): { answer: AttemptAnswer; result: GradeResult; mistake?: string } {
   const q = item.question;
   const result = gradeQuestion(q, response);
+  const level = typeof hintLevel === "boolean" ? (hintLevel ? 1 : 0) : hintLevel;
+  const text = responseText(q, response);
+  const mistake = result.outcome === "incorrect" ? mistakeFeedback(q, text) : undefined;
   return {
     result,
     answer: {
@@ -108,13 +111,28 @@ export function gradeItem(item: QuizItem, response: Response, hintUsed = false):
       rev: q.rev,
       type: q.type,
       prompt: q.prompt,
-      response: responseText(q, response),
+      response: text,
       expected: expectedText(q),
       outcome: result.outcome,
       ...(result.reason ? { reason: result.reason } : {}),
-      ...(hintUsed ? { hintUsed: true } : {}),
+      ...(level > 0 ? { hintUsed: true, hintLevel: level } : {}),
+      ...(q.skillId ? { skillId: q.skillId } : {}),
     },
+    ...(mistake ? { mistake } : {}),
   };
+}
+
+/** Stepped hints of a question: `hints`, or the legacy single `hint` (ADR-019). */
+export function hintSteps(q: { hints?: string[]; hint?: string }): string[] {
+  return q.hints?.length ? q.hints : q.hint ? [q.hint] : [];
+}
+
+const norm = (s: string) => s.normalize("NFC").toLowerCase().replace(/\s+/g, "").replace(",", ".");
+
+/** Targeted explanation when the wrong answer is a known typical mistake. */
+export function mistakeFeedback(q: { mistakes?: { answer: string; feedback: string }[] }, response: string): string | undefined {
+  const r = norm(response);
+  return q.mistakes?.find((m) => norm(m.answer) === r)?.feedback;
 }
 
 export interface QuizSummary {

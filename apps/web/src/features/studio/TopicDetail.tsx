@@ -128,6 +128,7 @@ function Preview({ topic, familyId, onEdit }: { topic: Topic; familyId: string; 
   const [editQ, setEditQ] = useState<string | null>(null);
   return (
     <>
+      <SkillsSection topic={topic} familyId={familyId} />
       <section className="stack">
         <div className="row-between">
           <h2>Výpisky ({topic.notes.length})</h2>
@@ -166,6 +167,7 @@ function Preview({ topic, familyId, onEdit }: { topic: Topic; familyId: string; 
               <div className="row-between">
                 <strong>{q.prompt}</strong>
                 <span className="row-tight">
+                  {q.skillId && <span className="tag">{topic.skills?.find((k) => k.id === q.skillId)?.title ?? q.skillId}</span>}
                   <span className="muted small">{TYPE_LABEL[q.type]} · rev {q.rev}</span>
                   <button className="btn small" onClick={() => setEditQ(q.id)}>✏️ Upravit otázku</button>
                 </span>
@@ -236,7 +238,8 @@ function JsonEditor({ topic, familyId, onDone }: { topic: Topic; familyId: strin
  */
 function QuestionEditor({ topic, familyId, question, onDone }: { topic: Topic; familyId: string; question: Question; onDone: () => void }) {
   const [prompt, setPrompt] = useState(question.prompt);
-  const [hint, setHint] = useState(question.hint ?? "");
+  const [hints, setHints] = useState<string[]>(() => { const h = question.hints?.length ? question.hints : question.hint ? [question.hint] : []; return [h[0] ?? "", h[1] ?? "", h[2] ?? ""]; });
+  const [skillId, setSkillId] = useState(question.skillId ?? "");
   const [explanation, setExplanation] = useState(question.explanation ?? "");
   const [options, setOptions] = useState<Record<string, string>>(() =>
     question.type === "single-choice" || question.type === "multi-choice" ? Object.fromEntries(question.options.map((o) => [o.id, o.text])) : {},
@@ -253,8 +256,13 @@ function QuestionEditor({ topic, familyId, question, onDone }: { topic: Topic; f
         : {}),
     } as Question;
     // Firestore rejects undefined values: drop empty optional texts entirely.
-    if (hint.trim()) edited.hint = hint.trim();
-    else delete edited.hint;
+    // Stepped hints (ADR-019): the legacy single hint moves into `hints`.
+    const steps = hints.map((h) => h.trim()).filter(Boolean);
+    delete edited.hint;
+    if (steps.length) edited.hints = steps;
+    else delete edited.hints;
+    if (skillId) edited.skillId = skillId;
+    else delete edited.skillId;
     if (explanation.trim()) edited.explanation = explanation.trim();
     else delete edited.explanation;
     const pkgTopic = topicToPackageTopic(topic);
@@ -288,8 +296,18 @@ function QuestionEditor({ topic, familyId, question, onDone }: { topic: Topic; f
         </div>
       )}
       {question.type !== "single-choice" && question.type !== "multi-choice" && <p className="muted small">Správná odpověď: {expectedText(question) || "hodnotí rodič"} (mění se v úpravě JSON)</p>}
-      <label className="field"><span>Nápověda</span><input value={hint} onChange={(e) => setHint(e.target.value)} /></label>
-      <label className="field"><span>Vysvětlení</span><textarea rows={2} value={explanation} onChange={(e) => setExplanation(e.target.value)} /></label>
+      {(topic.skills?.length ?? 0) > 0 && (
+        <label className="field"><span>Dovednost</span>
+          <select value={skillId} onChange={(e) => setSkillId(e.target.value)}>
+            <option value="">— bez dovednosti —</option>
+            {topic.skills!.map((k) => <option key={k.id} value={k.id}>{k.title}</option>)}
+          </select>
+        </label>
+      )}
+      {["1. nápověda – nasměrování", "2. nápověda – princip", "3. nápověda – konkrétní mezikrok"].map((label, i) => (
+        <label key={i} className="field"><span>{label}</span><input value={hints[i]} onChange={(e) => setHints(hints.map((h, k) => (k === i ? e.target.value : h)))} /></label>
+      ))}
+      <label className="field"><span>Vysvětlení (celý postup, dítě ho uvidí po nápovědách a po odpovědi)</span><textarea rows={2} value={explanation} onChange={(e) => setExplanation(e.target.value)} /></label>
       {error && <p className="error">{error}</p>}
       <div className="row-tight">
         <button className="btn primary small" disabled={busy || !prompt.trim()} onClick={save}>Uložit otázku</button>
@@ -297,4 +315,72 @@ function QuestionEditor({ topic, familyId, question, onDone }: { topic: Topic; f
       </div>
     </div>
   );
+}
+
+/** Skills of the topic (ADR-019): add them to older topics later, history stays. */
+function SkillsSection({ topic, familyId }: { topic: Topic; familyId: string }) {
+  const skills = topic.skills ?? [];
+  const [title, setTitle] = useState("");
+  const [pre, setPre] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const count = (id: string) => topic.questions.filter((q) => q.skillId === id).length;
+
+  const save = async (nextSkills: typeof skills) => {
+    const pkgTopic = topicToPackageTopic(topic);
+    pkgTopic.skills = nextSkills;
+    const r = validatePackage({ schema: "rsp.package", schemaVersion: 1, topics: [pkgTopic] });
+    if (!r.ok) return setError(r.errors.map((e) => e.message).join(" "));
+    setBusy(true);
+    try {
+      await replaceTopicContent(familyId, topic, r.data.topics[0]!);
+      setTitle("");
+      setPre("");
+      setError("");
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const add = () => {
+    const id = skillSlug(topic.subject, title);
+    if (skills.some((k) => k.id === id)) return setError("Dovednost s tímto názvem už existuje.");
+    const prerequisites = pre.split(",").map((x) => x.trim()).filter(Boolean);
+    void save([...skills, { id, title: title.trim(), prerequisites }]);
+  };
+  const remove = (id: string) => {
+    if (count(id) > 0) return setError("Dovednost má přiřazené otázky. Nejdřív je přiřaď jinam.");
+    void save(skills.filter((k) => k.id !== id));
+  };
+
+  return (
+    <section className="stack">
+      <h2>Dovednosti ({skills.length})</h2>
+      {skills.length === 0 && <p className="muted small">Téma zatím nemá dovednosti. Přidej je a v úpravě otázky každé otázce vyber, kterou dovednost procvičuje. Dosavadní výsledky zůstanou.</p>}
+      {skills.length > 0 && (
+        <ul className="plain">
+          {skills.map((k) => (
+            <li key={k.id} className="row-between">
+              <span><b>{k.title}</b> <span className="muted small">{k.id}{k.prerequisites.length ? ` · navazuje na: ${k.prerequisites.join(", ")}` : ""}</span></span>
+              <span className="row-tight"><span className="muted small">{count(k.id)} otázek</span><button className="link-btn small" disabled={busy} onClick={() => remove(k.id)}>Odebrat</button></span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="row-tight wrap">
+        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Název, např. Násobení s nulami" aria-label="Název dovednosti" />
+        <input value={pre} onChange={(e) => setPre(e.target.value)} placeholder="Navazuje na (id, čárkou)" aria-label="Navazuje na" />
+        <button className="btn small" disabled={busy || title.trim().length < 2} onClick={add}>Přidat dovednost</button>
+      </div>
+      {error && <p className="error">{error}</p>}
+    </section>
+  );
+}
+
+/** Stable id from subject and title: "matematika" + "Násobení s nulami" → "mat-nasobeni-s-nulami". */
+export function skillSlug(subject: string, title: string): string {
+  const prefix = subject.split("-")[0]!.slice(0, 3);
+  const words = title.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean).slice(0, 8);
+  return [prefix, ...words].join("-").slice(0, 60).replace(/-+$/, "");
 }

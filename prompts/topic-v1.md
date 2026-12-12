@@ -22,9 +22,15 @@ Připrav studijní balíček pro domácí procvičování ve formátu JSON podle
    - pravopis (i/y, velká písmena, interpunkce) → `text-spelling`, přesný tvar v `accepted`,
    - počítání → `numeric`, hodnotu piš jako text: `"1,5"`, `"3/2"`, `"-4"`; `requiredFormat` jen pokud zadání výslovně chce zlomek nebo celé číslo,
    - veličiny s jednotkou → `quantity` s `value` a `unit` (podporované jednotky: mm, cm, dm, m, km, mg, g, dag, kg, q, t, ml, cl, dl, l, hl, cm³, dm³, m³, mm², cm², dm², m², a, ha, km², s, min, h, Pa, kPa, MPa),
-   - vlastní vyjádření → `open` (hodnotí rodič), používej střídmě.
+   - vlastní vyjádření → `open` (dítě porovná odpověď se vzorem v `sample` a ohodnotí se samo), používej střídmě.
 7. ID: `n1, n2…`, `f1, f2…`, `q1, q2…`, u možností `a, b, c…`. `externalKey` jako `predmet-tema` malými písmeny bez diakritiky s pomlčkami.
-8. Výstup je jen platný JSON v bloku ```json, bez komentářů. Pokud podklady nestačí, napiš to místo JSON.
+8. Dovednosti (`skills`): rozděl téma na 3–8 samostatně sledovaných dovedností (např. „Písemné sčítání“, „Násobení s nulami“, „Lesní patra“). Id dovednosti je stabilní napříč tématy: zkratka předmětu + název bez diakritiky s pomlčkami, např. `mat-nasobeni-s-nulami`, `pri-lesni-patra`, `ang-oblečení` → `ang-obleceni`. Stejnou dovednost v jiném tématu označ stejným id. `prerequisites` = id dovedností, na které navazuje (mohou být i z jiných témat).
+9. Každá otázka má `skillId`. Výpisky a kartičky mohou mít `skillId`, pokud jasně patří k jedné dovednosti.
+10. Nápovědy po krocích (`hints`, nejvýš 3): 1. nasměrování, 2. připomenutí principu, 3. konkrétní mezikrok. Nápověda neprozradí výsledek. Celý postup patří do `explanation`. U jednoduchých otázek stačí 1 nápověda nebo žádná. Starší pole `hint` už nepoužívej.
+11. Typické chyby (`mistakes`): u počítání a pravopisu 1–3 pravděpodobné chybné odpovědi s krátkou povzbudivou radou, která ukáže na příčinu (např. 240 u 80 × 30: „Zkontroluj ještě počet nul.“). Rada nesmí dítě hodnotit.
+12. Podobné příklady: ke každé dovednosti připrav aspoň 1 podobnou otázku se stejným principem a odkaž ji přes `variantOf` na původní otázku. Ověřuj stejnou znalost různými způsoby (výběr, doplnění, obrázek, věta). Krátká kontrola základní dovednosti dostane `"diagnostic": true`.
+13. `difficulty` 1–5 u otázky = obtížnost v rámci ročníku a dovednosti (1 nejsnazší).
+14. Výstup je jen platný JSON v bloku ```json, bez komentářů. Pokud podklady nestačí, napiš to místo JSON.
 
 ## Schéma (rsp.package v1)
 
@@ -45,19 +51,28 @@ Připrav studijní balíček pro domácí procvičování ve formátu JSON podle
       "lang": "cs",
       "difficulty": 2,
       "examRef": { "date": "2026-12-15", "edookitId": null },
-      "notes": [{ "id": "n1", "text": "…", "extension": false }],
+      "skills": [
+        { "id": "mat-mala-nasobilka", "title": "Malá násobilka", "prerequisites": [] },
+        { "id": "mat-nasobeni-s-nulami", "title": "Násobení s nulami", "prerequisites": ["mat-mala-nasobilka"] }
+      ],
+      "notes": [{ "id": "n1", "text": "…", "extension": false, "skillId": "mat-nasobeni-s-nulami" }],
       "flashcards": [{ "id": "f1", "front": "…", "back": "…" }],
       "questions": [
         { "id": "q1", "type": "single-choice", "prompt": "…",
           "options": [{ "id": "a", "text": "…" }, { "id": "b", "text": "…" }, { "id": "c", "text": "…" }],
-          "answer": { "correct": ["b"] }, "explanation": "…", "hint": "volitelná nápověda" },
+          "answer": { "correct": ["b"] }, "explanation": "…", "skillId": "mat-mala-nasobilka", "difficulty": 1 },
+        { "id": "q9", "type": "numeric", "prompt": "80 × 30 = ?", "answer": { "value": "2400" }, "skillId": "mat-nasobeni-s-nulami", "difficulty": 2,
+          "hints": ["Zkus nejdřív jednodušší příklad. Kolik je 8 × 3?", "8 × 3 je 24. Kolik nul mají obě čísla na konci dohromady?", "Počítáme 8 desítek krát 3 desítky. To je 24 stovek."],
+          "explanation": "80 × 30 = 8 × 3 × 100 = 2 400.",
+          "mistakes": [{ "answer": "240", "feedback": "Zkontroluj ještě počet nul." }, { "answer": "24", "feedback": "Násobilku máš správně. Teď ještě započítej desítky." }] },
+        { "id": "q10", "type": "numeric", "prompt": "70 × 40 = ?", "answer": { "value": "2800" }, "skillId": "mat-nasobeni-s-nulami", "difficulty": 2, "variantOf": "q9", "explanation": "70 × 40 = 7 × 4 × 100 = 2 800." },
         { "id": "q2", "type": "true-false", "prompt": "…", "answer": { "correct": true }, "explanation": "…" },
         { "id": "q3", "type": "text-knowledge", "prompt": "…", "answer": { "accepted": ["…"], "ignoreDiacritics": false }, "explanation": "…" },
-        { "id": "q4", "type": "text-spelling", "prompt": "Doplň: b_l jsem doma.", "answer": { "accepted": ["byl"] }, "explanation": "…" },
+        { "id": "q4", "type": "text-spelling", "prompt": "Doplň: b_l jsem doma.", "answer": { "accepted": ["byl"] }, "explanation": "…", "mistakes": [{ "answer": "bil", "feedback": "Byl od slova být – vyjmenované slovo." }] },
         { "id": "q5", "type": "numeric", "prompt": "…", "answer": { "value": "1,5" }, "explanation": "…" },
         { "id": "q6", "type": "quantity", "prompt": "…", "answer": { "value": "150", "unit": "cm" }, "explanation": "…" },
         { "id": "q7", "type": "multi-choice", "prompt": "…", "options": [{ "id": "a", "text": "…" }, { "id": "b", "text": "…" }, { "id": "c", "text": "…" }], "answer": { "correct": ["a", "c"] }, "explanation": "…" },
-        { "id": "q8", "type": "open", "prompt": "…", "answer": { "sample": "vzorová odpověď pro rodiče" } }
+        { "id": "q8", "type": "open", "prompt": "…", "answer": { "sample": "vzorová odpověď, se kterou dítě porovná svou" } }
       ]
     }
   ]

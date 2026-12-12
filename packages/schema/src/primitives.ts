@@ -27,3 +27,6 @@ export const NumericString = z.string().min(1).max(40);
 export const NonEmptyText = z.string().trim().min(1, "Text nesmí být prázdný");
 
 export const LanguageCode = z.enum(["cs", "en", "de"]);
+
+/** Stable skill id shared across topics and imports, e.g. "mat-nasobeni-s-nulami". */
+export const SkillId = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+){0,9}$/, "Id dovednosti malými písmeny s pomlčkami, např. mat-mala-nasobilka").max(60);

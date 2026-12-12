@@ -6,6 +6,7 @@ import {
   LocalId,
   NonEmptyText,
   StudentPseudonym,
+  SkillId,
 } from "./primitives.js";
 import { Question } from "./question.js";
 
@@ -14,6 +15,7 @@ export const StudyNote = z.object({
   text: NonEmptyText,
   /** True when the information is not in the supplied source material. */
   extension: z.boolean().default(false),
+  skillId: SkillId.optional(),
 });
 
 export const Flashcard = z.object({
@@ -22,6 +24,16 @@ export const Flashcard = z.object({
   back: NonEmptyText,
   /** Language of the back side, for vocabulary cards read aloud. */
   backLang: LanguageCode.optional(),
+  skillId: SkillId.optional(),
+});
+
+/** A skill tracked on its own (ADR-019). Ids are stable across topics and imports. */
+export const Skill = z.object({
+  id: SkillId,
+  title: NonEmptyText,
+  description: z.string().optional(),
+  /** Skills this one builds on (may live in other topics). */
+  prerequisites: z.array(SkillId).max(8).default([]),
 });
 
 export const ExamRef = z.object({
@@ -40,11 +52,13 @@ export const PackageTopic = z.object({
   difficulty: z.number().int().min(1).max(5).default(2),
   examRef: ExamRef.optional(),
   sources: z.array(z.string()).default([]),
+  skills: z.array(Skill).max(40).default([]),
   notes: z.array(StudyNote).default([]),
   flashcards: z.array(Flashcard).default([]),
   questions: z.array(Question).default([]),
 });
 
+export type Skill = z.infer<typeof Skill>;
 export type StudyNote = z.infer<typeof StudyNote>;
 export type Flashcard = z.infer<typeof Flashcard>;
 export type PackageTopic = z.infer<typeof PackageTopic>;

@@ -1,4 +1,4 @@
-import type { Flashcard, PackageTopic, StudyNote } from "./topic.js";
+import type { Flashcard, PackageTopic, Skill, StudyNote } from "./topic.js";
 import type { Question } from "./question.js";
 import type { StudyPackage } from "./package.js";
 
@@ -22,6 +22,8 @@ export interface TopicDoc {
   contentVersion: number;
   examRef?: { date?: string; edookitId: string | null };
   sources: string[];
+  /** Skills of the topic (ADR-019); missing in older topics. */
+  skills?: Skill[];
   notes: StudyNote[];
   flashcards: Flashcard[];
   questions: Question[];
@@ -84,6 +86,9 @@ export interface AttemptAnswer {
   outcome: AnswerOutcome;
   reason?: string;
   hintUsed?: boolean;
+  /** Highest hint step shown: 0 none, 1–3 hints, 4 full solution (ADR-019). */
+  hintLevel?: number;
+  skillId?: string;
   /** Open answer the child compared with the sample and graded itself. */
   selfGraded?: boolean;
 }
@@ -122,6 +127,39 @@ export interface ProgressDoc {
   updatedAt?: string;
 }
 
+/** Compact evidence of one answer in a skill (ADR-019). */
+export interface SkillEvent {
+  /** Question id within the topic, prefixed with the topic id ("topicId/q3"). */
+  q: string;
+  /** Local day YYYY-MM-DD. */
+  d: string;
+  /** Outcome: c correct, x wrong. */
+  o: "c" | "x";
+  /** Highest hint step 0–4. */
+  h: number;
+  /** Question difficulty 1–5. */
+  k?: number;
+}
+
+/**
+ * Mastery of one skill for one child: families/{f}/students/{s}/skills/{skillId}.
+ * Written by the child once per finished quiz; history is the last events only.
+ */
+export interface SkillDoc {
+  skillId: string;
+  title: string;
+  subject: string;
+  topicIds: string[];
+  /** Last answers, oldest first (at most SKILL_EVENTS_MAX). */
+  events: SkillEvent[];
+  /** Totals over the whole history (events are trimmed). */
+  totals: { answers: number; correct: number; independent: number; hints: number };
+  /** Current level 0–4 and the highest ever reached (plants never shrink). */
+  level: number;
+  peak: number;
+  updatedAt: string;
+}
+
 /** Technical sign-in e-mail of a child account; never receives mail. */
 export function studentEmail(familyId: string, studentId: string): string {
   return `${studentId}--${familyId}@deti.studijni-koutek.invalid`;
@@ -147,6 +185,7 @@ export function packageTopicToDoc(
     contentVersion: 1,
     ...(topic.examRef ? { examRef: topic.examRef } : {}),
     sources: topic.sources,
+    ...(topic.skills.length ? { skills: topic.skills } : {}),
     notes: topic.notes,
     flashcards: topic.flashcards,
     questions: topic.questions,
@@ -162,7 +201,12 @@ export function packageTopicToDoc(
 /** Questions whose content changed get a new `rev`, so history stays correct (ADR-005). */
 export function bumpRevisions(previous: Question[], next: Question[]): Question[] {
   const old = new Map(previous.map((q) => [q.id, q]));
-  const strip = (x: Question) => JSON.stringify({ ...x, rev: 0 });
+  // Learning metadata (skill, hints, mistakes, variants) does not change what the question asks,
+  // so adding it later keeps the revision and the child's history (ADR-019).
+  const strip = (x: Question) => {
+    const { rev: _r, skillId: _s, hints: _h, hint: _h1, mistakes: _m, variantOf: _v, diagnostic: _d, difficulty: _k, explanation: _e, ...rest } = x;
+    return JSON.stringify(rest);
+  };
   return next.map((q) => {
     const before = old.get(q.id);
     if (!before) return { ...q, rev: Math.max(q.rev ?? 1, 1) };

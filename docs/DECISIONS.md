@@ -127,3 +127,21 @@ Ruční hodnocení otevřené odpovědi má tři stavy (Uznat, Částečně spr�
 ## ADR-018: Vzhled „Kouzelnická akademie“
 
 Rodič v Přehledu nastaví u dítěte vzhled (`students/{s}.theme`: `classic` nebo `magic`). Vzhled platí jen pro stránky dítěte, rodičovská část i sourozenci zůstávají beze změny. Motiv je vlastní, bez jmen, symbolů a citátů z existujících knih a filmů: noční obloha, pergamenové karty, zlaté okraje, písmo Cinzel Decorative (balíček @fontsource, funguje offline). Mění texty úvodu, Dnešní výzvy, sbírky (kouzelní tvorové místo lesních zvířat, stejná data `collection`) a hlášky po odpovědi a po kvízu (náhodně podle výsledku). Ke známkám se hlášky nepřidávají, dítě známky ve výchozím stavu nevidí (ADR-017).
+
+## ADR-019: Dovednosti, nápovědy po krocích a úrovně zvládnutí (Etapa 1 mastery learning)
+
+**Struktura.** Předmět → téma → dovednost → otázky, výpisky, kartičky. Téma má `skills[]` (`id`, `title`, `prerequisites[]`). Id dovednosti je stabilní slug napříč tématy a importy (`mat-nasobeni-s-nulami`); stejné id v jiném tématu = stejná dovednost. Otázka, výpisek a kartička mají volitelné `skillId`. Otázka má navíc `hints[]` (max. 3 kroky), `mistakes[]` (typická chybná odpověď + rada), `variantOf` (podobný příklad) a `diagnostic`. Starý `hint` platí jako první krok. Starší balíčky i témata fungují beze změny.
+
+**Revize.** Doplnění dovednosti, nápověd, chyb, obtížnosti nebo vysvětlení nemění revizi otázky, takže historie odpovědí zůstává. Revizi zvyšuje jen změna zadání, možností nebo odpovědi.
+
+**Nápověda.** Ve výukovém režimu si dítě odkrývá nápovědy po jedné, po každém kroku může odpovědět, poslední krok je celý postup (`explanation`). Ukládá se nejvyšší úroveň `hintLevel` 0–4. V testu nanečisto nápověda není. Kategorie: správně samostatně (0), s malou nápovědou (1), s výraznou pomocí (2–3), po zobrazení postupu (4), zatím nezvládnuto.
+
+**Pokrok.** `students/{s}/skills/{skillId}`: posledních 60 událostí (otázka, den, výsledek, nápověda, obtížnost), souhrny, `level` a `peak`. Zapisuje je dítě jednou po dokončeném kvízu (1 čtení + 1 zápis na dovednost), id pokusu se pamatuje, takže opakované uložení se nezapočítá dvakrát. Pravidla hlídají rozsah úrovní a to, že `peak` neklesá.
+
+**Algoritmus úrovní** (`packages/practice/src/mastery.ts`, parametry v `MASTERY`). Kredit odpovědi: samostatně 1, malá nápověda 0,7, výrazná pomoc 0,5, postup 0,15, chyba 0. Úspěšnost = vážený průměr posledních 8 odpovědí (novější váží víc).
+- 0 🌰 Semínko: bez odpovědi.
+- 1 🌱 Klíčím: první pokusy; pod 3 odpovědi se ukazuje „Zatím málo údajů“.
+- 2 🌿 Rostu: ≥ 3 odpovědi, úspěšnost ≥ 0,45, ≥ 2 různé otázky správně.
+- 3 🌳 Umím: úspěšnost ≥ 0,75, ≥ 3 různé otázky samostatně, ve ≥ 2 různých dnech.
+- 4 🌸 Mám zvládnuto: úspěšnost ≥ 0,8, ≥ 5 různých otázek samostatně, ve ≥ 3 dnech, samostatný úspěch aspoň 5 dní po prvním (opakování s odstupem), bez opakované stejné chyby, a otázka obtížnosti ≥ 2, je-li obtížnost známá.
+Opakování jedné otázky nestačí na úroveň 3 ani 4 (počítají se různé otázky a dny). Dosaženou úroveň udrží nižší úspěšnost (2: 0,4; 3: 0,6; 4: 0,7), takže jedna chyba nic nesrazí, a úroveň klesá nejvýš o jeden stupeň najednou. `peak` (rostlinka) nikdy neklesá. Když dítě s `peak` ≥ 3 udělá 2 chyby z posledních 3 odpovědí, stav je „potřebuje osvěžit“.
