@@ -11,6 +11,7 @@ import { Studio } from "./features/studio/Studio";
 import { TopicPage } from "./features/topic/TopicPage";
 import { useSession } from "./session";
 import { OfflineBadge } from "./ui/OfflineBadge";
+import { Garden } from "./features/library/Garden";
 import { UpdatePrompt } from "./ui/UpdatePrompt";
 
 export function App() {
@@ -37,6 +38,7 @@ export function App() {
           <Route path="/tema/:topicId/kviz/:mode" element={<QuizPage />} />
           <Route path="/vysledky" element={<StudentResults />} />
           <Route path="/znamky" element={<StudentGrades />} />
+          <Route path="/zahrada" element={<Garden />} />
           <Route path="/" element={<StudentHome />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

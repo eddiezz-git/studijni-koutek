@@ -89,7 +89,7 @@ service cloud.firestore {
         allow read: if isParent(f) || isStudent(f, s);
         allow create, delete: if isParent(f);
         allow update: if isParent(f)
-          || (isStudent(f, s) && changedOnly(["avatar", "theme", "updatedAt"]));
+          || (isStudent(f, s) && changedOnly(["avatar", "theme", "guide", "updatedAt"]));
 
         match /attempts/{attemptId} {
           allow read: if isParent(f) || isStudent(f, s);

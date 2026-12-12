@@ -41,6 +41,8 @@ export interface StudentDoc {
   quiz: { min: number; max: number };
   avatar?: string;
   theme?: string;
+  /** Animal guide chosen by the child (emoji) or "none" (ADR-021). */
+  guide?: string;
   /** Short revision prepared by the parent; shown first on the child's home page. */
   focus?: StudentFocus;
   /** Parent allows the child to see all school grades (default off, ADR-017). */

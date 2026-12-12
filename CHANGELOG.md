@@ -3,6 +3,11 @@
 Formát podle [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/).
 
 
+## 2026-12-12 – Zahrada znalostí a průvodce (ADR-021, Etapa 3)
+- Nová stránka Zahrada: rostlinka za každou dovednost, druh podle předmětu, roste s úrovní a nikdy neuschne.
+- Konvička 💧 u dovedností k opakování, detail s krátkým procvičením 2 příkladů.
+- Zvířecí průvodce (volitelný) s pozdravem, povzbuzením po chybě, pochvalou za opravu a za zlepšení.
+
 ## 2026-12-12 – Chytré opakování a adaptivní procvičování (ADR-020, Etapa 2)
 - Dnešní výzva skládá otázky podle dovedností (rozjezd, aktuální učivo, problémy, opakování) a vysvětluje důvod.
 - Po chybě nebo výrazné nápovědě podobný příklad; při opakovaných chybách krátké ověření základů a návrat k původní otázce.

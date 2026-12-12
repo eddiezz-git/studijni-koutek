@@ -24,6 +24,8 @@ interface StudentCtx {
   profile: Student | null;
   /** Younger child: bigger UI, read-aloud first, stars per correct answer. */
   young: boolean;
+  /** Update the loaded profile after the child's own change (guide). */
+  patchProfile: (patch: Partial<Student>) => void;
   /** Look of the child pages (ADR-018). */
   skin: Skin;
   displayName: string;
@@ -79,6 +81,7 @@ export function StudentProvider({ familyId, studentId, children }: { familyId: s
         studentId,
         profile,
         young,
+        patchProfile: (patch) => setProfile((p) => (p ? { ...p, ...patch } : p)),
         skin,
         displayName: profile?.displayName ?? local?.displayName ?? "",
         avatar: profile?.avatar ?? local?.avatar ?? "🦊",

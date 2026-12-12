@@ -12,6 +12,9 @@ import { QUESTIONS, outOf, plural } from "../../ui/plural";
 import { subjectMeta } from "../../ui/subjects";
 import { activeFocus, inDaysText, mistakesIn, type Recommendation } from "./recommend";
 import { useStudent } from "./student";
+import { guideLine } from "../../ui/guide";
+import { vocative } from "../../ui/subjects";
+import { plantIcon, plantsOf } from "./Garden";
 import { TEXT } from "../../ui/skin";
 
 export const STARS: [string, string, string] = ["hvězda", "hvězdy", "hvězd"];
@@ -175,5 +178,34 @@ export function Forest({ attempts, rewards }: { attempts: AttemptDoc[]; rewards:
         </Modal>
       )}
     </section>
+  );
+}
+
+/** Animal guide greeting under the title (only when the child picked a guide). */
+export function GuideHello({ attempts, rewards }: { attempts: AttemptDoc[]; rewards: RewardData }) {
+  const { profile, displayName } = useStudent();
+  const g = profile?.guide;
+  if (!g || g === "none") return null;
+  const last = attempts.reduce((m, a) => Math.max(m, toMs(a.finishedAt)), 0);
+  const away = last > 0 && Date.now() - last > 4 * 86_400_000;
+  const done = rewards.daily.some((d) => d.date === todayIso());
+  const name = vocative(displayName);
+  const seed = new Date().getDate();
+  const text = away ? guideLine({ kind: "back", name }, seed) : guideLine({ kind: "hello", name, ...(done ? {} : { challenge: "Dnes nás čeká krátká výzva." }) }, seed);
+  return <p className="guide-hello"><span className="guide-face" aria-hidden="true">{g}</span><span className="guide-bubble">{text}</span></p>;
+}
+
+/** Small link to the garden with a count of plants that would like watering. */
+export function GardenTeaser({ rewards }: { rewards: RewardData }) {
+  const { topics } = useStudent();
+  const plants = plantsOf(topics ?? [], rewards.skills, todayIso());
+  if (plants.length === 0) return null;
+  const thirsty = plants.filter((p) => p.need === "problem" || p.need === "due").length;
+  const grown = plants.filter((p) => (p.doc?.peak ?? 0) >= 3).length;
+  return (
+    <Link to="/zahrada" className="garden-teaser card">
+      <span className="garden-teaser-icons" aria-hidden="true">{[...plants].sort((x, y) => (y.doc?.peak ?? 0) - (x.doc?.peak ?? 0)).slice(0, 6).map((p) => plantIcon(p.subject, p.doc?.peak ?? 0)).join(" ")}</span>
+      <span><b>Moje zahrada znalostí</b><br /><span className="muted small">{plants.length} {plants.length === 1 ? "rostlinka" : plants.length < 5 ? "rostlinky" : "rostlinek"}{grown ? `, ${grown} už ${grown === 1 ? "vyrostla" : grown < 5 ? "vyrostly" : "vyrostlo"}` : ""}{thirsty ? ` · 💧 ${thirsty} potřebuje zalít` : ""}</span></span>
+    </Link>
   );
 }

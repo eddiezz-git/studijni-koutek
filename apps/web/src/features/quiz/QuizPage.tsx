@@ -10,6 +10,7 @@ import { claimDaily } from "../../data/rewards";
 import { updateSkills, type SkillChange } from "../../data/skills";
 import { LEVELS } from "@sk/practice";
 import { TEXT, answerLine, resultLine, type Skin } from "../../ui/skin";
+import { guideLine } from "../../ui/guide";
 import { QUESTIONS, plural, outOf } from "../../ui/plural";
 import { SpeakButton } from "../../ui/SpeakButton";
 import { useStudent } from "../library/student";
@@ -98,6 +99,8 @@ function QuizRunner({ topic, draft: initialDraft, items: initialItems, progress,
   // Adaptive practice (ADR-020): the list can grow by a similar example, basics or a retry.
   const [items, setItems] = useState(initialItems);
   const [notes, setNotes] = useState<Record<number, string>>({});
+  const { profile: me } = useStudent();
+  const guide = me?.guide && me.guide !== "none" ? me.guide : null;
   const adapt = useRef({ inserted: 0, retried: new Set<string>(), basicsDone: new Set<string>(), mistakeSkill: undefined as string | undefined });
   const [leaving, setLeaving] = useState(false);
   // Hint step shown: 0 none, 1–3 hints, 4 full solution (ADR-019).
@@ -212,7 +215,7 @@ function QuizRunner({ topic, draft: initialDraft, items: initialItems, progress,
   };
   const answered = index + (feedback ? 1 : 0);
 
-  if (finished) return <Results topic={topic} answers={draft.answers} rewardMode={rewardMode} young={young} test={!learn} star={star} skin={skin} grown={grown} />;
+  if (finished) return <Results topic={topic} answers={draft.answers} rewardMode={rewardMode} young={young} test={!learn} star={star} skin={skin} grown={grown} guide={guide} />;
   if (!item) return null;
 
   const q = item.question;
@@ -259,9 +262,11 @@ function QuizRunner({ topic, draft: initialDraft, items: initialItems, progress,
             <>
               {feedback.result.reason && REASON_TEXT[feedback.result.reason] && <p>{REASON_TEXT[feedback.result.reason]}</p>}
               {feedback.mistake && <p className="mistake-tip">🔎 {feedback.mistake}</p>}
+              {guide && feedback.result.outcome === "incorrect" && <p className="guide-line"><span aria-hidden="true">{guide}</span> {guideLine({ kind: "wrong" }, index)}</p>}
               <p>Správně je: <b>{feedback.answer.expected}</b></p>
             </>
           )}
+          {guide && feedback.result.outcome === "correct" && draft.answers.some((a) => a.questionId === feedback.answer.questionId && a.outcome === "incorrect") && <p className="guide-line"><span aria-hidden="true">{guide}</span> {guideLine({ kind: "corrected" }, index)}</p>}
           {q.explanation && <p className="explanation">💡 {q.explanation}</p>}
           <button className="btn primary big" autoFocus onClick={() => commit(feedback.answer)}>
             {index + 1 === items.length ? "Dokončit" : "Další"}
@@ -432,7 +437,7 @@ function AnswerInput({ item, disabled, onSubmit, young, lang, reveal }: { item: 
   );
 }
 
-function Results({ topic, answers, rewardMode, young, test, star, skin, grown }: { topic: Topic; answers: AttemptAnswer[]; rewardMode: "percent" | "per-correct"; young: boolean; test: boolean; star: "none" | "pending" | "won" | "had"; skin: Skin; grown: SkillChange[] }) {
+function Results({ topic, answers, rewardMode, young, test, star, skin, grown, guide }: { topic: Topic; answers: AttemptAnswer[]; rewardMode: "percent" | "per-correct"; young: boolean; test: boolean; star: "none" | "pending" | "won" | "had"; skin: Skin; grown: SkillChange[]; guide: string | null }) {
   const navigate = useNavigate();
   const [line] = useState(() => {
     const s0 = summarize(answers, rewardMode);
@@ -447,6 +452,7 @@ function Results({ topic, answers, rewardMode, young, test, star, skin, grown }:
         <p className="lead">Dnes máš {outOf(s.correct, known)} správně.</p>
         {line && <p className="magic-line">{line}</p>}
         {corrected(answers) > 0 && <p className="corrected">Napodruhé správně: {corrected(answers)} ✓</p>}
+      {guide && <GuideResult guide={guide} answers={answers} grown={grown} />}
         <SkillGrowth grown={grown} />
         <section className="daily-star card" role="status">
           {star === "won" && <><p className="stars">⭐</p><p><b>{TEXT[skin].starWon}</b></p></>}
@@ -471,6 +477,7 @@ function Results({ topic, answers, rewardMode, young, test, star, skin, grown }:
       {/* What the child managed alone and with help (ADR-019). */}
       {!young && answers.some((a) => a.hintLevel) && <p className="muted">Samostatně: {answers.filter((a) => a.outcome === "correct" && !a.hintLevel).length}, s nápovědou: {answers.filter((a) => a.outcome === "correct" && a.hintLevel).length}</p>}
       {corrected(answers) > 0 && <p className="corrected">Napodruhé správně: {corrected(answers)} ✓</p>}
+      {guide && <GuideResult guide={guide} answers={answers} grown={grown} />}
       <SkillGrowth grown={grown} />
 
       {test && wrong.length > 0 && (
@@ -548,4 +555,15 @@ function corrected(answers: AttemptAnswer[]): number {
     else if (a.outcome === "correct" && wrong.has(a.questionId)) fixed.add(a.questionId);
   }
   return fixed.size;
+}
+
+/** The guide comments on a real improvement, otherwise a short closing line (ADR-021). */
+function GuideResult({ guide, answers, grown }: { guide: string; answers: AttemptAnswer[]; grown: SkillChange[] }) {
+  const up = grown.find((g) => g.after > g.before && g.before >= 1);
+  let text: string;
+  if (up) {
+    const mine = answers.filter((a) => a.skillId === up.skillId);
+    text = guideLine({ kind: "improved", skill: up.title, correct: mine.filter((a) => a.outcome === "correct").length, total: mine.length });
+  } else text = guideLine({ kind: "done" });
+  return <p className="guide-hello"><span className="guide-face" aria-hidden="true">{guide}</span><span className="guide-bubble">{text}</span></p>;
 }

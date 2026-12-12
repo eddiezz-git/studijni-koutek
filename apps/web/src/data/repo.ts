@@ -10,6 +10,7 @@ import {
   orderBy,
   query,
   setDoc,
+  updateDoc,
   where,
   type Unsubscribe,
 } from "firebase/firestore";
@@ -19,6 +20,11 @@ export type Topic = TopicDoc & { id: string };
 export type Student = StudentDoc & { id: string };
 
 const fam = (f: string) => `families/${f}`;
+
+/** The child picks its animal guide (rules allow the child to change only avatar, theme and guide). */
+export function setOwnGuide(familyId: string, studentId: string, guide: string): Promise<void> {
+  return updateDoc(doc(db, `families/${familyId}/students/${studentId}`), { guide }).catch(() => undefined);
+}
 
 export async function listStudents(familyId: string): Promise<Student[]> {
   const snap = await getDocs(collection(db, `${fam(familyId)}/students`));

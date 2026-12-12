@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import type { AttemptDoc, ProgressDoc } from "@sk/schema";
 import { listAttempts, listProgress, type Topic } from "../../data/repo";
-import { DailyChallenge, Forest, useRewards, type RewardData } from "./Challenge";
+import { DailyChallenge, Forest, GardenTeaser, GuideHello, useRewards, type RewardData } from "./Challenge";
 import { QUESTIONS, TOPICS, plural } from "../../ui/plural";
 import { SubjectChip, examText, isUpcoming, subjectMeta, vocative } from "../../ui/subjects";
 import { StudentShell } from "./StudentShell";
@@ -101,6 +101,7 @@ function OlderHome({ data, rec }: { data: HomeData; rec: Recommendation | null }
         <section className="hero-plain">
           <h1>{TEXT[skin].greeting(vocative(displayName))}</h1>
         </section>
+        <GuideHello attempts={attempts} rewards={rewards} />
         <DailyChallenge rec={rec} progress={progress} attempts={attempts} rewards={rewards} />
 
         <section className="stack">
@@ -116,6 +117,7 @@ function OlderHome({ data, rec }: { data: HomeData; rec: Recommendation | null }
           <Link to="/vysledky" className="stat stat-link"><strong>{attempts.length}</strong><span>Splněné kvízy</span></Link>
           <div className="stat"><strong>{average === null ? "–" : `${average} %`}</strong><span>Průměr kvízů</span></div>
         </section>
+        <GardenTeaser rewards={rewards} />
         <Forest attempts={attempts} rewards={rewards} />
       </main>
     </StudentShell>
@@ -322,6 +324,7 @@ function YoungHome({ data, rec }: { data: HomeData; rec: Recommendation | null }
             <h1>Ahoj {vocative(displayName)}!</h1>
           </div>
         </section>
+        <GuideHello attempts={data.attempts} rewards={data.rewards} />
         <DailyChallenge rec={rec} progress={data.progress} attempts={data.attempts} rewards={data.rewards} />
         <Status />
         <div className="topic-grid">
@@ -336,6 +339,7 @@ function YoungHome({ data, rec }: { data: HomeData; rec: Recommendation | null }
             );
           })}
         </div>
+        <GardenTeaser rewards={data.rewards} />
         <Forest attempts={data.attempts} rewards={data.rewards} />
         {profile?.showGrades && <Link className="btn" to="/znamky">📊 Moje známky</Link>}
       </main>

@@ -159,6 +159,7 @@ describe("student", () => {
   it("changes only avatar and theme of own profile", async () => {
     const ref = doc(studentA(), `families/${FAM}/students/${A}`);
     await assertSucceeds(updateDoc(ref, { avatar: "owl", theme: "green" }));
+    await assertSucceeds(updateDoc(ref, { guide: "🦔" })); // animal guide (ADR-021)
     await assertFails(updateDoc(ref, { grade: 9 }));
     await assertFails(updateDoc(doc(studentA(), `families/${FAM}/students/${B}`), { avatar: "owl" }));
   });

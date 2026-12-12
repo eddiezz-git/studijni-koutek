@@ -160,3 +160,13 @@ Logika je v `packages/practice/src/adapt.ts`, parametry v `SPACING` a `ADAPT`.
 - chyba bez podobné otázky → stejná otázka znovu po 3 dalších;
 - obtížnost: 2 samostatné úspěchy po sobě → zbývající otázky dovednosti od nejtěžší, chyba → od nejsnazší.
 Na konci se ukáže „Napodruhé správně: N ✓“ a které dovednosti povyrostly.
+
+## ADR-021: Zahrada znalostí a zvířecí průvodce (Etapa 3)
+
+**Dva propojené systémy pokroku.** Hvězdy za snahu zůstávají beze změny (denní hvězda za dokončenou výzvu, i s nápovědou nebo s chybami, zvířátka za každých 5 hvězd, ochrana proti duplicitě). Nově přibyly rostliny za zvládnutí: každá dovednost je jedna rostlinka na stránce `/zahrada`.
+
+**Vzhled rostliny** podle nejvyšší dosažené úrovně (`peak`), takže nikdy nezmenší, neuschne ani nezmizí: 🌰 semínko, 🌱 klíček, 🌿 rostlinka, strom podle předmětu (matematika dub 🌳, angličtina slunečnice 🌻, přírodověda a prvouka smrk 🌲, čeština třešeň 🌸, vlastivěda jabloň 🍎), u úrovně 4 navíc ✨. Aktuální potřebu ukazuje zvlášť konvička 💧: dovednost je na řadě k opakování nebo se v ní teď objevují chyby. Rostliny jsou seskupené podle předmětů a při více tématech v předmětu podle témat.
+
+**Detail rostliny:** název, úroveň (případně „zatím málo údajů“), co už dítě zvládlo (počet otázek samostatně, počet dní), co může procvičit a tlačítko na 2 příklady této dovednosti („💧 Zalít – 2 příklady“). Úvod dítěte má odkaz se souhrnem zahrady.
+
+**Průvodce.** Dítě si v zahradě vybere průvodce (liška, sova, ježek, veverka nebo zvířátko ze svého lesa) nebo „Bez průvodce“; ukládá se `students/{s}.guide`, pravidla to dítěti dovolují stejně jako avatar a vzhled. Průvodce se objeví jen po výběru a reaguje na skutečné události: pozdrav s dnešní výzvou, návrat po pauze delší než 4 dny, chyba, oprava napodruhé, zlepšení dovednosti (po kvízu, kde dovednost povyrostla z úrovně ≥ 1) a závěr. Šablony mají více variant, jsou rodově neutrální a bez online AI.

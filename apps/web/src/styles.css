@@ -642,3 +642,31 @@ table.grades tr.summary-row td { background: color-mix(in srgb, #f59e0b 10%, var
 .skill-growth .grew { font-weight: 800; color: var(--good); }
 .adapt-note { background: var(--accent-soft); border-radius: 12px; padding: .5rem .8rem; font-weight: 600; margin: 0 0 .6rem; }
 .corrected { font-weight: 700; color: var(--good); }
+
+/* ── Garden of knowledge and guide (ADR-021) ── */
+.garden-page h1 { margin-bottom: .2rem; }
+.garden-summary { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+.garden-count { font-weight: 700; font-size: 1.1rem; }
+.garden-bed { margin-top: 1.2rem; }
+.garden-topic { font-size: .95rem; margin: .6rem 0 .3rem; color: var(--muted); }
+.plants { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: .6rem; }
+.plant { position: relative; display: grid; justify-items: center; gap: .25rem; padding: .7rem .4rem; border-radius: 16px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; min-height: 120px; }
+.plant:hover { border-color: var(--accent); }
+.plant-icon { font-size: 2.6rem; line-height: 1; position: relative; }
+.plant.level-0 .plant-icon { font-size: 1.8rem; opacity: .8; }
+.plant.level-1 .plant-icon { font-size: 2rem; }
+.plant.level-2 .plant-icon { font-size: 2.3rem; }
+.plant.level-4 { background: linear-gradient(180deg, #fff7fb, var(--surface)); }
+.bloom { position: absolute; top: -6px; right: -12px; font-size: 1rem; }
+.water { position: absolute; top: 6px; right: 8px; font-size: 1.1rem; }
+.plant-name { font-size: .85rem; text-align: center; line-height: 1.2; }
+.plant-detail { display: grid; gap: .5rem; text-align: center; }
+.plant-big { font-size: 4rem; margin: 0; }
+.guide-picker { margin-top: 1.4rem; }
+.animal-pick.on { outline: 3px solid var(--accent); }
+.guide-hello { display: flex; gap: .6rem; align-items: center; margin: .2rem 0 .6rem; }
+.guide-face { font-size: 2rem; }
+.guide-bubble { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: .45rem .8rem; }
+.guide-line { color: var(--muted); }
+.garden-teaser { display: flex; gap: .8rem; align-items: center; text-decoration: none; color: inherit; }
+.garden-teaser-icons { font-size: 1.6rem; white-space: nowrap; }
