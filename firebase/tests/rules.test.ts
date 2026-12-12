@@ -233,6 +233,15 @@ describe("grade visibility, daily stars, collection (ADR-017)", () => {
   });
 });
 
+describe("switch keys (ADR-025)", () => {
+  it("only the parent reads and writes the children's keys", async () => {
+    await assertSucceeds(setDoc(doc(parent(), `families/${FAM}/secrets/childKeys`), { keys: { [A]: "anna482" } }));
+    await assertSucceeds(getDoc(doc(parent(), `families/${FAM}/secrets/childKeys`)));
+    await assertFails(getDoc(doc(studentA(), `families/${FAM}/secrets/childKeys`)));
+    await assertFails(setDoc(doc(studentA(), `families/${FAM}/secrets/childKeys`), { keys: {} }));
+  });
+});
+
 describe("habits (ADR-024)", () => {
   const habit = { studentId: A, title: "Klavír", icon: "🎹", minMinutes: 5, maxMinutes: 10, schedules: [], startDate: "2026-12-12", status: "active", gamification: true, exceptions: {} };
   it("parent defines, own child reads, sibling and child cannot change", async () => {

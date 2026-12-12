@@ -5,6 +5,7 @@ import { auth } from "../../firebase";
 import { useSession } from "../../session";
 import { ThemeSwitch } from "../../ui/ThemeSwitch";
 import { PasswordsSection } from "./PasswordsSection";
+import { SwitchKeysSection } from "./SwitchKeysSection";
 import { useStudio } from "./Studio";
 
 export function SettingsPage() {
@@ -54,6 +55,7 @@ export function SettingsPage() {
       </section>
 
       <PasswordsSection familyId={familyId} students={students ?? []} />
+      <SwitchKeysSection familyId={familyId} students={students ?? []} />
 
       <section className="card stack">
         <h2>Záloha</h2>

@@ -88,6 +88,11 @@ service cloud.firestore {
         allow write: if isParent(f);
       }
 
+      // Children's passwords for password-free switching by the parent (ADR-025). Parent only.
+      match /secrets/{id} {
+        allow read, write: if isParent(f);
+      }
+
       match /syncRecords/{id} {
         allow read, write: if isParent(f);
       }

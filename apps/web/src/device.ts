@@ -35,13 +35,15 @@ export function saveDevice(cfg: DeviceConfig): void {
 }
 
 const PARENT_EMAIL_KEY = "sk.parentEmail";
+/** Family parent e-mail from the build (.env.local VITE_PARENT_EMAIL): even a new device asks only for the password. */
+const DEFAULT_PARENT_EMAIL = (import.meta.env.VITE_PARENT_EMAIL as string | undefined) ?? "";
 
 /** Parent e-mail remembered on this device (switching to the parent asks only for the password). */
 export function rememberedParentEmail(): string {
   try {
-    return localStorage.getItem(PARENT_EMAIL_KEY) ?? loadDevice()?.parentEmail ?? "";
+    return localStorage.getItem(PARENT_EMAIL_KEY) ?? loadDevice()?.parentEmail ?? DEFAULT_PARENT_EMAIL;
   } catch {
-    return "";
+    return DEFAULT_PARENT_EMAIL;
   }
 }
 

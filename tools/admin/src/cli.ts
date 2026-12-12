@@ -124,7 +124,9 @@ async function main() {
       const password = await askChildPassword();
       await auth.updateUser(user.uid, { password });
       await auth.revokeRefreshTokens(user.uid);
-      console.log("Heslo změněno. Dítě se musí na svých zařízeních znovu přihlásit.");
+      // Password-free switching by the parent keeps working (ADR-025).
+      await db.doc(`families/${family}/secrets/childKeys`).set({ keys: { [student]: password } }, { merge: true });
+      console.log("Heslo změněno. Dítě se musí na svých zařízeních znovu přihlásit; rodič přepíná dál bez hesla.");
       break;
     }
 

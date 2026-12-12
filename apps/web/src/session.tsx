@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { studentEmail } from "@sk/schema";
 import { auth, keeperAuth, wipeLocalData } from "./firebase";
 import { loadDevice, rememberParentEmail } from "./device";
+import { getChildKeys } from "./data/switchKeys";
 
 export type Session =
   | { kind: "loading" }
@@ -57,12 +58,23 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     childKept: async (studentId) => {
       const k = keeperAuth(studentId);
       await k.authStateReady();
-      return !!k.currentUser;
+      if (k.currentUser) return true;
+      // A parent with the child's key saved in the family switches without a password on any device.
+      return session.kind === "parent" && !!(await getChildKeys(session.familyId))[studentId];
     },
     switchToChild: async (studentId) => {
       if (session.kind !== "parent") return false;
       const k = keeperAuth(studentId);
       await k.authStateReady();
+      if (!k.currentUser) {
+        const key = (await getChildKeys(session.familyId))[studentId];
+        if (!key) return false;
+        try {
+          await signInWithEmailAndPassword(k, studentEmail(session.familyId, studentId), key);
+        } catch {
+          return false;
+        }
+      }
       const u = k.currentUser;
       if (!u) return false;
       try {
@@ -70,8 +82,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         await updateCurrentUser(auth, u);
         return true;
       } catch {
+        // Expired (e.g. the password changed): try the saved key once more.
         await signOut(k).catch(() => undefined);
-        return false;
+        const key = (await getChildKeys(session.familyId))[studentId];
+        if (!key) return false;
+        try {
+          const cred = await signInWithEmailAndPassword(k, studentEmail(session.familyId, studentId), key);
+          await updateCurrentUser(auth, cred.user);
+          return true;
+        } catch {
+          return false;
+        }
       }
     },
     signInParent: async (email, password) => {

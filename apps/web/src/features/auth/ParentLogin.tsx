@@ -8,6 +8,8 @@ import { authErrorText, useSession } from "../../session";
 export function ParentLogin({ firstRun = false }: { firstRun?: boolean }) {
   const { signInParent } = useSession();
   const [email, setEmail] = useState(() => rememberedParentEmail());
+  // A known parent e-mail is not asked again: only the password (ADR-025).
+  const [editEmail, setEditEmail] = useState(() => !rememberedParentEmail());
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -47,13 +49,20 @@ export function ParentLogin({ firstRun = false }: { firstRun?: boolean }) {
           }
         }}
       >
-        <label className="field">
-          <span>E-mail rodiče</span>
-          <input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
-        </label>
+        {editEmail ? (
+          <label className="field">
+            <span>E-mail rodiče</span>
+            <input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          </label>
+        ) : (
+          <p className="muted small">
+            <input type="email" autoComplete="username" value={email} readOnly hidden />
+            Účet: {email} · <button type="button" className="link-btn small" onClick={() => setEditEmail(true)}>Jiný e-mail</button>
+          </p>
+        )}
         <label className="field">
           <span>Heslo</span>
-          <input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          <input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required autoFocus={!editEmail} aria-label="Heslo" />
         </label>
         {error && <p className="error">{error}</p>}
         {info && <p className="ok">{info}</p>}
