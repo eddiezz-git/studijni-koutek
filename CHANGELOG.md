@@ -3,6 +3,9 @@
 Formát podle [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/).
 
 
+## 2026-12-12 – Přepnutí na dítě bez hesla (ADR-025)
+- Přihlášený rodič přepne na dítě, které už se na zařízení jednou přihlásilo, bez jeho hesla.
+
 ## 2026-12-12 – Moje návyky (ADR-024)
 - Nová funkce pro pravidelné aktivity (první: klavír s kroužkem ve středu): karta na úvodu s týdnem, rychlý záznam, oprava, časovač.
 - Notičky a hudební strom s milníky, oddělené od studijních hvězd.

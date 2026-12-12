@@ -50,7 +50,7 @@ interface Option {
 }
 
 function SwitchDialog({ current, onClose }: { current: string; onClose: () => void }) {
-  const { signInStudent, signInParent, signOutAll } = useSession();
+  const { signInStudent, signInParent, signOutAll, session, childKept, switchToChild } = useSession();
   const device = loadDevice();
   const options: Option[] = [
     ...(device?.profiles ?? []).map((p) => ({ id: p.studentId, icon: p.avatar, name: p.displayName, role: "Žák", desc: "Učení, kartičky, kvízy a přehled vlastních výsledků" })),
@@ -64,8 +64,24 @@ function SwitchDialog({ current, onClose }: { current: string; onClose: () => vo
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const needEmail = chosen === "parent" && !known;
+  // A signed-in parent switches to a child kept on this device without the child's password (ADR-025).
+  const [kept, setKept] = useState(false);
+  useEffect(() => {
+    let live = true;
+    setKept(false);
+    if (session.kind === "parent" && chosen !== "parent") void childKept(chosen).then((k) => live && setKept(k));
+    return () => { live = false; };
+  }, [chosen, session.kind]); // eslint-disable-line react-hooks/exhaustive-deps
+  const noPassword = kept && chosen !== "parent";
 
   const submit = async () => {
+    if (noPassword) {
+      setBusy(true);
+      if (await switchToChild(chosen)) { location.hash = "#/"; onClose(); return; }
+      setKept(false); setBusy(false);
+      setError("Přihlášení dítěte vypršelo. Zadej jednou jeho heslo.");
+      return;
+    }
     if (!password || (chosen === "parent" && !email.trim())) return;
     setBusy(true);
     setError("");
@@ -89,7 +105,7 @@ function SwitchDialog({ current, onClose }: { current: string; onClose: () => vo
       footer={
         <>
           <button type="button" className="btn" onClick={() => signOutAll(false)}>Odhlásit se</button>
-          <button type="submit" form="switch-form" className="btn primary" disabled={busy || !password}>Přihlásit se</button>
+          <button type="submit" form="switch-form" className="btn primary" disabled={busy || (!password && !noPassword)}>{noPassword ? "Přepnout" : "Přihlásit se"}</button>
         </>
       }
     >
@@ -130,6 +146,9 @@ function SwitchDialog({ current, onClose }: { current: string; onClose: () => vo
           </label>
         )}
         {!needEmail && <input type="text" name="username" autoComplete="username" value={chosen === "parent" ? email : options.find((o) => o.id === chosen)?.name ?? ""} readOnly hidden />}
+        {noPassword ? (
+          <p className="muted">Dítě je na tomto zařízení přihlášené. Přepnutí nevyžaduje heslo. Zpět do rodičovského účtu se přihlásíš svým heslem.</p>
+        ) : (
         <label className="field">
           <span>Heslo</span>
           <span className="muted small">Zadej heslo pro vybraný účet.</span>
@@ -148,6 +167,8 @@ function SwitchDialog({ current, onClose }: { current: string; onClose: () => vo
             <button type="button" className="btn" onClick={() => setShow(!show)} aria-pressed={show}>{show ? "Skrýt" : "Zobrazit"}</button>
           </div>
         </label>
+        )}
+        {session.kind === "parent" && chosen !== "parent" && !noPassword && <p className="muted small">Po prvním přihlášení si ho zařízení zapamatuje a příště heslo nebude potřeba.</p>}
         {error && <p className="error">{error}</p>}
       </form>
     </Modal>

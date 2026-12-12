@@ -1,8 +1,8 @@
-import { onIdTokenChanged, signInWithEmailAndPassword, signOut, type User } from "firebase/auth";
+import { onIdTokenChanged, signInWithEmailAndPassword, signOut, updateCurrentUser, type User } from "firebase/auth";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { studentEmail } from "@sk/schema";
-import { rememberParentEmail } from "./device";
-import { auth, wipeLocalData } from "./firebase";
+import { auth, keeperAuth, wipeLocalData } from "./firebase";
+import { loadDevice, rememberParentEmail } from "./device";
 
 export type Session =
   | { kind: "loading" }
@@ -17,6 +17,10 @@ interface SessionApi {
   signInParent: (email: string, password: string) => Promise<void>;
   /** Sign out; `wipe` also removes cached family data from this device. */
   signOutAll: (wipe: boolean) => Promise<void>;
+  /** Is this child's sign-in kept on this device (switch without password)? */
+  childKept: (studentId: string) => Promise<boolean>;
+  /** Signed-in parent switches to a kept child; false = the password is needed. */
+  switchToChild: (studentId: string) => Promise<boolean>;
 }
 
 const Ctx = createContext<SessionApi | null>(null);
@@ -47,6 +51,28 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     session,
     signInStudent: async (familyId, studentId, pin) => {
       await signInWithEmailAndPassword(auth, studentEmail(familyId, studentId), pin);
+      // Keep the child signed in on this device for password-free switching by the parent.
+      void signInWithEmailAndPassword(keeperAuth(studentId), studentEmail(familyId, studentId), pin).catch(() => undefined);
+    },
+    childKept: async (studentId) => {
+      const k = keeperAuth(studentId);
+      await k.authStateReady();
+      return !!k.currentUser;
+    },
+    switchToChild: async (studentId) => {
+      if (session.kind !== "parent") return false;
+      const k = keeperAuth(studentId);
+      await k.authStateReady();
+      const u = k.currentUser;
+      if (!u) return false;
+      try {
+        await u.getIdToken(true); // fails when the password was changed meanwhile
+        await updateCurrentUser(auth, u);
+        return true;
+      } catch {
+        await signOut(k).catch(() => undefined);
+        return false;
+      }
     },
     signInParent: async (email, password) => {
       await signInWithEmailAndPassword(auth, email, password);
@@ -58,6 +84,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       }
       await signOut(auth);
       if (wipe) {
+        // Forget kept children too: the device is being handed over.
+        for (const p of loadDevice()?.profiles ?? []) await signOut(keeperAuth(p.studentId)).catch(() => undefined);
         await wipeLocalData();
         location.reload(); // Firestore must be re-created after terminate()
       }
