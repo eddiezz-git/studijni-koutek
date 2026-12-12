@@ -96,6 +96,8 @@ V hlavičce každého účtu je jméno s tlačítkem Přepnout, Odhlásit se a D
 
 Známky stahuje jen rodič. Aplikace na Edookit nesahá: přístup do Edookitu má jen Edookit MCP server na počítači rodiče. Nástroj `portal_grades_export` načte výpis hodnocení a detaily (váha, přesné datum, vazba na písemku; detaily ukládá do mezipaměti na disku) a zapíše soubor `rsp.school` v1 do složky Stažené. Rodič ho nahraje ve studiu (Známky → Stáhnout známky z Edookitu). Import přidá nové a aktualizuje změněné známky, nic nemaže.
 
+Přezdívky dětí (jak jsou ve studiu) převádí na jména v Edookitu a na složku pro export místní soubor `children.json` Edookit MCP serveru (mimo Git); pokyn ze studia proto nikdy není potřeba upravovat. Dítě se složkou dostane vlastní soubor, ostatní jdou do jednoho souboru ve Stažených.
+
 Dítě je v souboru jen pseudonymem a ročníkem. Pseudonymy přiděluje studio podle abecedního pořadí ID dětí; při importu se kontroluje i ročník a přiřazení jde ručně změnit.
 
 Známky se ukládají do `families/{f}/students/{s}/school/g-{edookitId}` (`kind: "grade"`). Dítě je čte (dlaždice „Známky ze školy“ a stránka Známky), zapisuje jen rodič. Průměr je vážený podle váhy; souhrnná hodnocení (čtvrtletí, pololetí) a nečíselné známky se do průměru nepočítají. Slovní hodnocení se uloží jako text známky a zobrazí se bez průměru.

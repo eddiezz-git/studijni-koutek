@@ -6,16 +6,6 @@ import { Modal } from "../../ui/Modal";
 import { GradesView } from "../grades/GradesView";
 import { useStudio } from "./Studio";
 
-const NAMES_KEY = "sk.edookitNames";
-
-function loadNames(): Record<string, string> {
-  try {
-    return JSON.parse(localStorage.getItem(NAMES_KEY) ?? "{}") as Record<string, string>;
-  } catch {
-    return {};
-  }
-}
-
 /** Stable pseudonyms for the exchange file: students sorted by id → student-a, student-b … */
 export function pseudonyms(students: Student[]): Map<string, string> {
   return new Map([...students].sort((a, b) => a.id.localeCompare(b.id)).map((s, i) => [s.id, `student-${String.fromCharCode(97 + i)}`]));
@@ -73,10 +63,6 @@ interface Plan {
 }
 
 function ImportDialog({ familyId, students, onClose, onDone }: { familyId: string; students: Student[]; onClose: () => void; onDone: () => void }) {
-  const [names, setNames] = useState<Record<string, string>>(() => {
-    const stored = loadNames();
-    return Object.fromEntries(students.map((s) => [s.id, stored[s.id] ?? s.displayName]));
-  });
   const codes = useMemo(() => pseudonyms(students), [students]);
   const [copied, setCopied] = useState(false);
   const [text, setText] = useState("");
@@ -85,17 +71,9 @@ function ImportDialog({ familyId, students, onClose, onDone }: { familyId: strin
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState("");
 
-  const children = students.map((s) => `{ "student": "${names[s.id] ?? s.displayName}", "pseudonym": "${codes.get(s.id)}", "grade": ${s.grade} }`);
-  const prompt = `Stáhni známky z Edookitu pro Studijní koutek. Použij nástroj portal_grades_export s parametrem children: [${children.join(", ")}]. Nic v Edookitu neměň. Na konci mi napiš cestu k vytvořenému souboru a počet známek u každého dítěte.`;
-
-  const saveNames = (next: Record<string, string>) => {
-    setNames(next);
-    try {
-      localStorage.setItem(NAMES_KEY, JSON.stringify(next));
-    } catch {
-      /* storage unavailable */
-    }
-  };
+  // Nicknames are resolved to portal names (and export folders) by children.json of the Edookit MCP server.
+  const children = students.map((s) => `{ "student": "${s.displayName}", "pseudonym": "${codes.get(s.id)}", "grade": ${s.grade} }`);
+  const prompt = `Stáhni známky z Edookitu pro Studijní koutek. Použij nástroj portal_grades_export s parametrem children: [${children.join(", ")}]. Nic v Edookitu neměň. Na konci mi napiš cesty k vytvořeným souborům a počet známek u každého dítěte.`;
 
   const check = async (raw: string) => {
     setDone("");
@@ -157,15 +135,7 @@ function ImportDialog({ familyId, students, onClose, onDone }: { familyId: strin
     >
       <section className="info-box">
         <p className="info-title">1. Stáhni známky přes Clauda</p>
-        <p>Edookit je přístupný jen z tvého počítače, proto známky stahuje Claude v aplikaci Claude na počítači s připojeným Edookitem. Uloží je do souboru ve složce Stažené.</p>
-        <div className="name-map">
-          {students.map((s) => (
-            <label key={s.id} className="field">
-              <span>{s.displayName}: jméno v Edookitu</span>
-              <input value={names[s.id] ?? ""} onChange={(e) => saveNames({ ...names, [s.id]: e.target.value })} />
-            </label>
-          ))}
-        </div>
+        <p>Edookit je přístupný jen z tvého počítače, proto známky stahuje Claude v aplikaci Claude na počítači s připojeným Edookitem. Každé dítě se uloží do vlastní složky podle nastavení Edookit MCP (children.json), jinak do Stažených.</p>
         <pre className="cmd">{prompt}</pre>
         <button
           className="btn small"
@@ -182,7 +152,7 @@ function ImportDialog({ familyId, students, onClose, onDone }: { familyId: strin
         </button>
       </section>
       <section className="info-box">
-        <p className="info-title">2. Nahraj soubor se známkami</p>
+        <p className="info-title">2. Nahraj soubor se známkami (u každého dítěte zvlášť)</p>
         <input
           type="file"
           accept=".json,application/json"

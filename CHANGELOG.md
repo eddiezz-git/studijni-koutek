@@ -6,6 +6,7 @@ Formát podle [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/).
 
 ### Přidáno
 
+- 2026-12-12: Pokyn pro stažení známek používá přezdívky dětí; jména v Edookitu a složky pro soubory řeší `children.json` Edookit MCP serveru. Ve studiu zmizela pole „jméno v Edookitu“.
 - 2026-12-12: Heslo rodiče podle stejného pravidla jako u dětí (min. 6 znaků, písmena i číslice); admin CLI `parent:password`. Zařízení si e-mail rodiče zapamatuje při prvním přihlášení, přepnutí na rodiče chce jen heslo.
 - 2026-12-12: Známky z Edookitu: formát `rsp.school` v1 (`@sk/schema`, vážený průměr, hodnota známky), studio Známky s tlačítkem Stáhnout známky z Edookitu (pokyn pro Clauda s nástrojem `portal_grades_export`, nahrání souboru, kontrola nové/změněné/beze změny, přiřazení dítěte), dítě: dlaždice „Známky ze školy Ø (n×)“ a stránka Známky po předmětech s detaily. Testy pravidel pro známky.
 - 2026-12-12: Hlavička účtu: jméno s tlačítkem Přepnout (okno s výběrem účtu a heslem), Odhlásit se a Do mobilu (rychlá instalace, kde ji prohlížeč nabízí, jinak návod pro Android, iPhone/iPad a počítač). Přihlášení rodiče s ikonou a předvyplněným e-mailem.
