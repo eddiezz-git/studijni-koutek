@@ -436,3 +436,11 @@ table.grades tr.summary-row td { background: color-mix(in srgb, #f59e0b 10%, var
 .name-map { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; width: 100%; }
 .import-plan { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; width: 100%; }
 .info-box textarea.json, .info-box .cmd { width: 100%; }
+
+/* Import: návod z fotky */
+.howto h2 { font-size: 1.2em; }
+.howto-steps { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 8px; }
+.howto-steps q { font-style: italic; }
+.prompt-details { background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; }
+.prompt-details > summary { cursor: pointer; font-weight: 800; list-style-position: inside; }
+.prompt-details[open] > summary { margin-bottom: 12px; }

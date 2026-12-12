@@ -53,10 +53,10 @@ export function ImportPage() {
   return (
     <main className="page">
       <h1>Import učiva</h1>
-      <PromptHelper />
+      <PhotoHowTo />
 
       <section className="card stack">
-        <h2>2. Vlož odpověď z Claude</h2>
+        <h2>Vlož odpověď nebo nahraj soubor od Clauda</h2>
         <textarea
           className="json"
           rows={10}
@@ -95,7 +95,7 @@ export function ImportPage() {
 
       {pkg && (
         <section className="card stack">
-          <h2>3. Náhled a přiřazení</h2>
+          <h2>Náhled a přiřazení</h2>
           {warnings.length > 0 && (
             <details>
               <summary>{warnings.length} upozornění</summary>
@@ -146,6 +146,27 @@ export function ImportPage() {
   );
 }
 
+/** How to turn photos of a textbook or notebook into a quiz (shown first on the import page). */
+function PhotoHowTo() {
+  return (
+    <section className="card stack howto">
+      <h2>📷 Jak vytvořit kvíz z fotky učebnice nebo sešitu</h2>
+      <ol className="howto-steps">
+        <li>Vyfoť 1–4 stránky z učebnice, pracovního sešitu nebo sešitu. Ostře a celé stránky.</li>
+        <li>
+          Nahraj fotky do chatu s Claudem a napiš třeba: <q>Připrav z toho kvíz do Studijního koutku pro 4. třídu, písemka 15. 12.</q>
+          {" "}V chatu, kde Claude Studijní koutek zná, to stačí. V jiném chatu přidej prompt níže.
+        </li>
+        <li>Claude připraví výpisky, kartičky a otázky a vrátí soubor JSON. Ten nahraj nebo vlož níže, zkontroluj a importuj. Pak téma v Učivu schval.</li>
+      </ol>
+      <details className="prompt-details">
+        <summary>📋 Zkopírovat prompt pro jiný chat s Claudem</summary>
+        <PromptHelper />
+      </details>
+    </section>
+  );
+}
+
 function PromptHelper() {
   const { students } = useStudio();
   const [grade, setGrade] = useState(String(students[0]?.grade ?? 4));
@@ -162,9 +183,8 @@ function PromptHelper() {
     .replaceAll("{{PSEUDONYM}}", pseudonym);
 
   return (
-    <section className="card stack">
-      <h2>1. Prompt pro Claude</h2>
-      <p className="muted">Vyplň, zkopíruj a vlož do Claude spolu s fotkami podkladů. Jméno dítěte se do Claude neposílá.</p>
+    <div className="stack">
+      <p className="muted">Vyplň, zkopíruj a vlož do chatu spolu s fotkami. Prompt obsahuje celý formát souboru. Jméno dítěte se do Claude neposílá, jen ročník.</p>
       <div className="row-wrap">
         <label className="field"><span>Ročník</span>
           <select value={grade} onChange={(e) => setGrade(e.target.value)}>
@@ -185,6 +205,6 @@ function PromptHelper() {
       >
         {copied ? "Zkopírováno ✓" : "Zkopírovat prompt"}
       </button>
-    </section>
+    </div>
   );
 }
