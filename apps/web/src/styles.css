@@ -778,3 +778,105 @@ table.grades tr.summary-row td { background: color-mix(in srgb, #f59e0b 10%, var
 .km-table td.row-actions { white-space: normal; }
 .km-table .row-actions { display: flex; flex-direction: column; gap: 4px; align-items: stretch; min-width: 110px; }
 .km-table .row-actions .btn { margin: 0; }
+
+/* ===== Profile picker "Strom znalostí" and sign-in screens (ADR-027) ===== */
+.tree-picker, .tree-auth {
+  --accent: #20584b; --accent-hover: #183f37; --accent-text: #fff; --accent-soft: #e3eee5;
+  --surface: #fffef8; --surface-2: #f3efe0; --text: #183f37; --muted: #56695f; --line: #d8d3bd; --bad: #b4441c;
+  color-scheme: light;
+  color: var(--text);
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+}
+.tree-picker { position: relative; min-height: 100svh; display: grid; place-items: center; overflow: hidden; isolation: isolate; background: #f4ead8; }
+/* Wide monitors: the margins continue the colours of the illustration's edges. */
+.tree-picker.stage {
+  background:
+    linear-gradient(to bottom, #f9ecd8 0%, #f9ebd7 30%, #faeedc 50%, #faeddb 70%, #faefdd 80%, #e3dfc4 85%, #dfddc2 90%, #c5c9a7 95%, #c5c8a7 100%) left / 50.5% 100% no-repeat,
+    linear-gradient(to bottom, #cacda7 0%, #ced1ad 5%, #c9cca7 15%, #b9c08f 20%, #c6c89f 30%, #d0cc9d 40%, #f9ebd8 45%, #faecda 60%, #faedda 75%, #e0ddc1 80%, #dfdcc0 85%, #bcc29d 90%, #b9bf9d 100%) right / 50% 100% no-repeat;
+}
+/* Narrower than the scene: the scene sits on the bottom, the band above continues the sky and the crown. */
+@media (max-aspect-ratio: 8/5) {
+  .tree-picker.stage { place-items: end center; background: linear-gradient(90deg, #f9ecd8 0, #f9ecd8 42%, #d9d6b4 58%, #cacda7 100%); }
+}
+.tree-picker button { color: inherit; cursor: pointer; font: inherit; border: 0; background: none; padding: 0; }
+.tree-brand { display: flex; align-items: center; gap: .8em; font-weight: 800; letter-spacing: -.03em; color: #183f37; }
+.tree-logo-mark { width: 2.75em; flex: none; }
+.tree-question { margin: 0; font: 600 2rem/1.05 Georgia, "Times New Roman", serif; letter-spacing: -.045em; color: #183f37; }
+.tree-char { width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 4px 3px #423b2a1c); }
+.tree-label {
+  background: #fffef8; color: #183f37; border: 1px solid #26423720; border-radius: 4em;
+  display: flex; justify-content: center; align-items: center; gap: 1em;
+  padding: .6em 1.35em; box-shadow: 0 .25em .6em #2f473313; font-weight: 650; white-space: nowrap;
+}
+.tree-label::after { content: "›"; font: 1.3em/.9 Arial, sans-serif; }
+.tree-profile { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.tree-profile:is(:hover, :focus-visible, :active) .tree-label { background: #20584b; color: #fff; }
+.tree-profile:focus-visible { outline: 3px solid #216f63; outline-offset: 5px; border-radius: 18px; }
+.tree-profile .tail, .tree-profile .ear, .tree-profile .eyes, .tree-profile .head { transform-box: fill-box; transform-origin: center bottom; }
+.tree-profile .tail { transform-origin: 90% 85%; }
+.tree-profile .eyes { transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .tree-label { transition: background-color .2s, color .2s; }
+  .tree-profile:is(:hover, :focus-visible, :active) .tail { animation: tree-wave .76s ease-in-out; }
+  .tree-profile:is(:hover, :focus-visible, :active) .ear { animation: tree-wave .58s ease-in-out; }
+  .tree-profile:is(:hover, :focus-visible, :active) .eyes { animation: tree-blink .56s ease-in-out; }
+  .tree-profile.owl:is(:hover, :focus-visible, :active) .head { animation: tree-tilt .8s ease; }
+  .tree-profile.rabbit:is(:hover, :focus-visible, :active) .tree-char { animation: tree-hop .56s ease; }
+}
+@keyframes tree-wave { 25% { transform: rotate(15deg); } 65% { transform: rotate(-9deg); } }
+@keyframes tree-blink { 30%, 48% { transform: scaleY(.08); } }
+@keyframes tree-tilt { 50% { transform: rotate(9deg); } }
+@keyframes tree-hop { 42% { transform: translateY(-7%); } }
+
+/* Scene: the illustration keeps its 1.6 ratio, so the owl stays on the branch. */
+.tree-picker.stage .tree-stage {
+  width: min(100vw, 160svh); aspect-ratio: 1.6; position: relative; container-type: inline-size;
+  background: url("./features/auth/assets/strom.webp") center / 100% 100% no-repeat;
+}
+.stage .tree-brand { position: absolute; left: 6%; top: 8%; font-size: max(2cqw, 1.05rem); }
+.stage .tree-question { position: absolute; left: 6%; top: 33%; font-size: max(5.3cqw, 2rem); }
+.stage .tree-profiles { display: contents; }
+.stage .tree-profile { position: absolute; width: 15%; display: grid; justify-items: center; gap: .45cqw; transform: translateX(-50%); }
+.stage .tree-label { font-size: max(1.45cqw, 1rem); }
+.stage .slot-1 { left: 57%; bottom: 7%; }
+.stage .slot-2 { left: 84%; bottom: 7%; }
+.stage .slot-single { left: 52%; bottom: 7%; }
+.stage .tree-profile.owl { left: 84%; bottom: 49.7%; width: 12%; }
+
+/* Rows: phones, portrait tablets, low windows, large zoom and more than two children. */
+.tree-picker.rows { display: block; }
+.tree-picker.rows::before {
+  content: ""; position: fixed; inset: 0; z-index: -1;
+  background: linear-gradient(#fffdf0b8, #fffdf0b8), url("./features/auth/assets/strom.webp") 28% center / cover no-repeat;
+}
+.rows .tree-stage { width: min(100%, 560px); margin: 0 auto; padding: 5svh 7% 4svh; display: flex; flex-direction: column; }
+.rows .tree-brand { font-size: 1.3rem; }
+.rows .tree-question { font-size: clamp(2rem, 9vw, 3.2rem); margin: 4svh 0 3svh; }
+.rows .tree-question br { display: none; }
+.rows .tree-profiles { display: flex; flex-direction: column; gap: 2svh; }
+.rows .tree-profile { display: grid; grid-template-columns: minmax(84px, 32%) 1fr; align-items: center; gap: 5%; width: 100%; text-align: left; }
+.rows .tree-char { max-height: 17svh; min-height: 72px; }
+.rows .tree-label { width: 100%; justify-content: space-between; font-size: 1.3rem; padding: .7em 1.2em; white-space: normal; }
+
+/* Sign-in screens in the same style. */
+.tree-auth {
+  min-height: 100svh; display: flex; align-items: center;
+  background: linear-gradient(90deg, #faf1e1 0, #faf1e1 28%, #faf1e100 62%), url("./features/auth/assets/strom.webp") 100% 50% / cover no-repeat #f4ead8;
+}
+.tree-auth-panel { width: min(100%, 540px); padding: 5svh max(5vw, 20px); display: flex; flex-direction: column; gap: 3svh; }
+.tree-auth .tree-brand { font-size: 1.25rem; }
+.tree-auth-card { background: #fffef8ee; border: 1px solid #26423720; border-radius: 24px; padding: 24px 28px 28px; box-shadow: 0 10px 30px #2f473318; display: flex; flex-direction: column; gap: 12px; }
+.tree-auth-char { width: 128px; margin: 0 auto; }
+.tree-auth-card h1 { font: 600 2rem/1.1 Georgia, "Times New Roman", serif; letter-spacing: -.03em; text-align: center; margin: 4px 0; }
+.tree-auth-card > div > .muted { text-align: center; }
+.tree-auth .btn.primary { box-shadow: 0 2px 8px #20584b40; }
+.tree-auth a { color: #20584b; }
+.tree-auth .field input, .tree-auth .password-row input { background: #fff; }
+@media (max-aspect-ratio: 1/1), (max-width: 640px) {
+  .tree-auth { background: linear-gradient(#fffdf0c4, #fffdf0c4), url("./features/auth/assets/strom.webp") 28% center / cover no-repeat #f4ead8; align-items: flex-start; }
+  .tree-auth-panel { margin: 0 auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tree-picker *, .tree-auth * { animation: none !important; transition: none !important; }
+}
+.tree-auth .password-row input { min-width: 0; }

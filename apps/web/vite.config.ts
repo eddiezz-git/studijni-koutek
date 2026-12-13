@@ -29,7 +29,7 @@ export default defineConfig({
       workbox: {
         // App shell only. Firestore and Auth traffic is never cached by the
         // Service Worker; Firestore keeps its own IndexedDB cache (SECURITY.md).
-        globPatterns: ["**/*.{js,css,html,svg,png,woff2}"],
+        globPatterns: ["**/*.{js,css,html,svg,png,webp,woff2}"],
         navigateFallback: "/index.html",
         runtimeCaching: [],
         cleanupOutdatedCaches: true,

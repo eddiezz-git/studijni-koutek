@@ -7,8 +7,8 @@
 > - **Security by rules, not UI** – role, family and child are custom claims; Firestore Security Rules enforce every read and write and are covered by emulator tests (`firebase/tests`).
 > - **Offline-first PWA** – Firestore persistent cache, Workbox precache, works on a child's tablet without internet.
 > - **Monorepo** – npm workspaces: Zod schemas, grading, practice logic, React app and an admin CLI (accounts, claims, backups).
-> - **Documented decisions** – 26 architecture decision records in [docs/DECISIONS.md](docs/DECISIONS.md).
-> - **Tests** – Vitest (200 unit tests) and Firestore rules tests in the Firebase Emulator Suite.
+> - **Documented decisions** – 27 architecture decision records in [docs/DECISIONS.md](docs/DECISIONS.md).
+> - **Tests** – Vitest (205 unit tests) and Firestore rules tests in the Firebase Emulator Suite.
 >
 > Stack: React 19, TypeScript, Vite, vite-plugin-pwa, Cloud Firestore, Firebase Authentication and Hosting, Zod, Vitest. The UI and documentation are in Czech. Developed with AI pair programming (Claude); requirements, design decisions and review are mine.
 

@@ -69,7 +69,7 @@ export function deviceId(): string {
   return id;
 }
 
-export const AVATARS = ["🦊", "🦉", "🐢", "🐝", "🐬", "🦄", "🐼", "🐸"];
+export const AVATARS = ["🦊", "🐰", "🦉", "🐢", "🐝", "🐬", "🦄", "🐼", "🐸"];
 
 export type ThemeChoice = "light" | "dark" | "system";
 

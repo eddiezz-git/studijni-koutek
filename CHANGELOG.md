@@ -3,6 +3,11 @@
 Formát podle [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/).
 
 
+## 2026-12-13 – Výběr profilu „Strom znalostí“ (ADR-027)
+- Výběr profilu jako ilustrovaná scéna: liška a zajíček pod stromem, rodičovská sova na větvi, animace při najetí a fokusu.
+- Telefon, tablet na výšku, nízká okna a víc než dvě děti: svislé řádky s postavičkou a jménem.
+- Přihlášení dítěte, rodiče i první spuštění ve stejném stylu; návrat vrací fokus na vybraný profil.
+
 ## 2026-12-13 – Automatické plnění Mapy znalostí (ADR-026)
 - Matematická rozcvička se promítá do mapy po násobilkách, dělení a dalších kategoriích.
 - Doplnění dovedností ke staršímu učivu: automatický návrh, export pro Clauda, náhled, zpětný výpočet z historie.

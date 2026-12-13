@@ -231,3 +231,15 @@ Každé dítě má na zařízení vlastní, oddělenou instanci Firebase Auth (`
 **Bez duplicit:** při importu se nová dovednost se stejným názvem a předmětem jako existující přemapuje na existující id (i v otázkách, výpiscích, kartičkách a návaznostech) a náhled to ukáže. Prompt pro Clauda dostane seznam existujících dovedností a skills, skillId a difficulty jsou v něm povinné. Opakovaný import tématu zachová termín písemky, pokud ho balíček nemá.
 
 **Mapa:** skupiny podle předmětů a témat, u dovednosti úroveň, počet odpovědí, samostatná úspěšnost, vývoj, poslední procvičení, termín opakování, nejčastější chyba, tlačítka „Procvičit“ (přepne na dítě bez hesla a otevře trénink té dovednosti) a „Zadat dítěti“ (Dnešní výzva). Filtry: všechny, potřebuje procvičit, čeká na zopakování, zvládnuto, zatím neověřeno (nevyzkoušené matematické dovednosti jen tady). „Trénink ze slabších dovedností“ zadá výzvu z nejslabší dovednosti. Prázdná mapa nabízí doplnění dovedností, rozcvičku a import.
+
+## ADR-027: Výběr profilu „Strom znalostí“
+
+**Kontext:** Výběr profilu byl obecná mřížka s emoji. Rodina dodala ilustraci stromu, logo a tři postavičky (liška, zajíček, sova) jako vizuální předlohu.
+
+**Rozhodnutí:** Výběr profilu je scéna s ilustrací v poměru 1,6 (`features/auth/assets/strom.webp`, převod dodaného PNG z 2,2 MB na 81 kB, precache v PWA). Postavičky jsou vektorové s oddělenými pohyblivými částmi; každá postavička s popiskem je jedno nativní tlačítko. Animace (ocas, uši, mrknutí, náklon hlavy, poskok) běží jednou při najetí, fokusu klávesnicí a dotyku, popisek zůstává na místě. Při omezení pohybu se vypínají animace i přechody. Na širokém monitoru doplní okraje barvy krajů ilustrace a scéna drží poměr, takže sova zůstává na větvi.
+
+Svislé řádky (postavička + jméno) se použijí na výšku, v nízkém okně (telefon na šířku, velké zvětšení) a při více než dvou dětech. Jména mají minimální velikost v rem, takže rostou se zvětšením prohlížeče.
+
+**Přiřazení postaviček** (`characters.ts`): avatar 🦊 → liška, 🐰/🐇 → zajíček; dítě bez takového avataru dostane volnou postavičku podle ročníku (starší dřív), pak podle id. Sova je vždy rodič. Další děti mají svůj emoji avatar v kroužku. Jména dětí nejsou v kódu. Výchozí avatary v nastavení zařízení jsou nově 🦊, 🐰, 🦉…
+
+**Přihlášení:** heslo dítěte, přihlášení rodiče i první spuštění zařízení používají stejný styl (strom, logo, karta s postavičkou), ale stávající ověření, oprávnění a směrování. Návrat z přihlášení vrátí fokus na tlačítko vybraného profilu.

@@ -4,6 +4,7 @@ import { rememberedParentEmail } from "../../device";
 import { sendPasswordResetEmail } from "firebase/auth";
 import { auth } from "../../firebase";
 import { authErrorText, useSession } from "../../session";
+import { TreeAuth } from "./TreeScene";
 
 export function ParentLogin({ firstRun = false }: { firstRun?: boolean }) {
   const { signInParent } = useSession();
@@ -28,9 +29,8 @@ export function ParentLogin({ firstRun = false }: { firstRun?: boolean }) {
   };
 
   return (
-    <main className="page narrow">
-      <div className="center-text">
-        <div className="avatar big parent-avatar" aria-hidden="true">{firstRun ? "📚" : "🛡️"}</div>
+    <TreeAuth character="owl">
+      <div>
         <h1>{firstRun ? "Nastav Studijní koutek pro své dítě" : "Rodič"}</h1>
         <p className="muted">{firstRun ? "Přihlas se a vyber, které děti se na tomto zařízení budou učit." : "Přihlas se do rodičovského studia."}</p>
       </div>
@@ -70,7 +70,7 @@ export function ParentLogin({ firstRun = false }: { firstRun?: boolean }) {
         <button type="button" className="btn ghost small" onClick={reset}>Zapomenuté heslo</button>
       </form>
       {firstRun && <p className="center-text muted first-child">👋 Jsi tu poprvé? Popros rodiče, aby ti připravil přístup.</p>}
-      {!firstRun && <p><Link to="/">← Zpět na výběr profilu</Link></p>}
-    </main>
+      {!firstRun && <p><Link to="/" state={{ focus: "parent" }}>← Zpět na výběr profilu</Link></p>}
+    </TreeAuth>
   );
 }
