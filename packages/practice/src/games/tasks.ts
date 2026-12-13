@@ -3,6 +3,7 @@
 import { shuffle, type Rng } from "../random.js";
 import type { EffectiveLearning } from "./profile.js";
 import { norm, type Material, type WordMat } from "./material.js";
+import { countingTasks, sumTasks } from "./kidmath.js";
 
 export interface ChoiceOpt { id: string; text: string; emoji?: string }
 export interface ChoiceTask {
@@ -34,6 +35,17 @@ export interface TypeTask {
 }
 export interface BuildTask { key: string; skillId?: string; prompt: string; show?: { emoji?: string; text?: string }; parts: string[]; extra: string[]; joiner: "" | " "; upper?: boolean; speak?: { text: string; lang: string } }
 export interface FixTask { key: string; skillId?: string; tokens: string[]; wrongFrom: number; wrongTo: number; correct: string; explanation?: string }
+export interface ImageTask {
+  key: string;
+  skillId?: string;
+  imageId: string;
+  title: string;
+  regions: { id: string; label: string; accepted?: string[]; x: number; y: number; w: number; h: number }[];
+  /** Region asked about. */
+  target: string;
+  /** tap: find the region of a label; name: write the label of a marked region. */
+  mode: "tap" | "name";
+}
 export interface ExplainTask { key: string; skillId?: string; prompt: string; sample: string; explanation?: string }
 
 export type TaskRounds =
@@ -41,7 +53,8 @@ export type TaskRounds =
   | { kind: "type"; tasks: TypeTask[] }
   | { kind: "build"; tasks: BuildTask[] }
   | { kind: "fix"; tasks: FixTask[] }
-  | { kind: "explain"; tasks: ExplainTask[] };
+  | { kind: "explain"; tasks: ExplainTask[] }
+  | { kind: "image"; tasks: ImageTask[] };
 
 const CZ_ALPHABET = "abcdefghijklmnoprstuvz".split("");
 const SAFE_CS = new Set("abdefhjklmnoprstuvz".split(""));
@@ -86,7 +99,8 @@ export const taskAmount = {
   syllables: (m: Material) => m.words.filter((w) => w.syllables).length,
   listen: (m: Material) => pictureWords(m).length,
   vocab: (m: Material) => englishWords(m).length,
-  pictures: (m: Material) => pictureWords(m).filter((w) => w.czech ?? w.word).length,
+  pictures: (m: Material) => pictureWords(m).filter((w) => w.czech ?? w.word).length + m.images.reduce((n, a) => n + a.regions.length, 0),
+  maps: (m: Material) => m.images.length,
   blanks: (m: Material) => m.blanks.length,
   spelling: (m: Material) => m.blanks.filter((b) => b.options).length,
   sentences: (m: Material) => m.sentences.length,
@@ -180,6 +194,14 @@ export function buildTasks(gameId: string, m: Material, l: EffectiveLearning, su
       return { kind: "type", tasks };
     }
     case "obrazky": {
+      if (m.images.length) {
+        // Interactive pictures: find the part (labels hidden, the child taps the place).
+        const all = m.images.flatMap((a) => a.regions.map((r) => ({ key: `${a.key}/${r.id}`, a, r, ...(a.skillId ? { skillId: a.skillId } : {}) })));
+        return { kind: "image", tasks: pickOrder(all, n).map(({ key, a, r }) => ({ key, ...(a.skillId ? { skillId: a.skillId } : {}), imageId: a.imageId, title: a.title, regions: a.regions, target: r.id, mode: "tap" as const })) };
+      }
+      return buildTasks("obrazky-emoji", m, l, subject, rng, pickOrder);
+    }
+    case "obrazky-emoji": {
       const pool = pictureWords(m).filter((w) => w.czech ?? w.word);
       const words = pickOrder(pool, n);
       if (words.length < 3) return null;
@@ -249,6 +271,15 @@ export function buildTasks(gameId: string, m: Material, l: EffectiveLearning, su
       }
       return { kind: "type", tasks: rs.map((r) => ({ key: r.key, ...(r.skillId ? { skillId: r.skillId } : {}), prompt: "Kdo nebo co to je?", clues: r.clues, accepted: r.accepted, hints: r.clues.slice(1), lang: "cs" })) };
     }
+    case "slepa-mapa": {
+      const all = m.images.flatMap((a) => a.regions.map((r) => ({ key: `${a.key}/${r.id}`, a, r, ...(a.skillId ? { skillId: a.skillId } : {}) })));
+      if (!all.length) return null;
+      return { kind: "image", tasks: pickOrder(all, n).map(({ key, a, r }) => ({ key, ...(a.skillId ? { skillId: a.skillId } : {}), imageId: a.imageId, title: a.title, regions: a.regions, target: r.id, mode: young ? ("tap" as const) : ("name" as const) })) };
+    }
+    case "pocitani-obrazku":
+      return { kind: "choice", tasks: countingTasks(n, Math.min(4, k), level, rng) };
+    case "scitani-20":
+      return { kind: "choice", tasks: sumTasks(n, Math.min(4, k), level, rng) };
     case "vysvetli": {
       const os = pickOrder(m.opens, Math.min(3, n));
       return os.length ? { kind: "explain", tasks: os.map((o) => ({ key: o.key, ...(o.skillId ? { skillId: o.skillId } : {}), prompt: o.prompt, sample: o.sample, ...(o.explanation ? { explanation: o.explanation } : {}) })) } : null;

@@ -1009,3 +1009,19 @@ table.grades tr.summary-row td { background: color-mix(in srgb, #f59e0b 10%, var
 .fix-word.miss { opacity: .55; }
 .game-explain { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
 .game-explain textarea { width: 100%; border: 2px solid var(--line); border-radius: 12px; padding: 10px; font: inherit; background: var(--surface); color: var(--text); }
+.choice-show .word { white-space: pre-line; }
+.image-stage { position: relative; width: 100%; max-width: 760px; margin: 0 auto 12px; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: var(--surface); }
+.image-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.image-stage.editor { cursor: crosshair; }
+.image-region { position: absolute; border: 2px dashed rgb(37 99 235 / .45); background: rgb(255 255 255 / .06); border-radius: 8px; cursor: pointer; padding: 0; display: grid; place-items: center; }
+.image-region:hover, .image-region:focus-visible { background: rgb(37 99 235 / .14); outline: 3px solid var(--accent); outline-offset: 0; }
+.image-region.target { border: 3px solid #f59e0b; background: rgb(245 158 11 / .18); }
+.image-region.wrong { border-color: var(--bad); background: rgb(194 65 12 / .18); }
+.image-region.right { border: 3px solid var(--good); background: rgb(21 128 61 / .18); }
+.image-region.edit { border-style: solid; pointer-events: none; }
+.region-tag { background: var(--surface); color: var(--text); font-size: .8em; font-weight: 700; padding: 2px 6px; border-radius: 6px; box-shadow: var(--shadow); }
+.region-tag.known { opacity: .85; }
+.corner-mark { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #f59e0b; pointer-events: none; }
+.region-pos { display: flex; gap: 4px; }
+.region-pos input { width: 64px; }
+.image-editor table input:not([type="number"]) { width: 100%; min-height: 36px; }

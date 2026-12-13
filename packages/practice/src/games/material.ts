@@ -41,6 +41,7 @@ export interface BlankMat { key: string; before: string; after: string; accepted
 export interface SentenceMat { key: string; words: string[]; translation?: string; lang: string; skillId?: string }
 export interface ErrorMat { key: string; text: string; wrong: string; correct: string; explanation?: string; skillId?: string }
 export interface RiddleMat { key: string; clues: string[]; answer: string; accepted: string[]; skillId?: string }
+export interface ImageMat { key: string; imageId: string; title: string; regions: { id: string; label: string; accepted?: string[]; x: number; y: number; w: number; h: number }[]; map?: boolean; skillId?: string }
 export interface OpenMat { key: string; prompt: string; sample: string; explanation?: string; skillId?: string }
 
 export interface Material {
@@ -50,6 +51,7 @@ export interface Material {
   errors: ErrorMat[];
   riddles: RiddleMat[];
   opens: OpenMat[];
+  images: ImageMat[];
   /** All unambiguous pairs (term ↔ counterpart). */
   pairs: PairMat[];
   /** Pairs short enough for a beginning reader, or with a picture. */
@@ -163,5 +165,10 @@ export function materialOf(t: GameTopic, grade: number): Material {
     q.type === "open" && q.answer.sample ? [{ key: `o:${q.id}`, prompt: q.prompt, sample: q.answer.sample, ...(q.explanation ? { explanation: q.explanation } : {}), ...(q.skillId ? { skillId: q.skillId } : {}) }] : [],
   );
 
-  return { pairs, simplePairs, picturePairs, statements: uniqueStatements, categories, sequences, words, blanks, sentences, errors, riddles, opens };
+  const seenLabel = (a: ImageMat["regions"]) => new Set(a.map((r) => norm(r.label))).size === a.length;
+  const images: ImageMat[] = (t.imageActivities ?? []).filter((a) => inGrade(a, grade) && a.regions.length >= 2 && seenLabel(a.regions)).map((a) => ({
+    key: `p:${a.id}`, imageId: a.imageId, title: a.title, regions: a.regions, ...(a.map ? { map: true } : {}), ...(a.skillId ? { skillId: a.skillId } : {}),
+  }));
+
+  return { pairs, simplePairs, picturePairs, statements: uniqueStatements, categories, sequences, words, blanks, sentences, errors, riddles, opens, images };
 }

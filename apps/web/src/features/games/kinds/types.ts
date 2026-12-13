@@ -13,6 +13,8 @@ export interface KindProps<T> {
   onAnswer: (a: GameAnswer) => void;
   /** All tasks done; extra = moves beyond the minimum (pexeso turns). */
   onDone: (extra?: number) => void;
+  /** Family of the child (pictures are loaded from it). */
+  familyId: string;
 }
 
 /** Wait before the next task; instant when animations are reduced. */

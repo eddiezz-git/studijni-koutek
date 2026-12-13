@@ -6,6 +6,7 @@ import { deleteTopic, replaceTopicContent, setTopicStatus, topicToPackageTopic, 
 import { expectedText } from "../quiz/engine";
 import { subjectLabel } from "../library/student";
 import { STATUS_LABEL, useStudio } from "./Studio";
+import { ImageActivitiesEditor } from "./ImageActivitiesEditor";
 
 const TYPE_LABEL: Record<Question["type"], string> = {
   "single-choice": "výběr jedné",
@@ -39,6 +40,7 @@ export function TopicDetail() {
       </header>
       <MetaEditor topic={topic} familyId={familyId} />
       {editing ? <JsonEditor topic={topic} familyId={familyId} onDone={() => setEditing(false)} /> : <Preview topic={topic} familyId={familyId} onEdit={() => setEditing(true)} />}
+      {!editing && <ImageActivitiesEditor key={topic.id} topic={topic} familyId={familyId} />}
     </main>
   );
 }

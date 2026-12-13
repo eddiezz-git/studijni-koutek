@@ -78,3 +78,22 @@ describe("tasks", () => {
     expect(r.tasks[0]!.clues!.length).toBeGreaterThan(1);
   });
 });
+
+import { countingTasks, sumTasks } from "../src/index.js";
+describe("math with pictures", () => {
+  it("right answer is among the options and in range", () => {
+    for (const level of [1, 2, 3]) {
+      for (const t of [...countingTasks(24, 4, level, seededRng(level)), ...sumTasks(24, 4, level, seededRng(level + 9))]) {
+        expect(t.options.filter((o) => o.id === t.correct)).toHaveLength(1);
+        for (const o of t.options) if (/^\d+$/.test(o.id)) expect(Number(o.id)).toBeLessThanOrEqual(level >= 3 ? 20 : 10);
+      }
+    }
+  });
+  it("the sums are right", () => {
+    for (const t of sumTasks(30, 4, 3, seededRng(4))) {
+      const [a, op, b] = t.show!.text!.split("\n")[0]!.replace("= ?", "").trim().split(" ");
+      if (op === "+") expect(Number(t.correct)).toBe(Number(a) + Number(b));
+      if (op === "−") expect(Number(t.correct)).toBe(Number(a) - Number(b));
+    }
+  });
+});

@@ -88,6 +88,16 @@ service cloud.firestore {
         allow write: if isParent(f);
       }
 
+      // Pictures of interactive image activities (ADR-028): compressed data URL, parent writes.
+      match /images/{imageId} {
+        allow read: if isParent(f) || isAnyStudent(f);
+        allow create, update: if isParent(f)
+          && imageId.matches("^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
+          && request.resource.data.data is string
+          && request.resource.data.data.matches("^data:image/(webp|jpeg|png);base64,.*");
+        allow delete: if isParent(f);
+      }
+
       // Children's passwords for password-free switching by the parent (ADR-025). Parent only.
       match /secrets/{id} {
         allow read, write: if isParent(f);

@@ -179,6 +179,13 @@ describe("attempts", () => {
     await assertSucceeds(setDoc(doc(studentA(), path(A, uuid(20))), attempt(uuid(20), A, { mode: "game", game: { id: "pexeso-znalosti", profile: "badatel", level: 2, evidence: "practice" } })));
     await assertFails(setDoc(doc(studentA(), path(A, uuid(21))), attempt(uuid(21), A, { mode: "hra" })));
   });
+  it("pictures: parent uploads, children of the family read, nobody else", async () => {
+    const path = `families/${FAM}/images/les-patra`;
+    await assertSucceeds(setDoc(doc(parent(), path), { data: "data:image/webp;base64,AAAA", w: 10, h: 10, title: "Les" }));
+    await assertFails(setDoc(doc(studentA(), `families/${FAM}/images/x`), { data: "data:image/webp;base64,AAAA", w: 1, h: 1, title: "x" }));
+    await assertFails(setDoc(doc(parent(), `families/${FAM}/images/y`), { data: "javascript:alert(1)", w: 1, h: 1, title: "y" }));
+    await assertSucceeds(getDoc(doc(studentA(), path)));
+  });
   it("lets the parent save learning settings, not the child", async () => {
     await assertSucceeds(updateDoc(doc(parent(), `families/${FAM}/students/${A}`), { learning: { profile: "badatel", games: { "pexeso-obrazky": "on" } }, grade: 4 }));
     await assertFails(updateDoc(doc(studentA(), `families/${FAM}/students/${A}`), { learning: { games: { dvojice: "on" } } }));

@@ -1,0 +1,56 @@
+{
+ "schema": "rsp.package",
+ "schemaVersion": 1,
+ "generator": {
+  "tool": "claude",
+  "promptId": "topic-v2"
+ },
+ "topics": [
+  {
+   "externalKey": "matematika-pocitani-do-10",
+   "student": "student-b",
+   "grade": 1,
+   "subject": "matematika",
+   "title": "Jednoduché počítání",
+   "lang": "cs",
+   "difficulty": 1,
+   "skills": [
+    {
+     "id": "mat-scitani-odcitani-do-10",
+     "title": "Sčítání a odčítání do 10"
+    }
+   ],
+   "notes": [
+    {
+     "id": "n1",
+     "text": "Když sčítáme, přidáváme. Když odčítáme, ubíráme.",
+     "skillId": "mat-scitani-odcitani-do-10"
+    }
+   ],
+   "questions": [
+    {
+     "id": "q1",
+     "type": "numeric",
+     "prompt": "3 + 4 = ?",
+     "answer": {
+      "value": "7"
+     },
+     "explanation": "3 a ještě 4 je 7.",
+     "skillId": "mat-scitani-odcitani-do-10",
+     "difficulty": 1
+    },
+    {
+     "id": "q2",
+     "type": "numeric",
+     "prompt": "9 − 5 = ?",
+     "answer": {
+      "value": "4"
+     },
+     "explanation": "Z 9 uberu 5 a zbudou 4.",
+     "skillId": "mat-scitani-odcitani-do-10",
+     "difficulty": 1
+    }
+   ]
+  }
+ ]
+}

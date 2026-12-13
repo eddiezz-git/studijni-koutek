@@ -15,6 +15,7 @@ import { TypeAnswer } from "./kinds/TypeAnswer";
 import { Build } from "./kinds/Build";
 import { Fix } from "./kinds/Fix";
 import { Explain } from "./kinds/Explain";
+import { ImageGame } from "./kinds/ImageGame";
 import type { KindProps } from "./kinds/types";
 
 export interface SkillGrowth { skillId: string; title: string; before: number; after: number }
@@ -29,7 +30,7 @@ export interface GameResult {
 
 // Each game kind is its own component with the same props (new kinds register here).
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const KINDS: Record<GameRounds["kind"], ComponentType<KindProps<any>>> = { pexeso: Pexeso, pairs: Pairs, sort: Sort, truefalse: TrueFalse, order: Order, choice: Choice, type: TypeAnswer, build: Build, fix: Fix, explain: Explain };
+const KINDS: Record<GameRounds["kind"], ComponentType<KindProps<any>>> = { pexeso: Pexeso, pairs: Pairs, sort: Sort, truefalse: TrueFalse, order: Order, choice: Choice, type: TypeAnswer, build: Build, fix: Fix, explain: Explain, image: ImageGame };
 
 const seedKey = (topicId: string, gameId: string) => `sk.game.${topicId}.${gameId}`;
 
@@ -47,6 +48,7 @@ function sessionSeed(topicId: string, gameId: string): number {
 }
 
 export function GamePlayer(props: {
+  familyId: string;
   topic: Topic;
   def: GameDef;
   learning: EffectiveLearning;
@@ -58,7 +60,7 @@ export function GamePlayer(props: {
   /** Ordering by need (weaker skills first). */
   weigh?: (key: string, skillId: string | undefined) => number;
 }) {
-  const { topic, def, learning, grade, preview, onFinish, onExit, weigh } = props;
+  const { familyId, topic, def, learning, grade, preview, onFinish, onExit, weigh } = props;
   const young = learning.profile === "objevitel";
   const [seed, setSeed] = useState(() => sessionSeed(topic.id, def.id));
   const rounds = useMemo(() => buildGame(def.id, materialOf(topic, grade), learning, topic.subject, seededRng(seed), weigh), [def.id, topic, grade, learning, seed]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -157,6 +159,7 @@ export function GamePlayer(props: {
       )}
       <Kind
         key={seed}
+        familyId={familyId}
         data={rounds}
         young={young}
         speaker={speaker}
