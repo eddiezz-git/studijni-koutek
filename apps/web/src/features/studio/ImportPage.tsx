@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { validatePackageText, type StudyPackage, type ValidationMessage } from "@sk/schema";
-import promptTemplate from "../../../../../prompts/topic-v1.md?raw";
+import promptTemplate from "../../../../../prompts/topic-v2.md?raw";
+import { PROFILES, effectiveLearning } from "@sk/practice";
 import { prepareImport, runImport, setTopicStatus, type ImportItem } from "../../data/studio";
 import { dedupeSkills, skillCatalog } from "../skills/catalog";
 import { plural } from "../../ui/plural";
@@ -198,6 +199,13 @@ function PhotoHowTo() {
   );
 }
 
+/** Profile of the child for the prompt: grade group, parent's override and subject levels (ADR-028). */
+function profileText(grade: number, learning?: import("@sk/schema").LearningSettings): string {
+  const l = effectiveLearning(grade, learning);
+  const levels = Object.entries(learning?.subjects ?? {}).map(([k, v]) => `${k}: ${v === "basic" ? "začátečník" : v === "advanced" ? "pokročilý" : "podle ročníku"}`);
+  return `${PROFILES[l.profile].title} (${PROFILES[l.profile].grades})${levels.length ? `, úroveň předmětů: ${levels.join(", ")}` : ""}.`;
+}
+
 function PromptHelper() {
   const { students, topics } = useStudio();
   const [grade, setGrade] = useState(String(students[0]?.grade ?? 4));
@@ -211,7 +219,8 @@ function PromptHelper() {
     .replaceAll("{{PREDMET}}", subject || "(doplň)")
     .replaceAll("{{TEMA}}", topic || "(doplň)")
     .replaceAll("{{TERMIN}}", date || "není")
-    .replaceAll("{{PSEUDONYM}}", pseudonym) + knownSkills(topics ?? []);
+    .replaceAll("{{PSEUDONYM}}", pseudonym)
+    .replaceAll("{{PROFIL}}", profileText(Number(grade), students.find((s) => String(s.grade) === grade)?.learning)) + knownSkills(topics ?? []);
 
   return (
     <div className="stack">

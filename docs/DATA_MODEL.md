@@ -14,8 +14,11 @@ Málo kolekcí s většími dokumenty. Téma včetně výpisků, kartiček a ot�
 | `families/{f}/students/{s}/progress/{topicId}` | LearningProgress (statistiky otázek, stav kartiček) | Dítě; přepočitatelné |
 | `families/{f}/students/{s}/school/{itemId}` | SchoolExam, SchoolAssignment, SchoolGrade (`kind`); známky jako `g-{edookitId}` s poli `edookitId, date, subject, subjectName, group, category, categoryLabel, title, mark, weight, note, teacher, examEdookitId, source, importedAt` | Rodič, import `rsp.school` (ADR-015) |
 | `families/{f}/syncRecords/{id}` | SyncRecord | Rodič, import |
+| `families/{f}/students/{s}` → `learning` | Nastavení vzdělávacích aktivit: `profile`, `subjects`, `length`, `tasks`, `readAloud`, `sounds`, `timed`, `games` (ADR-028) | Rodič |
+| `families/{f}/students/{s}/games/stats` | Statistiky her, osobní rekordy, odznaky (`badges` se jen přidávají) | Dítě |
+| `families/{f}/images/{imageId}` | Obrázek interaktivní aktivity: `data` (data URL WebP/JPEG), `w`, `h`, `title` | Rodič |
 
-Attachment se v první verzi neukládá jako soubor (Cloud Storage vyžaduje Blaze). Téma nese textový odkaz na zdroj, případně obecnou ilustraci přibalenou k aplikaci.
+Attachment se v první verzi neukládá jako soubor (Cloud Storage vyžaduje Blaze). Obrázky interaktivních aktivit jsou zmenšené data URL v jednom dokumentu (ADR-028). Téma nese textový odkaz na zdroj, případně obecnou ilustraci přibalenou k aplikaci.
 
 ## Klíčová pravidla
 
@@ -114,3 +117,21 @@ Povinné testovací případy: 1,5 ≠ 15; −3 ≠ 3; 1/2 ≠ 12; 0,5 = 1/2 (po
 - Odpověď v pokusu: `hintLevel?` (0–4), `skillId?`.
 - `families/{f}/students/{s}/skills/{skillId}`: `{ skillId, title, subject, topicIds[], events[{q,d,o,h,k}] (max. 60), totals{answers,correct,independent,hints}, level, peak, updatedAt, attemptIds[] }`. Zapisuje dítě, čte rodič i dítě.
 - Vzor: `fixtures/package-skills-sample.json`, návod pro generování: `prompts/topic-v1.md`.
+
+## Herní podklady (ADR-028)
+
+Volitelná pole tématu v balíčku i v dokumentu tématu. Starší balíčky je nemají a hry se pak skládají z kartiček a otázek (pravda/nepravda, otevřené se vzorem).
+
+| Pole | Položka | Hry |
+| --- | --- | --- |
+| `learningItems` | `id, term, translation?, lang?, emoji?, imageId?, categoryIds, skillId?, difficulty?, minGrade?, maxGrade?, example?, exampleTranslation?, accepted?, syllables?` | pexeso, dvojice, poslech, slovíčka, poznej podle obrázku, písmenka, doplň písmenko, slabiky, třídění |
+| `categories` | `id, title, emoji?, skillId?` | třídění |
+| `sequences` | `id, title, prompt?, items (3–10, správné pořadí), emojis?, skillId?, minGrade?, maxGrade?` | seřaď správně |
+| `statements` | `id, text, correct, correction?, explanation?, skillId?, minGrade?` | pravda nebo lež (nepravdivé jen s opravou) |
+| `riddles` | `id, clues (2–6), answer, accepted?, skillId?, minGrade?` | detektivní úlohy |
+| `fillInTheBlank` | `id, text (jedna mezera ___), accepted, options?, explanation?, skillId?, minGrade?` | doplňování znalostí, český pravopis |
+| `sentenceBuilding` | `id, words, translation?, lang, skillId?, minGrade?` | skládání anglických vět |
+| `errorDetection` | `id, text, wrong (přesně část textu), correct, explanation?, skillId?, minGrade?` | hledej chybu |
+| `imageActivities` | `id, title, imageId, regions [{id, label, accepted?, x, y, w, h}] (souřadnice 0–1), map?, skillId?, minGrade?` | obrázkové testy, slepé mapy |
+
+Validace kontroluje duplicitní id, odkazy na `skills` a `categories`, slabiky (spojené dají slovo), chybu v textu (`wrong` je v `text`), pořadí bez opakování a nepravdivá tvrzení bez opravy (varování). Výsledek hry je pokus `mode: "game"` s polem `game` (`id`, `profile`, `level`, `evidence`, `extraMoves?`); odpověď má `type: "game"`, volné vysvětlení `type: "open"` a `outcome: "review"`.

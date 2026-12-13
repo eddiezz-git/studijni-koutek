@@ -5,6 +5,7 @@ Formát podle [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/).
 
 ## 2026-12-13 – Učení hrou (ADR-028)
 - Etapa 1: vzdělávací profily, centrální registr her, kontrola dostupnosti, Studio → Hry s náhledem nabídky.
+- Etapa 6: prompt topic-v2 podle profilu dítěte, doplnění herních podkladů ke staršímu tématu přes Clauda, vzorové balíčky, dokumentace her.
 - Etapa 5: adaptivní výběr úloh 40/30/20/10 a režimy, hra jako Dnešní výzva (s hvězdou), odznaky z her a osobní rekordy, rodičovská diagnostika a zadání hry.
 - Etapa 4: interaktivní obrázky (editor míst, hledání místa, slepá mapa), Počítej a Počítání do 20 s obrázky, Násobilka a dělení přes Matematickou rozcvičku.
 - Etapa 3: Písmenka, Doplň písmenko, Slabiky, Poslech, Anglická slovíčka, Poznej podle obrázku, Doplňování znalostí, Český pravopis, Anglické věty, Hledej chybu, Detektivní úlohy, Vysvětli vlastními slovy; postupné nápovědy a opakování chyb; předčítání ve hrách.

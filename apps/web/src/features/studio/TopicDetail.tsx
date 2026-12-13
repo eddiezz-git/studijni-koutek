@@ -7,6 +7,7 @@ import { expectedText } from "../quiz/engine";
 import { subjectLabel } from "../library/student";
 import { STATUS_LABEL, useStudio } from "./Studio";
 import { ImageActivitiesEditor } from "./ImageActivitiesEditor";
+import { GamesBackfill } from "./GamesBackfill";
 
 const TYPE_LABEL: Record<Question["type"], string> = {
   "single-choice": "výběr jedné",
@@ -40,6 +41,7 @@ export function TopicDetail() {
       </header>
       <MetaEditor topic={topic} familyId={familyId} />
       {editing ? <JsonEditor topic={topic} familyId={familyId} onDone={() => setEditing(false)} /> : <Preview topic={topic} familyId={familyId} onEdit={() => setEditing(true)} />}
+      {!editing && <GamesBackfill topic={topic} />}
       {!editing && <ImageActivitiesEditor key={topic.id} topic={topic} familyId={familyId} />}
     </main>
   );
@@ -201,7 +203,10 @@ function JsonEditor({ topic, familyId, onDone }: { topic: Topic; familyId: strin
   const save = async () => {
     let parsed: unknown;
     try {
-      parsed = JSON.parse(text);
+      // A whole package from Claude (```json block, schema + topics) is accepted too (ADR-028).
+      parsed = JSON.parse(text.replace(/^[\s\S]*?```json\s*/, "").replace(/```[\s\S]*$/, "").trim() || text);
+      const pkg = parsed as { schema?: string; topics?: unknown[] };
+      if (pkg && pkg.schema === "rsp.package" && Array.isArray(pkg.topics)) parsed = pkg.topics[0];
     } catch (e) {
       return setErrors([`Neplatný JSON: ${(e as Error).message}`]);
     }
