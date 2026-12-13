@@ -1,0 +1,248 @@
+{
+ "schema": "rsp.package",
+ "schemaVersion": 1,
+ "generator": {
+  "tool": "claude",
+  "promptId": "topic-v2"
+ },
+ "topics": [
+  {
+   "externalKey": "cesky-jazyk-cteni-zviratka",
+   "student": "student-b",
+   "grade": 1,
+   "subject": "cesky-jazyk",
+   "title": "Čtení – zvířátka",
+   "lang": "cs",
+   "difficulty": 1,
+   "skills": [
+    {
+     "id": "cj-cteni-zviratka",
+     "title": "Čtení slov se zvířátky"
+    }
+   ],
+   "notes": [
+    {
+     "id": "n1",
+     "text": "Slova čteme po slabikách: koč-ka, ko-za, so-va.",
+     "skillId": "cj-cteni-zviratka"
+    }
+   ],
+   "categories": [
+    {
+     "id": "zeme",
+     "title": "Chodí po zemi",
+     "emoji": "🐾"
+    },
+    {
+     "id": "vzduch",
+     "title": "Má křídla",
+     "emoji": "🪽"
+    },
+    {
+     "id": "voda",
+     "title": "Žije ve vodě",
+     "emoji": "💧"
+    }
+   ],
+   "learningItems": [
+    {
+     "id": "kocka",
+     "term": "kočka",
+     "lang": "cs",
+     "emoji": "🐈",
+     "skillId": "cj-cteni-zviratka",
+     "categoryIds": [
+      "zeme"
+     ],
+     "syllables": [
+      "koč",
+      "ka"
+     ]
+    },
+    {
+     "id": "pes",
+     "term": "pes",
+     "lang": "cs",
+     "emoji": "🐕",
+     "skillId": "cj-cteni-zviratka",
+     "categoryIds": [
+      "zeme"
+     ]
+    },
+    {
+     "id": "koza",
+     "term": "koza",
+     "lang": "cs",
+     "emoji": "🐐",
+     "skillId": "cj-cteni-zviratka",
+     "categoryIds": [
+      "zeme"
+     ],
+     "syllables": [
+      "ko",
+      "za"
+     ]
+    },
+    {
+     "id": "ovce",
+     "term": "ovce",
+     "lang": "cs",
+     "emoji": "🐑",
+     "skillId": "cj-cteni-zviratka",
+     "categoryIds": [
+      "zeme"
+     ],
+     "syllables": [
+      "ov",
+      "ce"
+     ]
+    },
+    {
+     "id": "kachna",
+     "term": "kachna",
+     "lang": "cs",
+     "emoji": "🦆",
+     "skillId": "cj-cteni-zviratka",
+     "categoryIds": [
+      "vzduch"
+     ],
+     "syllables": [
+      "kach",
+      "na"
+     ]
+    },
+    {
+     "id": "slepice",
+     "term": "slepice",
+     "lang": "cs",
+     "emoji": "🐔",
+     "skillId": "cj-cteni-zviratka",
+     "categoryIds": [
+      "vzduch"
+     ],
+     "syllables": [
+      "sle",
+      "pi",
+      "ce"
+     ]
+    },
+    {
+     "id": "mys",
+     "term": "myš",
+     "lang": "cs",
+     "emoji": "🐭",
+     "skillId": "cj-cteni-zviratka",
+     "categoryIds": [
+      "zeme"
+     ]
+    },
+    {
+     "id": "liska",
+     "term": "liška",
+     "lang": "cs",
+     "emoji": "🦊",
+     "skillId": "cj-cteni-zviratka",
+     "categoryIds": [
+      "zeme"
+     ],
+     "syllables": [
+      "liš",
+      "ka"
+     ]
+    },
+    {
+     "id": "sova",
+     "term": "sova",
+     "lang": "cs",
+     "emoji": "🦉",
+     "skillId": "cj-cteni-zviratka",
+     "categoryIds": [
+      "vzduch"
+     ],
+     "syllables": [
+      "so",
+      "va"
+     ]
+    },
+    {
+     "id": "ryba",
+     "term": "ryba",
+     "lang": "cs",
+     "emoji": "🐟",
+     "skillId": "cj-cteni-zviratka",
+     "categoryIds": [
+      "voda"
+     ],
+     "syllables": [
+      "ry",
+      "ba"
+     ]
+    },
+    {
+     "id": "vcela",
+     "term": "včela",
+     "lang": "cs",
+     "emoji": "🐝",
+     "skillId": "cj-cteni-zviratka",
+     "categoryIds": [
+      "vzduch"
+     ],
+     "syllables": [
+      "vče",
+      "la"
+     ]
+    }
+   ],
+   "sequences": [
+    {
+     "id": "den",
+     "title": "Můj den",
+     "prompt": "Co dělám ráno, v poledne a večer?",
+     "items": [
+      "vstanu",
+      "snídám",
+      "jdu do školy",
+      "obědvám",
+      "jdu spát"
+     ],
+     "emojis": [
+      "⏰",
+      "🥣",
+      "🏫",
+      "🍲",
+      "🛏️"
+     ],
+     "skillId": "cj-cteni-zviratka"
+    }
+   ],
+   "statements": [
+    {
+     "id": "t1",
+     "text": "Ryba žije ve vodě.",
+     "correct": true,
+     "skillId": "cj-cteni-zviratka"
+    },
+    {
+     "id": "t2",
+     "text": "Kočka má křídla.",
+     "correct": false,
+     "correction": "Kočka nemá křídla, chodí po zemi.",
+     "skillId": "cj-cteni-zviratka"
+    },
+    {
+     "id": "t3",
+     "text": "Sova umí létat.",
+     "correct": true,
+     "skillId": "cj-cteni-zviratka"
+    },
+    {
+     "id": "t4",
+     "text": "Pes žije ve vodě.",
+     "correct": false,
+     "correction": "Pes žije na souši.",
+     "skillId": "cj-cteni-zviratka"
+    }
+   ]
+  }
+ ]
+}

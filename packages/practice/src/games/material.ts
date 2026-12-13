@@ -23,7 +23,33 @@ export interface SortItem { key: string; text: string; emoji?: string; skillId?:
 export interface CategoryMat { id: string; title: string; emoji?: string; skillId?: string; items: SortItem[] }
 export interface SequenceMat { key: string; title: string; prompt?: string; items: string[]; emojis?: string[]; skillId?: string }
 
+/** A word with its picture: letters, syllables, listening, vocabulary. */
+export interface WordMat {
+  key: string;
+  /** The word in its language (term of the item). */
+  word: string;
+  lang: string;
+  /** Czech name for a picture task (the term when Czech, otherwise the translation). */
+  czech?: string;
+  translation?: string;
+  emoji?: string;
+  accepted?: string[];
+  syllables?: string[];
+  skillId?: string;
+}
+export interface BlankMat { key: string; before: string; after: string; accepted: string[]; options?: string[]; explanation?: string; skillId?: string }
+export interface SentenceMat { key: string; words: string[]; translation?: string; lang: string; skillId?: string }
+export interface ErrorMat { key: string; text: string; wrong: string; correct: string; explanation?: string; skillId?: string }
+export interface RiddleMat { key: string; clues: string[]; answer: string; accepted: string[]; skillId?: string }
+export interface OpenMat { key: string; prompt: string; sample: string; explanation?: string; skillId?: string }
+
 export interface Material {
+  words: WordMat[];
+  blanks: BlankMat[];
+  sentences: SentenceMat[];
+  errors: ErrorMat[];
+  riddles: RiddleMat[];
+  opens: OpenMat[];
   /** All unambiguous pairs (term ↔ counterpart). */
   pairs: PairMat[];
   /** Pairs short enough for a beginning reader, or with a picture. */
@@ -112,5 +138,30 @@ export function materialOf(t: GameTopic, grade: number): Material {
     ...(s.prompt ? { prompt: s.prompt } : {}), ...(s.emojis ? { emojis: s.emojis } : {}), ...(s.skillId ? { skillId: s.skillId } : {}),
   }));
 
-  return { pairs, simplePairs, picturePairs, statements: uniqueStatements, categories, sequences };
+  const words: WordMat[] = items.map((i) => {
+    const lang = i.lang ?? t.lang;
+    const czech = lang === "cs" ? i.term : i.translation;
+    return {
+      key: `i:${i.id}`, word: i.term, lang,
+      ...(czech ? { czech } : {}), ...(i.translation ? { translation: i.translation } : {}), ...(i.emoji ? { emoji: i.emoji } : {}),
+      ...(i.accepted ? { accepted: i.accepted } : {}), ...(i.syllables ? { syllables: i.syllables } : {}), ...(i.skillId ? { skillId: i.skillId } : {}),
+    };
+  });
+  // Older English topics: vocabulary from flashcards that say which side is English.
+  for (const c of t.flashcards) {
+    if (c.backLang !== "en" || words.some((w) => norm(w.word) === norm(c.back))) continue;
+    words.push({ key: `c:${c.id}`, word: c.back, lang: "en", czech: c.front, translation: c.front, ...(c.skillId ? { skillId: c.skillId } : {}) });
+  }
+  const blanks: BlankMat[] = (t.fillInTheBlank ?? []).filter((b) => inGrade(b, grade)).map((b) => {
+    const [before, after] = b.text.split("___") as [string, string];
+    return { key: `b:${b.id}`, before, after, accepted: b.accepted, ...(b.options ? { options: b.options } : {}), ...(b.explanation ? { explanation: b.explanation } : {}), ...(b.skillId ? { skillId: b.skillId } : {}) };
+  });
+  const sentences: SentenceMat[] = (t.sentenceBuilding ?? []).filter((x) => inGrade(x, grade)).map((x) => ({ key: `w:${x.id}`, words: x.words, lang: x.lang, ...(x.translation ? { translation: x.translation } : {}), ...(x.skillId ? { skillId: x.skillId } : {}) }));
+  const errors: ErrorMat[] = (t.errorDetection ?? []).filter((x) => inGrade(x, grade) && x.text.includes(x.wrong)).map((x) => ({ key: `e:${x.id}`, text: x.text, wrong: x.wrong, correct: x.correct, ...(x.explanation ? { explanation: x.explanation } : {}), ...(x.skillId ? { skillId: x.skillId } : {}) }));
+  const riddles: RiddleMat[] = (t.riddles ?? []).filter((x) => inGrade(x, grade)).map((x) => ({ key: `r:${x.id}`, clues: x.clues, answer: x.answer, accepted: [x.answer, ...(x.accepted ?? [])], ...(x.skillId ? { skillId: x.skillId } : {}) }));
+  const opens: OpenMat[] = t.questions.flatMap((q) =>
+    q.type === "open" && q.answer.sample ? [{ key: `o:${q.id}`, prompt: q.prompt, sample: q.answer.sample, ...(q.explanation ? { explanation: q.explanation } : {}), ...(q.skillId ? { skillId: q.skillId } : {}) }] : [],
+  );
+
+  return { pairs, simplePairs, picturePairs, statements: uniqueStatements, categories, sequences, words, blanks, sentences, errors, riddles, opens };
 }

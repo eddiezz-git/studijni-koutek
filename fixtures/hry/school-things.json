@@ -1,0 +1,120 @@
+{
+ "schema": "rsp.package",
+ "schemaVersion": 1,
+ "generator": {
+  "tool": "claude",
+  "promptId": "topic-v2"
+ },
+ "topics": [
+  {
+   "externalKey": "anglictina-school-things",
+   "student": "student-b",
+   "grade": 1,
+   "subject": "anglictina",
+   "title": "School things",
+   "lang": "en",
+   "difficulty": 1,
+   "skills": [
+    {
+     "id": "en-school-things",
+     "title": "School things – slovíčka"
+    }
+   ],
+   "notes": [
+    {
+     "id": "n1",
+     "text": "Ve škole používáme pencil, pen, book, bag, ruler a rubber.",
+     "skillId": "en-school-things"
+    }
+   ],
+   "categories": [
+    {
+     "id": "psani",
+     "title": "Píšu tím",
+     "emoji": "✍️"
+    },
+    {
+     "id": "nosim",
+     "title": "Nosím to / čtu",
+     "emoji": "🎒"
+    }
+   ],
+   "learningItems": [
+    {
+     "id": "pencil",
+     "term": "pencil",
+     "translation": "tužka",
+     "lang": "en",
+     "emoji": "✏️",
+     "categoryIds": [
+      "psani"
+     ],
+     "skillId": "en-school-things"
+    },
+    {
+     "id": "pen",
+     "term": "pen",
+     "translation": "pero",
+     "lang": "en",
+     "emoji": "🖊️",
+     "categoryIds": [
+      "psani"
+     ],
+     "skillId": "en-school-things"
+    },
+    {
+     "id": "crayon",
+     "term": "crayon",
+     "translation": "pastelka",
+     "lang": "en",
+     "emoji": "🖍️",
+     "categoryIds": [
+      "psani"
+     ],
+     "skillId": "en-school-things"
+    },
+    {
+     "id": "book",
+     "term": "book",
+     "translation": "kniha",
+     "lang": "en",
+     "emoji": "📕",
+     "categoryIds": [
+      "nosim"
+     ],
+     "skillId": "en-school-things"
+    },
+    {
+     "id": "bag",
+     "term": "bag",
+     "translation": "taška",
+     "lang": "en",
+     "emoji": "🎒",
+     "categoryIds": [
+      "nosim"
+     ],
+     "skillId": "en-school-things"
+    },
+    {
+     "id": "ruler",
+     "term": "ruler",
+     "translation": "pravítko",
+     "lang": "en",
+     "emoji": "📏",
+     "categoryIds": [
+      "nosim"
+     ],
+     "skillId": "en-school-things"
+    },
+    {
+     "id": "scissors",
+     "term": "scissors",
+     "translation": "nůžky",
+     "lang": "en",
+     "emoji": "✂️",
+     "skillId": "en-school-things"
+    }
+   ]
+  }
+ ]
+}

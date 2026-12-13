@@ -9,14 +9,17 @@ import { updateSkills, type SkillChange } from "./skills";
 const APP_VERSION = "0.1.0";
 
 export function toAttemptAnswers(gameId: string, answers: GameAnswer[]): AttemptAnswer[] {
+  const SELF = { ok: "dítě: mám to podobně", partly: "dítě: částečně", "not-yet": "dítě: ještě to neumím" } as const;
   return answers.map((a) => ({
     questionId: `${gameId}:${a.key}`.slice(0, 120),
     rev: 1,
-    type: "game",
+    // A free answer goes to the parent's review like an open question of a quiz.
+    type: a.review ? ("open" as const) : ("game" as const),
     prompt: a.prompt.slice(0, 300),
-    response: a.response.slice(0, 300),
-    expected: a.expected.slice(0, 300),
-    outcome: a.first ? "correct" : "incorrect",
+    response: a.response.slice(0, a.review ? 2000 : 300),
+    expected: a.expected.slice(0, a.review ? 2000 : 300),
+    outcome: a.review ? ("review" as const) : a.first ? ("correct" as const) : ("incorrect" as const),
+    ...(a.review ? { reason: SELF[a.review.self] } : {}),
     ...(a.hint ? { hintLevel: a.hint, hintUsed: true } : {}),
     ...(a.skillId ? { skillId: a.skillId } : {}),
   }));

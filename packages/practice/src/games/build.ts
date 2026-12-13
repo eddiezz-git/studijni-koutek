@@ -4,6 +4,7 @@ import { shuffle, type Rng } from "../random.js";
 import type { EffectiveLearning } from "./profile.js";
 import type { CategoryMat, Material, PairMat, SequenceMat, SortItem, StatementMat } from "./material.js";
 import type { Evidence } from "./registry.js";
+import { buildTasks, type TaskRounds } from "./tasks.js";
 
 export interface PexesoCard { id: string; pairKey: string; text: string; emoji?: string; lang?: string; side: "a" | "b" }
 export interface PairsBoard { pairs: PairMat[]; right: PairMat[] }
@@ -14,7 +15,8 @@ export type GameRounds =
   | { kind: "pairs"; boards: PairsBoard[]; pictures: boolean }
   | { kind: "sort"; round: SortRound }
   | { kind: "truefalse"; statements: StatementMat[] }
-  | { kind: "order"; sequences: SequenceMat[] };
+  | { kind: "order"; sequences: SequenceMat[] }
+  | TaskRounds;
 
 /** Ordering of material by need (weaker skills first); the default keeps a random order. */
 export type Weigh = (key: string, skillId: string | undefined) => number;
@@ -84,7 +86,7 @@ export function buildGame(gameId: string, m: Material, l: EffectiveLearning, sub
       return s.length ? { kind: "order", sequences: s } : null;
     }
     default:
-      return null;
+      return buildTasks(gameId, m, l, subject, rng, (x, n) => pick(x, n, rng, weigh));
   }
 }
 
@@ -101,6 +103,8 @@ export interface GameAnswer {
   tries: number;
   /** Highest hint shown 0–4. */
   hint: number;
+  /** Free answer waiting for the parent (open question), with the child's self-assessment. */
+  review?: { self: "ok" | "partly" | "not-yet" };
 }
 
 /**

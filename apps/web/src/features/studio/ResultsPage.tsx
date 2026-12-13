@@ -59,7 +59,7 @@ export function ResultsPage() {
           {pending.map(({ a, x }) => (
             <PendingReview
               key={reviewId(a.id, x.questionId)}
-              title={title(a.topicId)}
+              title={x.reason ? `${title(a.topicId)} · ${x.reason}` : title(a.topicId)}
               when={formatDateTime(a.finishedAt)}
               prompt={x.prompt}
               response={x.response}
@@ -103,7 +103,7 @@ export function ResultsPage() {
                       <td>{formatDateTime(a.finishedAt)}</td>
                       <td>{title(a.topicId)}</td>
                       <td>{a.game ? `hra: ${gameById(a.game.id)?.title ?? a.game.id}` : MODE_LABEL[a.mode]}</td>
-                      <td className="num">{a.game?.evidence === "practice" ? `${a.answers.length} dvojic${a.game.extraMoves ? ` · ${a.game.extraMoves} tahů navíc` : ""}` : <>{a.score.correct}/{gradable}{gradable ? ` (${Math.round((a.score.correct / gradable) * 100)} %)` : ""}</>}</td>
+                      <td className="num">{a.game?.id === "vysvetli" ? `${a.answers.length} k posouzení` : a.game?.evidence === "practice" ? `${a.answers.length} dvojic${a.game.extraMoves ? ` · ${a.game.extraMoves} tahů navíc` : ""}` : <>{a.score.correct}/{gradable}{gradable ? ` (${Math.round((a.score.correct / gradable) * 100)} %)` : ""}</>}</td>
                       <td className="num">{a.durationMs ? `${Math.max(1, Math.round(a.durationMs / 60000))} min` : ""}</td>
                     </tr>
                     {open === a.id && (

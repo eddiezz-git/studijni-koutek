@@ -1,0 +1,152 @@
+{
+ "schema": "rsp.package",
+ "schemaVersion": 1,
+ "generator": {
+  "tool": "claude",
+  "promptId": "topic-v2"
+ },
+ "topics": [
+  {
+   "externalKey": "anglictina-numbers-1-12",
+   "student": "student-b",
+   "grade": 1,
+   "subject": "anglictina",
+   "title": "Numbers 1–12",
+   "lang": "en",
+   "difficulty": 1,
+   "skills": [
+    {
+     "id": "en-numbers-1-12",
+     "title": "Čísla 1–12 anglicky"
+    }
+   ],
+   "notes": [
+    {
+     "id": "n1",
+     "text": "Čísla 1–12 anglicky: one, two, three, four, five, six, seven, eight, nine, ten, eleven, twelve.",
+     "skillId": "en-numbers-1-12"
+    }
+   ],
+   "learningItems": [
+    {
+     "id": "one",
+     "term": "one",
+     "translation": "jedna",
+     "lang": "en",
+     "emoji": "1️⃣",
+     "skillId": "en-numbers-1-12"
+    },
+    {
+     "id": "two",
+     "term": "two",
+     "translation": "dva",
+     "lang": "en",
+     "emoji": "2️⃣",
+     "skillId": "en-numbers-1-12"
+    },
+    {
+     "id": "three",
+     "term": "three",
+     "translation": "tři",
+     "lang": "en",
+     "emoji": "3️⃣",
+     "skillId": "en-numbers-1-12"
+    },
+    {
+     "id": "four",
+     "term": "four",
+     "translation": "čtyři",
+     "lang": "en",
+     "emoji": "4️⃣",
+     "skillId": "en-numbers-1-12"
+    },
+    {
+     "id": "five",
+     "term": "five",
+     "translation": "pět",
+     "lang": "en",
+     "emoji": "5️⃣",
+     "skillId": "en-numbers-1-12"
+    },
+    {
+     "id": "six",
+     "term": "six",
+     "translation": "šest",
+     "lang": "en",
+     "emoji": "6️⃣",
+     "skillId": "en-numbers-1-12"
+    },
+    {
+     "id": "seven",
+     "term": "seven",
+     "translation": "sedm",
+     "lang": "en",
+     "emoji": "7️⃣",
+     "skillId": "en-numbers-1-12"
+    },
+    {
+     "id": "eight",
+     "term": "eight",
+     "translation": "osm",
+     "lang": "en",
+     "emoji": "8️⃣",
+     "skillId": "en-numbers-1-12"
+    },
+    {
+     "id": "nine",
+     "term": "nine",
+     "translation": "devět",
+     "lang": "en",
+     "emoji": "9️⃣",
+     "skillId": "en-numbers-1-12"
+    },
+    {
+     "id": "ten",
+     "term": "ten",
+     "translation": "deset",
+     "lang": "en",
+     "emoji": "🔟",
+     "skillId": "en-numbers-1-12"
+    },
+    {
+     "id": "eleven",
+     "term": "eleven",
+     "translation": "jedenáct",
+     "lang": "en",
+     "emoji": "1️⃣1️⃣",
+     "skillId": "en-numbers-1-12"
+    },
+    {
+     "id": "twelve",
+     "term": "twelve",
+     "translation": "dvanáct",
+     "lang": "en",
+     "emoji": "1️⃣2️⃣",
+     "skillId": "en-numbers-1-12"
+    }
+   ],
+   "sequences": [
+    {
+     "id": "poradi",
+     "title": "Čísla po sobě",
+     "prompt": "Seřaď čísla od nejmenšího.",
+     "items": [
+      "one",
+      "two",
+      "three",
+      "four",
+      "five"
+     ],
+     "emojis": [
+      "1️⃣",
+      "2️⃣",
+      "3️⃣",
+      "4️⃣",
+      "5️⃣"
+     ],
+     "skillId": "en-numbers-1-12"
+    }
+   ]
+  }
+ ]
+}

@@ -10,6 +10,11 @@ import { Pairs } from "./kinds/Pairs";
 import { Sort } from "./kinds/Sort";
 import { TrueFalse } from "./kinds/TrueFalse";
 import { Order } from "./kinds/Order";
+import { Choice } from "./kinds/Choice";
+import { TypeAnswer } from "./kinds/TypeAnswer";
+import { Build } from "./kinds/Build";
+import { Fix } from "./kinds/Fix";
+import { Explain } from "./kinds/Explain";
 import type { KindProps } from "./kinds/types";
 
 export interface SkillGrowth { skillId: string; title: string; before: number; after: number }
@@ -24,7 +29,7 @@ export interface GameResult {
 
 // Each game kind is its own component with the same props (new kinds register here).
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const KINDS: Record<GameRounds["kind"], ComponentType<KindProps<any>>> = { pexeso: Pexeso, pairs: Pairs, sort: Sort, truefalse: TrueFalse, order: Order };
+const KINDS: Record<GameRounds["kind"], ComponentType<KindProps<any>>> = { pexeso: Pexeso, pairs: Pairs, sort: Sort, truefalse: TrueFalse, order: Order, choice: Choice, type: TypeAnswer, build: Build, fix: Fix, explain: Explain };
 
 const seedKey = (topicId: string, gameId: string) => `sk.game.${topicId}.${gameId}`;
 
@@ -79,7 +84,13 @@ export function GamePlayer(props: {
     );
   }
   const Kind = KINDS[rounds.kind];
-  const total = rounds.kind === "pexeso" ? rounds.pairs.length : rounds.kind === "pairs" ? rounds.boards.reduce((n, b) => n + b.pairs.length, 0) : rounds.kind === "sort" ? rounds.round.items.length : rounds.kind === "truefalse" ? rounds.statements.length : rounds.sequences.length;
+  const total =
+    rounds.kind === "pexeso" ? rounds.pairs.length
+    : rounds.kind === "pairs" ? rounds.boards.reduce((n, b) => n + b.pairs.length, 0)
+    : rounds.kind === "sort" ? rounds.round.items.length
+    : rounds.kind === "truefalse" ? rounds.statements.length
+    : rounds.kind === "order" ? rounds.sequences.length
+    : rounds.tasks.length;
 
   const finish = (extra = 0) => {
     const r: GameResult = { answers: answers.current, extra, startedAt: startedAt.current, finishedAt: new Date(), seed };
@@ -101,7 +112,9 @@ export function GamePlayer(props: {
         <div className="center-text">
           <div className="game-guide big" aria-hidden="true">{learning.def.guide}</div>
           <h1>{young ? (first >= n - 1 ? "Výborně! 🎉" : "Hotovo! 👏") : "Hotovo"}</h1>
-          {def.evidence === "practice" ? (
+          {rounds.kind === "explain" ? (
+            <p>Vysvětlení jsou uložená. Rodič se na ně může podívat.</p>
+          ) : def.evidence === "practice" ? (
             <p>{young ? `Všech ${n} dvojic nalezeno!` : `Všech ${n} dvojic nalezeno${done.extra ? `, ${done.extra} tahů navíc` : " bez jediného zbytečného tahu"}.`}</p>
           ) : (
             <p>{young ? `${first} z ${n} hned napoprvé!` : `Napoprvé správně ${first} z ${n}.`}</p>
