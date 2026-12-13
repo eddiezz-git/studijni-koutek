@@ -83,6 +83,8 @@ export interface StudentFocus {
   gradeId?: string;
   /** Skill the parent wants practised (ADR-022); the challenge takes its questions. */
   skillId?: string;
+  /** Game the parent recommends as the challenge (ADR-028), e.g. "trideni". */
+  gameId?: string;
 }
 
 /** Daily star: families/{f}/students/{s}/daily/{YYYY-MM-DD}, created once by the child. */

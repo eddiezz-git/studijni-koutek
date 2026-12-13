@@ -216,6 +216,19 @@ service cloud.firestore {
           allow delete: if false;
         }
 
+        // Game statistics and badges (ADR-028): one document, badges are never removed.
+        match /games/{docId} {
+          allow read: if isOwner(f, s);
+          allow create: if isStudent(f, s) && docId == "stats"
+            && request.resource.data.keys().hasOnly(["games", "subjects", "mastered", "badges", "best", "updatedAt"])
+            && request.resource.data.badges is map;
+          allow update: if isStudent(f, s) && docId == "stats"
+            && request.resource.data.keys().hasOnly(["games", "subjects", "mastered", "badges", "best", "updatedAt"])
+            && request.resource.data.badges is map
+            && request.resource.data.badges.keys().hasAll(resource.data.badges.keys());
+          allow delete: if false;
+        }
+
         // Forest collection: one animal per slot (every 5 stars), never changed.
         match /collection/{slot} {
           allow read: if isOwner(f, s);

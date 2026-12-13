@@ -20,7 +20,7 @@ export function GamePreview() {
   if (def.link) return <main className="page narrow"><h1>{def.icon} {def.title}</h1><p>Dítěti se otevře chytrý trénink násobilky a dělení v Matematické rozcvičce.</p><button className="btn" onClick={() => navigate("/aktivity")}>← Zpět</button></main>;
   return (
     <div data-age={learning.profile === "objevitel" ? "young" : "older"} className="preview-frame">
-      <GamePlayer key={`${topic.id}/${def.id}`} familyId={familyId} topic={topic} def={def} learning={learning} grade={grade} preview onFinish={async () => []} onExit={() => navigate("/aktivity")} />
+      <GamePlayer key={`${topic.id}/${def.id}`} familyId={familyId} topic={topic} def={def} learning={learning} grade={grade} preview onFinish={async () => ({ grown: [], badges: [], record: null })} onExit={() => navigate("/aktivity")} />
     </div>
   );
 }

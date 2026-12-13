@@ -1,6 +1,8 @@
 // Saving a finished game (ADR-028): one attempt document (mode "game") and the
 // skills it is evidence for. No new collection, no new reward currency.
-import { skillAnswers, type EffectiveLearning, type GameAnswer, type GameDef } from "@sk/practice";
+import { KID_MATH_SKILLS, skillAnswers, type BadgeDef, type EffectiveLearning, type GameAnswer, type GameDef } from "@sk/practice";
+import { recordGameStats } from "./gameStats";
+import { claimDaily, todayIso } from "./rewards";
 import type { AttemptAnswer } from "@sk/schema";
 import { deviceId } from "../device";
 import { saveAttempt, type Topic } from "./repo";
@@ -25,6 +27,14 @@ export function toAttemptAnswers(gameId: string, answers: GameAnswer[]): Attempt
   }));
 }
 
+export interface FinishInfo {
+  grown: SkillChange[];
+  /** Daily star of a game challenge: won now, or already had today. */
+  star?: "won" | "had";
+  badges: BadgeDef[];
+  record: { before: number; now: number } | null;
+}
+
 export async function saveGame(
   familyId: string,
   studentId: string,
@@ -32,7 +42,8 @@ export async function saveGame(
   def: GameDef,
   learning: EffectiveLearning,
   r: { answers: GameAnswer[]; extra: number; startedAt: Date; finishedAt: Date },
-): Promise<SkillChange[]> {
+  challenge = false,
+): Promise<FinishInfo> {
   const id = crypto.randomUUID();
   const answers = toAttemptAnswers(def.id, r.answers).slice(0, 100);
   const correct = answers.filter((a) => a.outcome === "correct").length;
@@ -55,8 +66,15 @@ export async function saveGame(
   }).catch((e: { code?: string }) => {
     if (e?.code !== "permission-denied") console.warn("Uložení hry selhalo", e);
   });
+  // A game in the daily challenge gives the daily star (create-only document per day).
+  const star = challenge ? ((await claimDaily(familyId, studentId, topic.id, id)) ? "won" : "had") : undefined;
   // Evidence of the game decides what reaches the skills (a pexeso does not).
   const forSkills = toAttemptAnswers(def.id, skillAnswers(def.evidence, r.answers));
-  if (!forSkills.length) return [];
-  return updateSkills(familyId, studentId, topic, forSkills, id, r.finishedAt).catch(() => []);
+  const grown = forSkills.length ? await updateSkills(familyId, studentId, topic, forSkills, id, r.finishedAt, KID_MATH_SKILLS).catch(() => [] as SkillChange[]) : [];
+  const scored = r.answers.filter((a) => !a.review);
+  const stats = await recordGameStats(familyId, studentId, {
+    gameId: def.id, subject: topic.subject, answers: scored, profile: learning.profile, today: todayIso(r.finishedAt),
+    mastered: grown.filter((g) => g.after >= 4 && g.before < 4).map((g) => ({ skillId: g.skillId, subject: topic.subject })),
+  }).catch(() => null);
+  return { grown, ...(star ? { star } : {}), badges: stats?.newBadges ?? [], record: stats?.record ?? null };
 }

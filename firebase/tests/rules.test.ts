@@ -186,6 +186,15 @@ describe("attempts", () => {
     await assertFails(setDoc(doc(parent(), `families/${FAM}/images/y`), { data: "javascript:alert(1)", w: 1, h: 1, title: "y" }));
     await assertSucceeds(getDoc(doc(studentA(), path)));
   });
+  it("game stats: the child keeps its badges, a sibling cannot write", async () => {
+    const path = `families/${FAM}/students/${A}/games/stats`;
+    const base = { games: {}, subjects: {}, mastered: {}, best: {} };
+    await assertSucceeds(setDoc(doc(studentA(), path), { ...base, badges: { "maly-objevitel": "2026-12-13" } }));
+    await assertFails(setDoc(doc(studentA(), path), { ...base, badges: {} }));
+    await assertSucceeds(setDoc(doc(studentA(), path), { ...base, badges: { "maly-objevitel": "2026-12-13", "mistr-pismenek": "2026-12-14" } }));
+    await assertFails(setDoc(doc(studentB(), path), { ...base, badges: { x: "1" } }));
+    await assertFails(setDoc(doc(studentA(), `families/${FAM}/students/${A}/games/other`), { ...base, badges: {} }));
+  });
   it("lets the parent save learning settings, not the child", async () => {
     await assertSucceeds(updateDoc(doc(parent(), `families/${FAM}/students/${A}`), { learning: { profile: "badatel", games: { "pexeso-obrazky": "on" } }, grade: 4 }));
     await assertFails(updateDoc(doc(studentA(), `families/${FAM}/students/${A}`), { learning: { games: { dvojice: "on" } } }));

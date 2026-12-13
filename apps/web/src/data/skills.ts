@@ -43,7 +43,7 @@ export function eventsBySkill(topic: Topic, answers: AttemptAnswer[], now: Date)
  * Add a finished quiz to the child's skills. One read and one write per skill.
  * The attempt id is remembered so a repeated save (refresh, retry) is not counted twice.
  */
-export async function updateSkills(f: string, s: string, topic: Topic, answers: AttemptAnswer[], attemptId: string, now = new Date()): Promise<SkillChange[]> {
+export async function updateSkills(f: string, s: string, topic: Topic, answers: AttemptAnswer[], attemptId: string, now = new Date(), titles: Record<string, string> = {}): Promise<SkillChange[]> {
   const groups = eventsBySkill(topic, answers, now);
   const changes: SkillChange[] = [];
   for (const [skillId, add] of groups) {
@@ -58,7 +58,7 @@ export async function updateSkills(f: string, s: string, topic: Topic, answers: 
     if (prev?.attemptIds?.includes(attemptId)) continue;
     const events = appendEvents(prev?.events ?? [], add);
     const state = mastery(events, prev ? { level: prev.level, peak: prev.peak } : undefined);
-    const title = topic.skills?.find((k) => k.id === skillId)?.title ?? prev?.title ?? skillId;
+    const title = topic.skills?.find((k) => k.id === skillId)?.title ?? titles[skillId] ?? prev?.title ?? skillId;
     const t = prev?.totals ?? { answers: 0, correct: 0, independent: 0, hints: 0 };
     const next: SkillDoc & { attemptIds: string[] } = {
       skillId,

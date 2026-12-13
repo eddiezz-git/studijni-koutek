@@ -20,6 +20,12 @@ import { guideLine } from "../../ui/guide";
 import { vocative } from "../../ui/subjects";
 import { plantIcon, plantsOf } from "./Garden";
 import { TEXT } from "../../ui/skin";
+import { gameChallengeText, type GameDef } from "@sk/practice";
+import { playable, topicGames } from "../games/menu";
+import { useHasVoice } from "../games/voice";
+
+/** Games a beginning reader gets as an automatic daily challenge (rotating by day). */
+const YOUNG_CHALLENGE_GAMES = ["pexeso-obrazky", "dvojice", "poslech", "obrazky", "slovicka", "pismena", "slabiky", "pocitani-obrazku", "scitani-20", "trideni-jednoduche", "seradit"];
 
 export const STARS: [string, string, string] = ["hvězda", "hvězdy", "hvězd"];
 
@@ -55,7 +61,8 @@ export function challengeSize(rec: Recommendation, young: boolean): number {
 }
 
 export function DailyChallenge({ rec, progress, attempts, rewards }: { rec: Recommendation | null; progress: Record<string, ProgressDoc>; attempts: AttemptDoc[]; rewards: RewardData }) {
-  const { young, profile, skin } = useStudent();
+  const { young, profile, skin, studentId } = useStudent();
+  const voice = useHasVoice();
   const tx = TEXT[skin];
   const today = rewards.daily.find((d) => d.date === todayIso());
   const todays = today ? attempts.find((a) => a.id === today.attemptId) : undefined;
@@ -79,6 +86,19 @@ export function DailyChallenge({ rec, progress, attempts, rewards }: { rec: Reco
   const mc = mcActive && !rewards.daily.some((d) => d.topicId === "matematicka-rozcvicka" && d.date >= mcActive.setAt.slice(0, 10)) ? mcActive : null;
   if (mc) return <MathChallengeCard c={mc} />;
   if (!rec) return null;
+  // A game as the challenge (ADR-028): recommended by the parent, or automatically for a beginning reader.
+  const gameFocus = activeFocus(profile?.focus);
+  if (profile) {
+    const options = playable(topicGames(rec.topic, { id: studentId, grade: profile.grade, learning: profile.learning }, voice).options);
+    const byParent = rec.byParent && gameFocus?.gameId ? options.find((o) => o.def.id === gameFocus.gameId)?.def : undefined;
+    const auto = !rec.byParent && young ? (() => {
+      const fit = YOUNG_CHALLENGE_GAMES.map((id) => options.find((o) => o.def.id === id)?.def).filter((d): d is GameDef => !!d);
+      const day = Math.floor(Date.now() / 86_400_000);
+      return fit.length ? fit[day % fit.length] : undefined;
+    })() : undefined;
+    const game = byParent ?? auto;
+    if (game) return <GameChallengeCard rec={rec} game={game} byParent={!!byParent} />;
+  }
 
   const m = subjectMeta(rec.topic.subject);
   const mistakes = Math.min(mistakesIn(rec.topic, progress[rec.topic.id]), 5);
@@ -133,6 +153,30 @@ export function DailyChallenge({ rec, progress, attempts, rewards }: { rec: Reco
     </section>
   );
 }
+
+function GameChallengeCard({ rec, game, byParent }: { rec: Recommendation; game: GameDef; byParent: boolean }) {
+  const { young, profile, skin } = useStudent();
+  const tx = TEXT[skin];
+  const m = subjectMeta(rec.topic.subject);
+  const learning = profile?.learning;
+  const prof = learning?.profile ?? (young ? "objevitel" : "badatel");
+  const title = young ? game.kidTitle ?? game.title : game.title;
+  const text = gameChallengeText({ profile: prof, guide: prof === "objevitel" ? "🐰" : "🦊", gameTitle: title, topicTitle: rec.topic.title, subject: rec.topic.subject, examInDays: rec.examInDays, count: 0 });
+  return (
+    <section className={`recommend card tone-${m.tone}`} aria-label="Dnešní výzva">
+      <div className="recommend-text">
+        <span className="eyebrow">{tx.challenge}{byParent ? " · připravil rodič" : ""}</span>
+        <h2><span aria-hidden="true">{game.icon} </span>{title}</h2>
+        <p>{text}</p>
+      </div>
+      <div className="recommend-actions">
+        <Link className="btn primary big" to={`/hra/${rec.topic.id}/${game.id}?vyzva=1`}>▶️ {young ? "Hrát" : "Začít hru"}</Link>
+        <Link className="btn" to={`/tema/${rec.topic.id}?tab=games`}>Další hry</Link>
+      </div>
+    </section>
+  );
+}
+
 
 /** "Z poslední písemky o lese máš 4. Pojď si to zkusit znovu." — neutral, no judgement of the mark. */
 export function gradeReason(g: Pick<Grade, "mark" | "title">, topicTitle: string): string {

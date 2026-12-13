@@ -1,4 +1,7 @@
 // Les znalostí (ADR-021): one plant per skill, grows with mastery, never withers.
+import { GAME_BADGES, effectiveLearning, type GameStats } from "@sk/practice";
+import type { LearningSettings } from "@sk/schema";
+import { loadGameStats } from "../../data/gameStats";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import type { SkillDoc } from "@sk/schema";
@@ -69,6 +72,32 @@ export function shortPracticeLink(p: Plant, n = 2): string | null {
   const sorted = [...qs].sort((a, b) => Number(recent.has(a.id)) - Number(recent.has(b.id)) || (p.need === "problem" ? (a.difficulty ?? 2) - (b.difficulty ?? 2) : (b.difficulty ?? 2) - (a.difficulty ?? 2)));
   const ids = sorted.slice(0, n).map((q) => q.id);
   return `/tema/${p.topic.id}/kviz/learn?n=${ids.length}&plan=${ids.join(",")}`;
+}
+
+/** One-time badges of games for the child's profile, with their exact conditions (ADR-028). */
+function GameBadges({ grade, learning, mathBadges }: { grade: number; learning?: LearningSettings; mathBadges: Record<string, string> }) {
+  const { familyId, studentId } = useStudent();
+  const [stats, setStats] = useState<GameStats | null>(null);
+  useEffect(() => {
+    loadGameStats(familyId, studentId).then(setStats);
+  }, [familyId, studentId]);
+  if (!stats) return null;
+  const profile = effectiveLearning(grade, learning).profile;
+  const list = GAME_BADGES.filter((b) => b.profiles.includes(profile));
+  const has = (b: (typeof list)[number]) => !!(b.mathBadge ? mathBadges[b.mathBadge] : stats.badges[b.id]);
+  return (
+    <section className="garden-bed">
+      <h2 className="section-title"><span aria-hidden="true">🎖️</span> Odznaky z her</h2>
+      <div className="game-badges">
+        {list.map((b) => (
+          <div key={b.id} className={`game-badge ${has(b) ? "earned" : ""}`}>
+            <span className="badge-icon" aria-hidden="true">{has(b) ? b.icon : "🔒"}</span>
+            <div><strong>{b.name}</strong><div className="muted small">{b.text}</div></div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
 }
 
 export function Garden() {
@@ -164,6 +193,7 @@ export function Garden() {
             </div>
           </section>
         )}
+        {profile && <GameBadges grade={profile.grade} learning={profile.learning} mathBadges={math?.badges ?? {}} />}
         <GuidePicker current={profile?.guide} familyId={familyId} studentId={studentId} />
         {open && <PlantDetail plant={open} onClose={() => setOpen(null)} />}
       </main>

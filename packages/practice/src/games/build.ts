@@ -18,16 +18,13 @@ export type GameRounds =
   | { kind: "order"; sequences: SequenceMat[] }
   | TaskRounds;
 
-/** Ordering of material by need (weaker skills first); the default keeps a random order. */
-export type Weigh = (key: string, skillId: string | undefined) => number;
+/** Choice of n items by the child's needs (adaptive.ts); without it a random choice. */
+export type Select = <T extends { key: string; skillId?: string }>(items: T[], n: number) => T[];
 
-const pick = <T extends { key: string; skillId?: string }>(items: T[], n: number, rng: Rng, weigh?: Weigh): T[] => {
-  const mixed = shuffle(items, rng);
-  if (weigh) mixed.sort((x, y) => weigh(y.key, y.skillId) - weigh(x.key, x.skillId));
-  return mixed.slice(0, n);
-};
+const pick = <T extends { key: string; skillId?: string }>(items: T[], n: number, rng: Rng, select?: Select): T[] =>
+  select ? select(items, n) : shuffle(items, rng).slice(0, n);
 
-export function buildGame(gameId: string, m: Material, l: EffectiveLearning, subject: string, rng: Rng, weigh?: Weigh): GameRounds | null {
+export function buildGame(gameId: string, m: Material, l: EffectiveLearning, subject: string, rng: Rng, select?: Select): GameRounds | null {
   const level = l.level(subject);
   const young = l.profile === "objevitel";
   switch (gameId) {
@@ -38,7 +35,7 @@ export function buildGame(gameId: string, m: Material, l: EffectiveLearning, sub
       const range = l.def.pairs;
       const n = Math.min(source.length, level === 1 ? range.min : level === 3 ? range.max : Math.round((range.min + range.max) / 2));
       if (n < 3) return null;
-      const pairs = pick(source, n, rng, weigh);
+      const pairs = pick(source, n, rng, select);
       const cards: PexesoCard[] = shuffle(
         pairs.flatMap((p) => [
           { id: `${p.key}|a`, pairKey: p.key, side: "a" as const, text: p.a, ...(p.aLang ? { lang: p.aLang } : {}), ...(pictures && p.emoji ? { emoji: p.emoji } : {}) },
@@ -57,7 +54,7 @@ export function buildGame(gameId: string, m: Material, l: EffectiveLearning, sub
       const per = young ? 3 : level === 3 ? 6 : level === 1 ? 4 : 5;
       const total = Math.min(source.length, Math.max(per, l.tasks));
       if (total < 3) return null;
-      const chosen = pick(source, total, rng, weigh);
+      const chosen = pick(source, total, rng, select);
       const boards: PairsBoard[] = [];
       for (let i = 0; i < chosen.length; i += per) {
         let board = chosen.slice(i, i + per);
@@ -73,20 +70,20 @@ export function buildGame(gameId: string, m: Material, l: EffectiveLearning, sub
       const nCats = young ? 2 : Math.min(m.categories.length, level === 3 ? 4 : 3);
       const cats = shuffle(m.categories, rng).slice(0, nCats);
       const per = Math.max(2, Math.floor(l.tasks / cats.length));
-      const items = shuffle(cats.flatMap((c) => pick(c.items, per, rng, weigh).map((i) => ({ ...i, categoryId: c.id }))), rng);
+      const items = shuffle(cats.flatMap((c) => pick(c.items, per, rng, select).map((i) => ({ ...i, categoryId: c.id }))), rng);
       return { kind: "sort", round: { categories: cats.map(({ items: _i, ...c }) => c), items } };
     }
     case "pravda-lez": {
-      const s = pick(m.statements, l.tasks, rng, weigh);
+      const s = pick(m.statements, l.tasks, rng, select);
       return s.length >= 3 ? { kind: "truefalse", statements: s } : null;
     }
     case "seradit": {
       const fit = m.sequences.filter((q) => (young ? q.items.length <= 5 : true));
-      const s = pick(fit, Math.max(1, Math.round(l.tasks / 3)), rng, weigh);
+      const s = pick(fit, Math.max(1, Math.round(l.tasks / 3)), rng, select);
       return s.length ? { kind: "order", sequences: s } : null;
     }
     default:
-      return buildTasks(gameId, m, l, subject, rng, (x, n) => pick(x, n, rng, weigh));
+      return buildTasks(gameId, m, l, subject, rng, (x, n) => pick(x, n, rng, select));
   }
 }
 

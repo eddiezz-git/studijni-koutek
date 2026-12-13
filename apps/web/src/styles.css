@@ -1025,3 +1025,18 @@ table.grades tr.summary-row td { background: color-mix(in srgb, #f59e0b 10%, var
 .region-pos { display: flex; gap: 4px; }
 .region-pos input { width: 64px; }
 .image-editor table input:not([type="number"]) { width: 100%; min-height: 36px; }
+.game-modes { margin-bottom: 12px; }
+.star-won { font-size: 1.2em; font-weight: 700; }
+.record { font-weight: 700; }
+.badge-new { display: flex; gap: 12px; align-items: center; text-align: left; padding: 12px 16px; border-radius: 16px; background: var(--warn-soft); margin: 8px auto; max-width: 480px; }
+.badge-new .badge-icon { font-size: 2rem; }
+.badge-new.big .badge-icon { font-size: 3rem; }
+.game-badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.game-badge { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 14px; border: 1px dashed var(--line); opacity: .75; }
+.game-badge.earned { border-style: solid; border-color: var(--good); background: var(--good-soft); opacity: 1; }
+.game-badge .badge-icon { font-size: 1.8rem; }
+.trend-bars { display: flex; gap: 8px; align-items: flex-end; height: 120px; }
+.trend-bar { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; gap: 4px; }
+.trend-track { height: 90px; width: 100%; max-width: 48px; display: flex; align-items: flex-end; background: var(--surface-2); border-radius: 6px; }
+.trend-fill { width: 100%; background: var(--accent); border-radius: 6px 6px 0 0; }
+.trend-bar small { color: var(--muted); }

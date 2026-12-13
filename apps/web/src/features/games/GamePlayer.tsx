@@ -1,7 +1,7 @@
 // One game from start to results (ADR-028). The same component serves the child
 // (results are saved) and the parent's preview (nothing is written).
 import { useEffect, useMemo, useRef, useState, type ComponentType } from "react";
-import { buildGame, seededRng, type EffectiveLearning, type GameAnswer, type GameDef, type GameRounds } from "@sk/practice";
+import { buildGame, seededRng, type BadgeDef, type EffectiveLearning, type GameAnswer, type GameDef, type GameRounds, type Select } from "@sk/practice";
 import type { Topic } from "../../data/repo";
 import { materialOf } from "@sk/practice";
 import { useSpeaker } from "./speak";
@@ -19,6 +19,13 @@ import { ImageGame } from "./kinds/ImageGame";
 import type { KindProps } from "./kinds/types";
 
 export interface SkillGrowth { skillId: string; title: string; before: number; after: number }
+
+export interface FinishView {
+  grown: SkillGrowth[];
+  star?: "won" | "had";
+  badges: BadgeDef[];
+  record: { before: number; now: number } | null;
+}
 
 export interface GameResult {
   answers: GameAnswer[];
@@ -54,22 +61,24 @@ export function GamePlayer(props: {
   learning: EffectiveLearning;
   grade: number;
   preview?: boolean;
-  /** Save results; resolves with grown skills to show (none in preview). */
-  onFinish: (r: GameResult) => Promise<SkillGrowth[]>;
+  /** Save results; resolves with what to show (nothing in preview). */
+  onFinish: (r: GameResult) => Promise<FinishView>;
   onExit: () => void;
-  /** Ordering by need (weaker skills first). */
-  weigh?: (key: string, skillId: string | undefined) => number;
+  /** Choice of items by the child's needs (adaptive mix and modes). */
+  select?: Select;
+  /** Daily challenge: shown on the results. */
+  challenge?: boolean;
 }) {
-  const { familyId, topic, def, learning, grade, preview, onFinish, onExit, weigh } = props;
+  const { familyId, topic, def, learning, grade, preview, onFinish, onExit, select, challenge } = props;
   const young = learning.profile === "objevitel";
   const [seed, setSeed] = useState(() => sessionSeed(topic.id, def.id));
-  const rounds = useMemo(() => buildGame(def.id, materialOf(topic, grade), learning, topic.subject, seededRng(seed), weigh), [def.id, topic, grade, learning, seed]); // eslint-disable-line react-hooks/exhaustive-deps
+  const rounds = useMemo(() => buildGame(def.id, materialOf(topic, grade), learning, topic.subject, seededRng(seed), select), [def.id, topic, grade, learning, seed]); // eslint-disable-line react-hooks/exhaustive-deps
   const [muted, setMuted] = useState(!learning.readAloud);
   const speaker = useSpeaker(muted);
   const answers = useRef<GameAnswer[]>([]);
   const [count, setCount] = useState(0);
   const startedAt = useRef(new Date());
-  const [done, setDone] = useState<{ extra: number; grown: SkillGrowth[] | null } | null>(null);
+  const [done, setDone] = useState<{ extra: number; info: FinishView | null } | null>(null);
   const [leaving, setLeaving] = useState(false);
 
   useEffect(() => {
@@ -101,14 +110,15 @@ export function GamePlayer(props: {
     } catch {
       /* ignore */
     }
-    setDone({ extra, grown: null });
-    void onFinish(r).then((grown) => setDone({ extra, grown }), () => undefined);
+    setDone({ extra, info: null });
+    void onFinish(r).then((info) => setDone({ extra, info }), () => undefined);
   };
 
   if (done) {
     const first = answers.current.filter((a) => a.first).length;
     const n = answers.current.length;
-    const grown = (done.grown ?? []).filter((g) => g.after > g.before);
+    const info = done.info;
+    const grown = (info?.grown ?? []).filter((g) => g.after > g.before);
     return (
       <main className={`page narrow game-results ${young ? "young" : ""}`}>
         <div className="center-text">
@@ -122,6 +132,15 @@ export function GamePlayer(props: {
             <p>{young ? `${first} z ${n} hned napoprvé!` : `Napoprvé správně ${first} z ${n}.`}</p>
           )}
           {preview && <p className="muted small">Náhled rodiče: nic se neuložilo a odměny se nepřidělily.</p>}
+          {challenge && !preview && info?.star === "won" && <p className="star-won">⭐ {young ? "Máš dnešní hvězdu!" : "Dnešní výzva splněna, hvězda je tvoje."}</p>}
+          {challenge && !preview && info?.star === "had" && <p className="muted">Dnešní hvězdu už máš.</p>}
+          {info?.record && <p className="record">🏆 Osobní rekord: {info.record.now} % napoprvé (dřív {info.record.before} %).</p>}
+          {info?.badges.map((b) => (
+            <div key={b.id} className={`badge-new ${young ? "big" : ""}`} role="status">
+              <span className="badge-icon" aria-hidden="true">{b.icon}</span>
+              <div><strong>Nový odznak: {b.name}</strong><div className="muted small">{b.text}</div></div>
+            </div>
+          ))}
           {!young && grown.length > 0 && (
             <ul className="grown-list">
               {grown.map((g) => <li key={g.skillId}>🌱 {g.title}: úroveň {g.before} → {g.after}</li>)}

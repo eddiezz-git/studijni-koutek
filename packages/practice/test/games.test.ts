@@ -126,3 +126,52 @@ describe("evidence", () => {
     expect(skillAnswers("strong", a)[0]!.hint).toBe(0);
   });
 });
+
+import { applyGame, emptyStats, gameChallengeText, itemState, mixItems } from "../src/index.js";
+describe("adaptive mix", () => {
+  const items = Array.from({ length: 20 }, (_, i) => ({ key: `k${i}`, skillId: "s" }));
+  const bucket = (x: { key: string }) => ({ bucket: (["problem", "consolidate", "mastered", "new"] as const)[Number(x.key.slice(1)) % 4]! });
+  it("recommended mix is 40/30/20/10", () => {
+    const picked = mixItems(items, 10, "doporuceno", bucket, seededRng(1));
+    const c = (b: string) => picked.filter((x) => bucket(x).bucket === b).length;
+    expect([c("problem"), c("consolidate"), c("mastered"), c("new")]).toEqual([4, 3, 2, 1]);
+  });
+  it("missing problem items are filled from the other buckets", () => {
+    const few = items.filter((x) => bucket(x).bucket !== "problem");
+    expect(mixItems(few, 10, "doporuceno", bucket, seededRng(2))).toHaveLength(10);
+  });
+  it("only weak items in 'nejde'", () => {
+    expect(mixItems(items, 20, "nejde", bucket, seededRng(3)).every((x) => ["problem", "consolidate"].includes(bucket(x).bucket))).toBe(true);
+  });
+  it("item history beats the skill", () => {
+    const skills = new Map([["s", { id: "s", title: "S", level: 3, peak: 3, events: [{ q: "t/dvojice:i:cow", d: "2026-12-10", o: "x" as const, h: 0 }] }]]);
+    expect(itemState("i:cow", "s", skills, "2026-12-13").bucket).toBe("problem");
+    expect(itemState("i:pig", "s", skills, "2026-12-13").bucket).not.toBe("new");
+    expect(itemState("i:pig", "x", skills, "2026-12-13").bucket).toBe("new");
+  });
+});
+
+describe("badges and records", () => {
+  it("badge once, only for the profile", () => {
+    let s = emptyStats();
+    const play = (gameId: string, first: number, total: number, profile: "objevitel" | "badatel") => {
+      const r = applyGame(s, { gameId, subject: "anglictina", answers: Array.from({ length: total }, (_, i) => ({ first: i < first })), mastered: [], profile, today: "2026-12-13" });
+      s = r.stats;
+      return r;
+    };
+    for (const id of ["pexeso-obrazky", "dvojice", "obrazky", "pismena"]) expect(play(id, 3, 4, "objevitel").newBadges.map((b) => b.id)).not.toContain("maly-objevitel");
+    expect(play("slabiky", 3, 4, "objevitel").newBadges.map((b) => b.id)).toContain("maly-objevitel");
+    expect(play("poslech", 3, 4, "objevitel").newBadges.map((b) => b.id)).not.toContain("maly-objevitel");
+    expect(play("pexeso-obrazky", 3, 4, "badatel").newBadges.map((b) => b.id)).not.toContain("kamarad-zviratek");
+  });
+  it("personal record for the older child", () => {
+    let s = emptyStats();
+    s = applyGame(s, { gameId: "trideni", subject: "prirodoveda", answers: Array.from({ length: 10 }, (_, i) => ({ first: i < 6 })), mastered: [], profile: "badatel", today: "d" }).stats;
+    const r = applyGame(s, { gameId: "trideni", subject: "prirodoveda", answers: Array.from({ length: 10 }, (_, i) => ({ first: i < 9 })), mastered: [], profile: "badatel", today: "d" });
+    expect(r.record).toEqual({ before: 60, now: 90 });
+  });
+  it("challenge text by profile", () => {
+    expect(gameChallengeText({ profile: "objevitel", guide: "🐰", gameTitle: "Pexeso", topicTitle: "Farm animals", subject: "anglictina", examInDays: null, count: 5 })).toBe("Pomůžeš zajíčkovi? Pexeso: Farm animals.");
+    expect(gameChallengeText({ profile: "badatel", guide: "🦊", gameTitle: "Seřaď správně", topicTitle: "Les", subject: "prirodoveda", examInDays: 3, count: 1 })).toContain("Za 3 dny tě čeká písemka");
+  });
+});

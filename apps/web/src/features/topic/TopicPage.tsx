@@ -10,6 +10,7 @@ import { loadDraft } from "../quiz/draft";
 import { quizCounts, quizLimits } from "../library/recommend";
 import { QUESTIONS, plural } from "../../ui/plural";
 import { playable, topicGames } from "../games/menu";
+import { GAME_MODES, type GameMode } from "@sk/practice";
 import { useHasVoice } from "../games/voice";
 
 type Tab = "notes" | "cards" | "practice" | "games";
@@ -25,6 +26,7 @@ export function TopicPage() {
   const wanted = params.get("tab");
   const [tab, setTab] = useState<Tab>(wanted === "notes" || wanted === "cards" || wanted === "practice" || wanted === "games" ? wanted : young ? "practice" : "notes");
   const voice = useHasVoice();
+  const [mode, setMode] = useState<GameMode>("doporuceno");
 
   useEffect(() => {
     getProgress(familyId, studentId, topicId).then(setProgress);
@@ -62,10 +64,17 @@ export function TopicPage() {
         )}
       </div>
 
+      {tab === "games" && !young && (
+        <div className="seg-tabs game-modes" role="radiogroup" aria-label="Co procvičit">
+          {GAME_MODES.map((m) => (
+            <button key={m.id} role="radio" aria-checked={mode === m.id} className={mode === m.id ? "on" : ""} title={m.text} onClick={() => setMode(m.id)}>{m.label}</button>
+          ))}
+        </div>
+      )}
       {tab === "games" && (
         <div className="game-tiles child">
           {games.map((g) => (
-            <Link key={g.def.id} className="game-tile" to={`/hra/${topic.id}/${g.def.id}`}>
+            <Link key={g.def.id} className="game-tile" to={`/hra/${topic.id}/${g.def.id}${mode !== "doporuceno" ? `?rezim=${mode}` : ""}`}>
               <span className="game-icon" aria-hidden="true">{g.def.icon}</span>
               <span className="game-name">{young ? g.def.kidTitle ?? g.def.title : g.def.title}</span>
               {!young && <span className="muted small">{g.def.desc}</span>}
