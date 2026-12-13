@@ -880,3 +880,37 @@ table.grades tr.summary-row td { background: color-mix(in srgb, #f59e0b 10%, var
   .tree-picker *, .tree-auth * { animation: none !important; transition: none !important; }
 }
 .tree-auth .password-row input { min-width: 0; }
+
+
+
+/* Dark theme of the device: the same scene at dusk, so signing in is not a flash of light. */
+:root[data-theme="dark"] :is(.tree-picker, .tree-auth) {
+  --accent: #7cc7ab; --accent-hover: #9dd8c1; --accent-text: #0c1a16; --accent-soft: #1d3a33;
+  --surface: #131c2e; --surface-2: #1d2a33; --text: #e7efe9; --muted: #a3b4ab; --line: #34444a; --bad: #fb923c;
+  color-scheme: dark;
+}
+:root[data-theme="dark"] .tree-picker { background: #3a3d45; }
+:root[data-theme="dark"] .tree-picker.stage {
+  background:
+    linear-gradient(to bottom, #3b3e45 0%, #3b3d45 30%, #3b3e46 50%, #3b3e45 70%, #3b3e46 80%, #363b41 85%, #353b40 90%, #30373b 95%, #30363b 100%) left / 50.5% 100% no-repeat,
+    linear-gradient(to bottom, #31373b 0%, #32383c 5%, #31373b 15%, #2e3536 20%, #303639 30%, #323739 40%, #3b3d45 45%, #3b3e45 60%, #3b3e45 75%, #363b40 80%, #353a40 85%, #2e3539 90%, #2e3539 100%) right / 50% 100% no-repeat;
+}
+@media (max-aspect-ratio: 8/5) {
+  :root[data-theme="dark"] .tree-picker.stage { background: linear-gradient(90deg, #3b3e45 0, #3b3e45 42%, #34393e 58%, #31373b 100%); }
+}
+:root[data-theme="dark"] .tree-picker.stage .tree-stage { background: linear-gradient(rgb(11 18 32 / 0.8), rgb(11 18 32 / 0.8)), url("./features/auth/assets/strom.webp") center / 100% 100% no-repeat; }
+:root[data-theme="dark"] .tree-picker.rows::before { background: linear-gradient(rgb(11 18 32 / .88), rgb(11 18 32 / .88)), url("./features/auth/assets/strom.webp") 28% center / cover no-repeat; }
+:root[data-theme="dark"] :is(.tree-brand, .tree-question) { color: #e7efe9; }
+:root[data-theme="dark"] .tree-logo-mark path:is(:nth-child(1), :nth-child(2)) { stroke: #cfe3d8; }
+:root[data-theme="dark"] .tree-char { filter: brightness(.88) drop-shadow(0 4px 4px #0006); }
+:root[data-theme="dark"] .tree-label { background: #131c2e; color: #e7efe9; border-color: #ffffff1f; box-shadow: 0 .25em .6em #0005; }
+:root[data-theme="dark"] .tree-profile:is(:hover, :focus-visible, :active) .tree-label { background: #7cc7ab; color: #0c1a16; }
+:root[data-theme="dark"] .tree-profile:focus-visible { outline-color: #7cc7ab; }
+:root[data-theme="dark"] .tree-auth { background: linear-gradient(90deg, #3b3f47 0, #3b3f47 28%, transparent 62%), linear-gradient(rgb(11 18 32 / 0.8), rgb(11 18 32 / 0.8)), url("./features/auth/assets/strom.webp") 100% 50% / cover no-repeat #3a3d45; }
+@media (max-aspect-ratio: 1/1), (max-width: 640px) {
+  :root[data-theme="dark"] .tree-auth { background: linear-gradient(rgb(11 18 32 / .88), rgb(11 18 32 / .88)), url("./features/auth/assets/strom.webp") 28% center / cover no-repeat #3a3d45; }
+}
+:root[data-theme="dark"] .tree-auth-card { background: #131c2ef0; border-color: #ffffff1a; box-shadow: 0 10px 30px #0006; }
+:root[data-theme="dark"] .tree-auth .field input, :root[data-theme="dark"] .tree-auth .password-row input { background: #0b1220; color: #e7efe9; }
+:root[data-theme="dark"] .tree-auth a { color: #7cc7ab; }
+:root[data-theme="dark"] .tree-auth .btn.primary { box-shadow: none; }

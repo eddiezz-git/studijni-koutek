@@ -7,6 +7,7 @@ Formát podle [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/).
 - Výběr profilu jako ilustrovaná scéna: liška a zajíček pod stromem, rodičovská sova na větvi, animace při najetí a fokusu.
 - Telefon, tablet na výšku, nízká okna a víc než dvě děti: svislé řádky s postavičkou a jménem.
 - Přihlášení dítěte, rodiče i první spuštění ve stejném stylu; návrat vrací fokus na vybraný profil.
+- V tmavém režimu zařízení je scéna i přihlášení tmavé; oslovení dítěte v 5. pádě (Ahoj, Maruško!).
 
 ## 2026-12-13 – Automatické plnění Mapy znalostí (ADR-026)
 - Matematická rozcvička se promítá do mapy po násobilkách, dělení a dalších kategoriích.

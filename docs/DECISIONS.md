@@ -243,3 +243,5 @@ Svislé řádky (postavička + jméno) se použijí na výšku, v nízkém okně
 **Přiřazení postaviček** (`characters.ts`): avatar 🦊 → liška, 🐰/🐇 → zajíček; dítě bez takového avataru dostane volnou postavičku podle ročníku (starší dřív), pak podle id. Sova je vždy rodič. Další děti mají svůj emoji avatar v kroužku. Jména dětí nejsou v kódu. Výchozí avatary v nastavení zařízení jsou nově 🦊, 🐰, 🦉…
 
 **Přihlášení:** heslo dítěte, přihlášení rodiče i první spuštění zařízení používají stejný styl (strom, logo, karta s postavičkou), ale stávající ověření, oprávnění a směrování. Návrat z přihlášení vrátí fokus na tlačítko vybraného profilu.
+
+**Tmavý režim zařízení:** výběr profilu i přihlášení použijí stejnou scénu ztmavenou do barev tmavého režimu aplikace (překryv #0b1220, karty a popisky v barvě povrchu #131c2e), aby přihlášení nebylo světlým zábleskem mezi tmavými obrazovkami. Postavičky zůstávají barevné, jen mírně ztlumené.
