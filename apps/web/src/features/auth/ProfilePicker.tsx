@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { loadDevice, type DeviceProfile } from "../../device";
 import { authErrorText, useSession } from "../../session";
 import { useOnline } from "../../ui/OfflineBadge";
+import { vocative } from "../../ui/subjects";
 import { assignCharacters, pickerOrder, type Character } from "./characters";
 import { CharacterArt } from "./TreeArt";
 import { Brand, ROWS_QUERY, TreeAuth, useMedia } from "./TreeScene";
@@ -86,7 +87,7 @@ function PasswordLogin({ familyId, profile, character, onBack }: { familyId: str
 
   return (
     <TreeAuth character={character} emoji={profile.avatar}>
-      <h1>Ahoj, {profile.displayName}!</h1>
+      <h1>Ahoj, {vocative(profile.displayName)}!</h1>
       <form
         className="stack login-form"
         onSubmit={async (e) => {
