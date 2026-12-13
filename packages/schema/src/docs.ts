@@ -1,6 +1,7 @@
 import type { Flashcard, PackageTopic, Skill, StudyNote } from "./topic.js";
 import type { Question } from "./question.js";
 import type { StudyPackage } from "./package.js";
+import { pickActivities, type ActivityData } from "./activities.js";
 
 /**
  * Firestore document shapes shared by the app, admin CLI and MCP server.
@@ -9,7 +10,7 @@ import type { StudyPackage } from "./package.js";
 
 export type TopicStatus = "draft" | "approved" | "archived";
 
-export interface TopicDoc {
+export interface TopicDoc extends ActivityData {
   externalKey: string;
   title: string;
   subject: string;
@@ -49,6 +50,28 @@ export interface StudentDoc {
   focus?: StudentFocus;
   /** Parent allows the child to see all school grades (default off, ADR-017). */
   showGrades?: boolean;
+  /** "Učení hrou" settings of the parent (ADR-028); missing = defaults of the grade. */
+  learning?: LearningSettings;
+}
+
+export type LearningProfileId = "objevitel" | "badatel" | "student";
+export type SubjectLevel = "basic" | "standard" | "advanced";
+export type GameSwitch = "auto" | "on" | "off";
+
+export interface LearningSettings {
+  /** Profile chosen by the parent; missing = by grade. */
+  profile?: LearningProfileId;
+  /** Level per subject code (independent of the grade). */
+  subjects?: Record<string, SubjectLevel>;
+  /** Game length: short 3–5 min, normal, long. */
+  length?: "short" | "normal" | "long";
+  /** Number of tasks in one game; missing = by profile and length. */
+  tasks?: number;
+  readAloud?: boolean;
+  sounds?: boolean;
+  timed?: boolean;
+  /** Per game: auto by profile, always allow with suitable content, always hide. */
+  games?: Record<string, GameSwitch>;
 }
 
 export interface StudentFocus {
@@ -77,13 +100,14 @@ export interface CollectionDoc {
   at: unknown;
 }
 
-export type AttemptMode = "learn" | "test" | "mistakes";
+export type AttemptMode = "learn" | "test" | "mistakes" | "game";
 export type AnswerOutcome = "correct" | "incorrect" | "review";
 
 export interface AttemptAnswer {
   questionId: string;
   rev: number;
-  type: Question["type"];
+  /** Question type, or "game" for a task of a game (ADR-028). */
+  type: Question["type"] | "game";
   prompt: string;
   /** What the child answered, as shown to them. */
   response: string;
@@ -114,6 +138,21 @@ export interface AttemptDoc {
   hintsUsed?: number;
   deviceId?: string;
   appVersion?: string;
+  /** Finished game (mode "game", ADR-028). */
+  game?: GameRecord;
+}
+
+export interface GameRecord {
+  /** Game id from the registry, e.g. "pexeso-znalosti". */
+  id: string;
+  /** Profile the game was played in. */
+  profile: LearningProfileId;
+  /** Difficulty 1–3. */
+  level: number;
+  /** How much a result tells about knowledge: strong recall, choice, weak 2-option, practice only. */
+  evidence: "strong" | "medium" | "weak" | "practice";
+  /** Moves or attempts beyond the minimum (pexeso turns, retries). */
+  extraMoves?: number;
 }
 
 export interface QuestionProgress {
@@ -195,6 +234,7 @@ export function packageTopicToDoc(
     notes: topic.notes,
     flashcards: topic.flashcards,
     questions: topic.questions,
+    ...pickActivities(topic),
     origin: {
       kind: "import",
       ...(pkg.generator?.tool ? { tool: pkg.generator.tool } : {}),

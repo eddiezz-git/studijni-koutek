@@ -41,13 +41,13 @@ service cloud.firestore {
                                 "startedAt", "finishedAt", "answers", "score"])
           && d.keys().hasOnly(["id", "studentId", "topicId", "contentVersion", "mode",
                                "startedAt", "finishedAt", "answers", "score", "stars",
-                               "durationMs", "hintsUsed", "deviceId", "appVersion"])
+                               "durationMs", "hintsUsed", "deviceId", "appVersion", "game"])
           && attemptId.matches("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
           && d.id == attemptId
           && d.studentId == s
           && d.topicId is string
           && d.contentVersion is int
-          && d.mode in ["learn", "test", "mistakes"]
+          && d.mode in ["learn", "test", "mistakes", "game"]
           && d.startedAt is timestamp
           && d.finishedAt is timestamp
           && d.startedAt <= d.finishedAt

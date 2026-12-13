@@ -1,0 +1,459 @@
+{
+ "schema": "rsp.package",
+ "schemaVersion": 1,
+ "generator": {
+  "tool": "claude",
+  "promptId": "topic-v2"
+ },
+ "topics": [
+  {
+   "externalKey": "prirodoveda-les-ekosystem",
+   "student": "student-a",
+   "grade": 4,
+   "subject": "prirodoveda",
+   "title": "Les (ekosystém)",
+   "lang": "cs",
+   "difficulty": 2,
+   "skills": [
+    {
+     "id": "pri-les-patra",
+     "title": "Lesní patra"
+    },
+    {
+     "id": "pri-les-stromy-plody",
+     "title": "Stromy a jejich plody"
+    },
+    {
+     "id": "pri-les-zivocichove",
+     "title": "Lesní živočichové a jejich skupiny"
+    },
+    {
+     "id": "pri-les-vyznam",
+     "title": "Význam lesa"
+    }
+   ],
+   "notes": [
+    {
+     "id": "n1",
+     "text": "Les má čtyři patra: mechové, bylinné, keřové a stromové.",
+     "skillId": "pri-les-patra"
+    },
+    {
+     "id": "n2",
+     "text": "Plodem dubu je žalud, plodem buku bukvice.",
+     "skillId": "pri-les-stromy-plody"
+    },
+    {
+     "id": "n3",
+     "text": "Modřín je jehličnan, kterému na zimu opadává jehličí.",
+     "skillId": "pri-les-stromy-plody"
+    },
+    {
+     "id": "n4",
+     "text": "Slepýš křehký není had, ale beznohá ještěrka. Patří mezi plazy.",
+     "skillId": "pri-les-zivocichove"
+    }
+   ],
+   "flashcards": [
+    {
+     "id": "f1",
+     "front": "Dub",
+     "back": "žalud",
+     "skillId": "pri-les-stromy-plody"
+    },
+    {
+     "id": "f2",
+     "front": "Buk",
+     "back": "bukvice",
+     "skillId": "pri-les-stromy-plody"
+    },
+    {
+     "id": "f3",
+     "front": "Líska",
+     "back": "lískový oříšek",
+     "skillId": "pri-les-stromy-plody"
+    },
+    {
+     "id": "f4",
+     "front": "Jírovec maďal",
+     "back": "kaštan",
+     "skillId": "pri-les-stromy-plody"
+    },
+    {
+     "id": "f5",
+     "front": "Jeřáb ptačí",
+     "back": "jeřabiny",
+     "skillId": "pri-les-stromy-plody"
+    },
+    {
+     "id": "f6",
+     "front": "Javor",
+     "back": "dvounažka s křídly",
+     "skillId": "pri-les-stromy-plody"
+    }
+   ],
+   "questions": [
+    {
+     "id": "q1",
+     "type": "single-choice",
+     "prompt": "Které lesní patro je nejníže?",
+     "options": [
+      {
+       "id": "a",
+       "text": "mechové"
+      },
+      {
+       "id": "b",
+       "text": "bylinné"
+      },
+      {
+       "id": "c",
+       "text": "keřové"
+      },
+      {
+       "id": "d",
+       "text": "stromové"
+      }
+     ],
+     "answer": {
+      "correct": [
+       "a"
+      ]
+     },
+     "skillId": "pri-les-patra",
+     "difficulty": 1,
+     "explanation": "Nejníže je mechové patro, nad ním bylinné, keřové a nejvýš stromové."
+    },
+    {
+     "id": "q2",
+     "type": "true-false",
+     "prompt": "Ježek je savec.",
+     "answer": {
+      "correct": true
+     },
+     "explanation": "Ježek má srst (bodliny jsou upravené chlupy) a mláďata sají mléko.",
+     "skillId": "pri-les-zivocichove",
+     "difficulty": 1
+    },
+    {
+     "id": "q3",
+     "type": "text-knowledge",
+     "prompt": "Jak se jmenuje plod buku?",
+     "answer": {
+      "accepted": [
+       "bukvice"
+      ]
+     },
+     "skillId": "pri-les-stromy-plody",
+     "difficulty": 2,
+     "explanation": "Bukvice je plod buku, žalud je plod dubu."
+    },
+    {
+     "id": "q4",
+     "type": "open",
+     "prompt": "Proč je les důležitý pro člověka?",
+     "answer": {
+      "sample": "Les vyrábí kyslík, čistí vzduch a zadržuje vodu. Dává nám dřevo, houby a lesní plody a je domovem mnoha živočichů. Lidé v něm odpočívají."
+     },
+     "skillId": "pri-les-vyznam",
+     "difficulty": 3,
+     "explanation": "Les je důležitý pro vzduch, vodu, suroviny, živočichy i odpočinek lidí."
+    }
+   ],
+   "categories": [
+    {
+     "id": "savci",
+     "title": "Savci"
+    },
+    {
+     "id": "ptaci",
+     "title": "Ptáci"
+    },
+    {
+     "id": "plazi",
+     "title": "Plazi"
+    },
+    {
+     "id": "obojzivelnici",
+     "title": "Obojživelníci"
+    }
+   ],
+   "learningItems": [
+    {
+     "id": "jelen",
+     "term": "jelen lesní",
+     "emoji": "🦌",
+     "categoryIds": [
+      "savci"
+     ],
+     "skillId": "pri-les-zivocichove"
+    },
+    {
+     "id": "jezek",
+     "term": "ježek",
+     "emoji": "🦔",
+     "categoryIds": [
+      "savci"
+     ],
+     "skillId": "pri-les-zivocichove"
+    },
+    {
+     "id": "veverka",
+     "term": "veverka obecná",
+     "emoji": "🐿️",
+     "categoryIds": [
+      "savci"
+     ],
+     "skillId": "pri-les-zivocichove"
+    },
+    {
+     "id": "liska",
+     "term": "liška obecná",
+     "emoji": "🦊",
+     "categoryIds": [
+      "savci"
+     ],
+     "skillId": "pri-les-zivocichove"
+    },
+    {
+     "id": "pustik",
+     "term": "puštík obecný",
+     "emoji": "🦉",
+     "categoryIds": [
+      "ptaci"
+     ],
+     "skillId": "pri-les-zivocichove"
+    },
+    {
+     "id": "datel",
+     "term": "datel černý",
+     "categoryIds": [
+      "ptaci"
+     ],
+     "skillId": "pri-les-zivocichove"
+    },
+    {
+     "id": "sojka",
+     "term": "sojka obecná",
+     "categoryIds": [
+      "ptaci"
+     ],
+     "skillId": "pri-les-zivocichove"
+    },
+    {
+     "id": "zmije",
+     "term": "zmije obecná",
+     "emoji": "🐍",
+     "categoryIds": [
+      "plazi"
+     ],
+     "skillId": "pri-les-zivocichove"
+    },
+    {
+     "id": "slepys",
+     "term": "slepýš křehký",
+     "categoryIds": [
+      "plazi"
+     ],
+     "skillId": "pri-les-zivocichove"
+    },
+    {
+     "id": "jesterka",
+     "term": "ještěrka obecná",
+     "emoji": "🦎",
+     "categoryIds": [
+      "plazi"
+     ],
+     "skillId": "pri-les-zivocichove"
+    },
+    {
+     "id": "skokan",
+     "term": "skokan hnědý",
+     "emoji": "🐸",
+     "categoryIds": [
+      "obojzivelnici"
+     ],
+     "skillId": "pri-les-zivocichove"
+    },
+    {
+     "id": "mlok",
+     "term": "mlok skvrnitý",
+     "categoryIds": [
+      "obojzivelnici"
+     ],
+     "skillId": "pri-les-zivocichove"
+    },
+    {
+     "id": "ropucha",
+     "term": "ropucha obecná",
+     "categoryIds": [
+      "obojzivelnici"
+     ],
+     "skillId": "pri-les-zivocichove"
+    }
+   ],
+   "sequences": [
+    {
+     "id": "patra",
+     "title": "Lesní patra odspodu nahoru",
+     "prompt": "Seřaď lesní patra odspodu nahoru.",
+     "items": [
+      "mechové patro",
+      "bylinné patro",
+      "keřové patro",
+      "stromové patro"
+     ],
+     "skillId": "pri-les-patra"
+    },
+    {
+     "id": "dub",
+     "title": "Od žaludu ke stromu",
+     "prompt": "Seřaď, jak roste dub.",
+     "items": [
+      "žalud spadne na zem",
+      "žalud vyklíčí",
+      "vyroste semenáček",
+      "z mladého stromku je vzrostlý dub"
+     ],
+     "skillId": "pri-les-stromy-plody"
+    }
+   ],
+   "statements": [
+    {
+     "id": "t1",
+     "text": "Modřín na zimu opadává.",
+     "correct": true,
+     "explanation": "Modřín je jehličnan, kterému na zimu jehličí zežloutne a opadá.",
+     "skillId": "pri-les-stromy-plody"
+    },
+    {
+     "id": "t2",
+     "text": "Plodem dubu je bukvice.",
+     "correct": false,
+     "correction": "Plodem dubu je žalud. Bukvice je plod buku.",
+     "skillId": "pri-les-stromy-plody"
+    },
+    {
+     "id": "t3",
+     "text": "Slepýš je had.",
+     "correct": false,
+     "correction": "Slepýš je beznohá ještěrka, patří mezi plazy.",
+     "skillId": "pri-les-zivocichove"
+    },
+    {
+     "id": "t4",
+     "text": "Mech roste v keřovém patře.",
+     "correct": false,
+     "correction": "Mech tvoří nejnižší, mechové patro.",
+     "skillId": "pri-les-patra"
+    },
+    {
+     "id": "t5",
+     "text": "Mlok skvrnitý je obojživelník.",
+     "correct": true,
+     "explanation": "Mlok klade larvy do vody a dospělý žije na souši, je to obojživelník.",
+     "skillId": "pri-les-zivocichove"
+    },
+    {
+     "id": "t6",
+     "text": "Stromové patro je nejvyšší patro lesa.",
+     "correct": true,
+     "skillId": "pri-les-patra"
+    }
+   ],
+   "riddles": [
+    {
+     "id": "r1",
+     "clues": [
+      "Jsem strom.",
+      "Mám jehličí.",
+      "Na podzim mi jehličí zežloutne a opadá."
+     ],
+     "answer": "modřín",
+     "skillId": "pri-les-stromy-plody"
+    },
+    {
+     "id": "r2",
+     "clues": [
+      "Jsem savec.",
+      "Mám na zádech bodliny.",
+      "Zimu prospím v hromadě listí."
+     ],
+     "answer": "ježek",
+     "skillId": "pri-les-zivocichove"
+    },
+    {
+     "id": "r3",
+     "clues": [
+      "Jsem plaz.",
+      "Nemám nohy, ale nejsem had.",
+      "Když mě chytíš za ocas, může se mi ulomit."
+     ],
+     "answer": "slepýš",
+     "accepted": [
+      "slepýš křehký"
+     ],
+     "skillId": "pri-les-zivocichove"
+    }
+   ],
+   "fillInTheBlank": [
+    {
+     "id": "b1",
+     "text": "Plodem dubu je ___.",
+     "accepted": [
+      "žalud"
+     ],
+     "skillId": "pri-les-stromy-plody"
+    },
+    {
+     "id": "b2",
+     "text": "Nejvyšší lesní patro se nazývá ___ patro.",
+     "accepted": [
+      "stromové"
+     ],
+     "skillId": "pri-les-patra"
+    },
+    {
+     "id": "b3",
+     "text": "Nejnižší lesní patro je ___ patro.",
+     "accepted": [
+      "mechové"
+     ],
+     "skillId": "pri-les-patra"
+    },
+    {
+     "id": "b4",
+     "text": "Slepýš křehký patří mezi ___.",
+     "accepted": [
+      "plazy"
+     ],
+     "skillId": "pri-les-zivocichove"
+    }
+   ],
+   "errorDetection": [
+    {
+     "id": "e1",
+     "text": "Plodem buku je žalud.",
+     "wrong": "žalud",
+     "correct": "bukvice",
+     "explanation": "Žalud je plod dubu.",
+     "skillId": "pri-les-stromy-plody"
+    },
+    {
+     "id": "e2",
+     "text": "Veverka obecná je pták.",
+     "wrong": "pták",
+     "correct": "savec",
+     "skillId": "pri-les-zivocichove"
+    },
+    {
+     "id": "e3",
+     "text": "Ropucha obecná patří mezi plazy.",
+     "wrong": "plazy",
+     "correct": "obojživelníky",
+     "skillId": "pri-les-zivocichove"
+    }
+   ]
+  }
+ ]
+}

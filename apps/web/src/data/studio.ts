@@ -1,6 +1,6 @@
 // Parent-only data access (rodičovské studio). Security Rules enforce the role.
-import type { AttemptDoc, PackageTopic, ProgressDoc, Question, StudentFocus, StudyPackage, TopicDoc, TopicStatus } from "@sk/schema";
-import { bumpRevisions, packageTopicToDoc } from "@sk/schema";
+import type { AttemptDoc, LearningSettings, PackageTopic, ProgressDoc, Question, StudentFocus, StudyPackage, TopicDoc, TopicStatus } from "@sk/schema";
+import { ACTIVITY_KEYS, bumpRevisions, packageTopicToDoc, pickActivities } from "@sk/schema";
 import { deleteField,
   Timestamp,
   collection,
@@ -111,6 +111,8 @@ export async function replaceTopicContent(familyId: string, current: Topic, next
     notes: next.notes,
     flashcards: next.flashcards,
     questions: bumpRevisions(current.questions, next.questions),
+    // Game data (ADR-028): every key is written, an emptied list is cleared.
+    ...Object.fromEntries(ACTIVITY_KEYS.map((k) => [k, next[k] ?? []])),
     sources: next.sources,
     ...(next.examRef ? { examRef: next.examRef } : {}),
     contentVersion: (current.contentVersion ?? 1) + 1,
@@ -139,6 +141,7 @@ export function topicToPackageTopic(t: Topic): PackageTopic {
     notes: t.notes,
     flashcards: t.flashcards,
     questions: t.questions,
+    ...pickActivities(t),
   };
 }
 
@@ -160,6 +163,11 @@ export function setStudentTheme(familyId: string, studentId: string, theme: stri
 }
 
 /** Parent switch: the child may see all school grades. */
+/** Parent's settings of learning activities and the grade (ADR-028). */
+export function setLearning(familyId: string, studentId: string, learning: LearningSettings, grade?: number): Promise<void> {
+  return updateDoc(doc(db, `${fam(familyId)}/students/${studentId}`), { learning, ...(grade ? { grade } : {}) });
+}
+
 export function setShowGrades(familyId: string, studentId: string, on: boolean): Promise<void> {
   return updateDoc(doc(db, `${fam(familyId)}/students/${studentId}`), { showGrades: on });
 }

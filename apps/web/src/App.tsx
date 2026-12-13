@@ -16,6 +16,7 @@ import { MathHome } from "./features/math/MathHome";
 import { MathSession } from "./features/math/MathSession";
 import { MusicTreePage } from "./features/habits/MusicTree";
 import { UpdatePrompt } from "./ui/UpdatePrompt";
+import { GamePage } from "./features/games/GamePage";
 
 export function App() {
   const { session, signOutAll } = useSession();
@@ -42,6 +43,7 @@ export function App() {
           <Route path="/vysledky" element={<StudentResults />} />
           <Route path="/znamky" element={<StudentGrades />} />
           <Route path="/zahrada" element={<Garden />} />
+          <Route path="/hra/:topicId/:gameId" element={<GamePage />} />
           <Route path="/rozcvicka" element={<MathHome />} />
           <Route path="/navyk/:habitId" element={<MusicTreePage />} />
           <Route path="/rozcvicka/trenink" element={<MathSession />} />

@@ -1,4 +1,5 @@
 // Skills across the family's topics (ADR-026): catalog, de-duplication, automatic proposals.
+import { ACTIVITY_KEYS } from "@sk/schema";
 import type { PackageTopic, Question, Skill } from "@sk/schema";
 import type { Topic } from "../../data/repo";
 
@@ -39,6 +40,10 @@ export function dedupeSkills(t: PackageTopic, catalog: CatalogSkill[]): { topic:
       questions: t.questions.map((q) => ({ ...q, ...(q.skillId ? { skillId: m(q.skillId) } : {}), ...(q.mistakes ? { mistakes: q.mistakes.map((x) => ({ ...x, ...(x.skillId ? { skillId: m(x.skillId) } : {}) })) } : {}) })) as Question[],
       notes: t.notes.map((n) => (n.skillId ? { ...n, skillId: m(n.skillId) } : n)),
       flashcards: t.flashcards.map((c) => (c.skillId ? { ...c, skillId: m(c.skillId) } : c)),
+      // Game data (ADR-028) follows the remapped skills too.
+      ...Object.fromEntries(
+        ACTIVITY_KEYS.filter((k) => t[k]).map((k) => [k, (t[k] as { skillId?: string }[]).map((x) => (x.skillId ? { ...x, skillId: m(x.skillId) } : x))]),
+      ),
     },
     remapped,
   };

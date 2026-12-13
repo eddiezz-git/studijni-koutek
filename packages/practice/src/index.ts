@@ -10,3 +10,4 @@ export * from "./math/generate.js";
 export * from "./math/facts.js";
 export * from "./habits.js";
 export * from "./math/skills.js";
+export * from "./games/index.js";

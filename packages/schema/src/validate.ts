@@ -56,6 +56,39 @@ function checkTopic(topic: PackageTopic, t: number, errors: ValidationMessage[],
     if (q.variantOf === q.id) errors.push({ path: `${base}.questions[${i}].variantOf`, message: "Otázka nemůže být variantou sama sebe." });
     if (q.hint && q.hints?.length) warnings.push({ path: `${base}.questions[${i}].hint`, message: "Otázka má hint i hints; použije se hints." });
   });
+  // Activity data for games (ADR-028).
+  const lists: [string, { id: string; skillId?: string }[] | undefined][] = [
+    ["learningItems", topic.learningItems], ["categories", topic.categories], ["sequences", topic.sequences],
+    ["statements", topic.statements], ["riddles", topic.riddles], ["fillInTheBlank", topic.fillInTheBlank],
+    ["sentenceBuilding", topic.sentenceBuilding], ["errorDetection", topic.errorDetection], ["imageActivities", topic.imageActivities],
+  ];
+  for (const [key, list] of lists) {
+    if (!list) continue;
+    dup(list, "položky", key);
+    list.forEach((x, i) => checkSkill(x.skillId, `${base}.${key}[${i}].skillId`));
+  }
+  const catIds = new Set((topic.categories ?? []).map((c) => c.id));
+  topic.learningItems?.forEach((it, i) => {
+    it.categoryIds.forEach((c, k) => {
+      if (!catIds.has(c)) errors.push({ path: `${base}.learningItems[${i}].categoryIds[${k}]`, message: `Kategorie „${c}“ není v seznamu categories.` });
+    });
+    if (it.minGrade && it.maxGrade && it.minGrade > it.maxGrade) errors.push({ path: `${base}.learningItems[${i}]`, message: "minGrade je větší než maxGrade." });
+    if (it.syllables && it.syllables.join("").toLowerCase() !== it.term.toLowerCase().replace(/[\s-]/g, ""))
+      errors.push({ path: `${base}.learningItems[${i}].syllables`, message: `Slabiky nedávají slovo „${it.term}“.` });
+  });
+  topic.statements?.forEach((st, i) => {
+    if (!st.correct && !st.correction) warnings.push({ path: `${base}.statements[${i}].correction`, message: "Nepravdivé tvrzení nemá správnou informaci (correction)." });
+  });
+  topic.sequences?.forEach((sq, i) => {
+    if (new Set(sq.items.map((x) => x.trim().toLowerCase())).size !== sq.items.length) errors.push({ path: `${base}.sequences[${i}].items`, message: "Dvě položky pořadí jsou stejné." });
+    if (sq.emojis && sq.emojis.length !== sq.items.length) errors.push({ path: `${base}.sequences[${i}].emojis`, message: "Počet obrázků neodpovídá počtu položek." });
+  });
+  topic.errorDetection?.forEach((e, i) => {
+    if (!e.text.includes(e.wrong)) errors.push({ path: `${base}.errorDetection[${i}].wrong`, message: "Chybná část není v textu." });
+    if (e.wrong.trim() === e.correct.trim()) errors.push({ path: `${base}.errorDetection[${i}].correct`, message: "Oprava je stejná jako chyba." });
+  });
+  topic.imageActivities?.forEach((a, i) => dup(a.regions, "oblasti", `imageActivities[${i}].regions`));
+
   topic.skills.forEach((sk, i) => {
     if (sk.prerequisites.includes(sk.id)) errors.push({ path: `${base}.skills[${i}].prerequisites`, message: "Dovednost nemůže navazovat sama na sebe." });
     if (topic.questions.length > 0 && !topic.questions.some((q) => q.skillId === sk.id))

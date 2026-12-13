@@ -1,3 +1,4 @@
+import { gameById } from "@sk/practice";
 import { Fragment, useEffect, useState } from "react";
 import type { AttemptDoc, ProgressDoc } from "@sk/schema";
 import { listReviews, listStudentAttempts, listStudentProgress, reviewId, saveReview, type ReviewDoc } from "../../data/studio";
@@ -6,7 +7,7 @@ import { ChildTabs, formatDateTime, useStudio } from "./Studio";
 import { plural } from "../../ui/plural";
 import type { ReviewOutcome } from "../../data/studio";
 
-const MODE_LABEL = { learn: "procvičování", test: "test", mistakes: "oprava chyb" } as const;
+const MODE_LABEL = { learn: "procvičování", test: "test", mistakes: "oprava chyb", game: "hra" } as const;
 
 export function ResultsPage() {
   const { students, familyId, topics, childId, setChildId } = useStudio();
@@ -101,8 +102,8 @@ export function ResultsPage() {
                     <tr className="clickable" onClick={() => setOpen(open === a.id ? null : a.id)}>
                       <td>{formatDateTime(a.finishedAt)}</td>
                       <td>{title(a.topicId)}</td>
-                      <td>{MODE_LABEL[a.mode]}</td>
-                      <td className="num">{a.score.correct}/{gradable}{gradable ? ` (${Math.round((a.score.correct / gradable) * 100)} %)` : ""}</td>
+                      <td>{a.game ? `hra: ${gameById(a.game.id)?.title ?? a.game.id}` : MODE_LABEL[a.mode]}</td>
+                      <td className="num">{a.game?.evidence === "practice" ? `${a.answers.length} dvojic${a.game.extraMoves ? ` · ${a.game.extraMoves} tahů navíc` : ""}` : <>{a.score.correct}/{gradable}{gradable ? ` (${Math.round((a.score.correct / gradable) * 100)} %)` : ""}</>}</td>
                       <td className="num">{a.durationMs ? `${Math.max(1, Math.round(a.durationMs / 60000))} min` : ""}</td>
                     </tr>
                     {open === a.id && (

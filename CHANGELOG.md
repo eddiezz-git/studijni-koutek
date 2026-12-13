@@ -3,6 +3,10 @@
 Formát podle [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/).
 
 
+## 2026-12-13 – Učení hrou (ADR-028)
+- Etapa 1: vzdělávací profily, centrální registr her, kontrola dostupnosti, Studio → Hry s náhledem nabídky.
+- Etapa 2: hry Obrázkové a Vědomostní pexeso, Spojování dvojic a souvislostí, Jednoduché třídění a Třídění do kategorií, Pravda nebo lež, Seřaď správně; výsledky jako pokus „hra“ a v Mapě znalostí.
+
 ## 2026-12-13 – Výběr profilu „Strom znalostí“ (ADR-027)
 - Výběr profilu jako ilustrovaná scéna: liška a zajíček pod stromem, rodičovská sova na větvi, animace při najetí a fokusu.
 - Telefon, tablet na výšku, nízká okna a víc než dvě děti: svislé řádky s postavičkou a jménem.

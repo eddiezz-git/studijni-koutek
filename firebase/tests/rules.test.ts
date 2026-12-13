@@ -175,6 +175,14 @@ describe("attempts", () => {
   it("accepts a valid attempt by the child", async () => {
     await assertSucceeds(setDoc(doc(studentA(), path(A, uuid(2))), attempt(uuid(2))));
   });
+  it("accepts a finished game (ADR-028) and rejects an unknown mode", async () => {
+    await assertSucceeds(setDoc(doc(studentA(), path(A, uuid(20))), attempt(uuid(20), A, { mode: "game", game: { id: "pexeso-znalosti", profile: "badatel", level: 2, evidence: "practice" } })));
+    await assertFails(setDoc(doc(studentA(), path(A, uuid(21))), attempt(uuid(21), A, { mode: "hra" })));
+  });
+  it("lets the parent save learning settings, not the child", async () => {
+    await assertSucceeds(updateDoc(doc(parent(), `families/${FAM}/students/${A}`), { learning: { profile: "badatel", games: { "pexeso-obrazky": "on" } }, grade: 4 }));
+    await assertFails(updateDoc(doc(studentA(), `families/${FAM}/students/${A}`), { learning: { games: { dvojice: "on" } } }));
+  });
   it("rejects an attempt for a sibling", async () => {
     await assertFails(setDoc(doc(studentA(), path(B, uuid(3))), attempt(uuid(3), B)));
     await assertFails(setDoc(doc(studentB(), path(A, uuid(4))), attempt(uuid(4), A)));

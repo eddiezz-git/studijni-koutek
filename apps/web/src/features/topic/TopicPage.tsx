@@ -9,8 +9,10 @@ import { SubjectChip } from "../../ui/subjects";
 import { loadDraft } from "../quiz/draft";
 import { quizCounts, quizLimits } from "../library/recommend";
 import { QUESTIONS, plural } from "../../ui/plural";
+import { playable, topicGames } from "../games/menu";
+import { useHasVoice } from "../games/voice";
 
-type Tab = "notes" | "cards" | "practice";
+type Tab = "notes" | "cards" | "practice" | "games";
 
 export function TopicPage() {
   const { topicId = "" } = useParams();
@@ -21,7 +23,8 @@ export function TopicPage() {
   const [draft, setDraft] = useState<{ done: number; total: number } | null>(null);
   const [params] = useSearchParams();
   const wanted = params.get("tab");
-  const [tab, setTab] = useState<Tab>(wanted === "notes" || wanted === "cards" || wanted === "practice" ? wanted : young ? "practice" : "notes");
+  const [tab, setTab] = useState<Tab>(wanted === "notes" || wanted === "cards" || wanted === "practice" || wanted === "games" ? wanted : young ? "practice" : "notes");
+  const voice = useHasVoice();
 
   useEffect(() => {
     getProgress(familyId, studentId, topicId).then(setProgress);
@@ -32,6 +35,8 @@ export function TopicPage() {
   if (!topic) return <main className="page"><p>Téma nebylo nalezeno.</p><Link to="/">← Zpět</Link></main>;
 
   const counts = quizCounts(topic, progress, quizLimits(profile, young));
+  // Games the child may play (ADR-028); hidden and unsuitable ones are not shown at all.
+  const games = profile ? playable(topicGames(topic, { id: studentId, grade: profile.grade, learning: profile.learning }, voice).options) : [];
   const mistakes = counts.mistakes;
 
   return (
@@ -52,7 +57,22 @@ export function TopicPage() {
           <button role="tab" aria-selected={tab === "cards"} className={tab === "cards" ? "on" : ""} onClick={() => setTab("cards")}>Kartičky</button>
         )}
         <button role="tab" aria-selected={tab === "practice"} className={tab === "practice" ? "on" : ""} onClick={() => setTab("practice")}>Procvičování</button>
+        {games.length > 0 && (
+          <button role="tab" aria-selected={tab === "games"} className={tab === "games" ? "on" : ""} onClick={() => setTab("games")}>🎲 Hry</button>
+        )}
       </div>
+
+      {tab === "games" && (
+        <div className="game-tiles child">
+          {games.map((g) => (
+            <Link key={g.def.id} className="game-tile" to={`/hra/${topic.id}/${g.def.id}`}>
+              <span className="game-icon" aria-hidden="true">{g.def.icon}</span>
+              <span className="game-name">{young ? g.def.kidTitle ?? g.def.title : g.def.title}</span>
+              {!young && <span className="muted small">{g.def.desc}</span>}
+            </Link>
+          ))}
+        </div>
+      )}
 
       {tab === "notes" && (
         <ul className="notes">

@@ -1,5 +1,6 @@
 export * from "./primitives.js";
 export * from "./question.js";
+export * from "./activities.js";
 export * from "./topic.js";
 export * from "./package.js";
 export * from "./migrate.js";

@@ -9,6 +9,7 @@ import {
   SkillId,
 } from "./primitives.js";
 import { Question } from "./question.js";
+import { ActivityFields } from "./activities.js";
 
 export const StudyNote = z.object({
   id: LocalId,
@@ -56,6 +57,8 @@ export const PackageTopic = z.object({
   notes: z.array(StudyNote).default([]),
   flashcards: z.array(Flashcard).default([]),
   questions: z.array(Question).default([]),
+  // Optional structured data for games (ADR-028).
+  ...ActivityFields,
 });
 
 export type Skill = z.infer<typeof Skill>;

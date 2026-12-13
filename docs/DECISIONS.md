@@ -245,3 +245,21 @@ Svislé řádky (postavička + jméno) se použijí na výšku, v nízkém okně
 **Přihlášení:** heslo dítěte, přihlášení rodiče i první spuštění zařízení používají stejný styl (strom, logo, karta s postavičkou), ale stávající ověření, oprávnění a směrování. Návrat z přihlášení vrátí fokus na tlačítko vybraného profilu.
 
 **Tmavý režim zařízení:** výběr profilu i přihlášení použijí stejnou scénu ztmavenou do barev tmavého režimu aplikace (překryv #0b1220, karty a popisky v barvě povrchu #131c2e), aby přihlášení nebylo světlým zábleskem mezi tmavými obrazovkami. Postavičky zůstávají barevné, jen mírně ztlumené.
+
+## ADR-028: Učení hrou
+
+**Kontext:** Ze stejného učiva mají vznikat různé hry, přizpůsobené věku a schopnostem dítěte. Rodič připraví učivo jednou, hry se skládají samy a bez placeného AI API.
+
+**Architektura** (`packages/practice/src/games`, čisté funkce s testy):
+- `profile.ts` – vzdělávací profily Objevitel (1.–2. třída), Badatel (3.–5.), Student (6.–9., zatím jen v datech). Profil se odvozuje z ročníku, rodič ho může přepsat. Úroveň (začátečník, podle ročníku, pokročilý) se nastavuje zvlášť pro každý předmět. Logika nepoužívá jména dětí.
+- `material.ts` – herní podklady z tématu: dvojice (learningItems s překladem, kartičky), tvrzení (statements, otázky pravda/nepravda), kategorie, pořadí. Nejednoznačné položky vypadnou (stejná strana dvojice, položka ve dvou kategoriích, nepravdivé tvrzení bez opravy). Položky mimo ročník (minGrade, maxGrade) se nepoužijí.
+- `registry.ts` – centrální registr her s metadaty (ročníky, předměty, čtení, potřebná data, minimum podkladů, délka, zvuk, obrázky, vyhodnocení, vypovídací hodnota). Výchozí matice ano / ne / volitelně je v `defaults`. `availability()` prochází kroky: přístup k tématu, nastavení rodiče, profil, úroveň předmětu, ročník, data, zařízení. Stejnou kontrolu používá nabídka, přímý odkaz, výzva i náhled rodiče. Nedostupné hry se dítěti nezobrazují ani jako zašedlé.
+- `build.ts` – sestavení kol hry ze semínka (obnovená stránka sestaví stejnou hru) a `skillAnswers()`, které určuje, co z hry jde do Mapy znalostí.
+
+**Volitelná hra** se otevře rodičem („Vždy povolit“) nebo úrovní předmětu: hra pro mladší pro začátečníka, náročnější hra pro pokročilého.
+
+**Výsledky:** hra se ukládá jako pokus s `mode: "game"` a polem `game` (id, profil, úroveň, vypovídací hodnota, tahy navíc). Žádná nová kolekce ani nová herní měna. Do dovedností jde odpověď podle vypovídací hodnoty: pexeso nic (hledání karet je paměť na polohu), výběr ze dvou možností se počítá jako s lehkou nápovědou, přiřazování a samostatné vybavení normálně.
+
+**Rodič:** Studio → Hry: ročník, profil, délka her, počet úloh, předčítání, zvuky, časové výzvy, úroveň předmětů a u každé hry tři stavy (automaticky, vždy povolit při vhodném obsahu, vždy skrýt). „Obnovit doporučené nastavení“ vrátí výchozí hodnoty ročníku a ponechá výjimky her. Náhled nabídky a hraní v náhledu nic nezapisují.
+
+**Data:** balíček má nová volitelná pole `learningItems`, `categories`, `sequences`, `statements`, `riddles`, `fillInTheBlank`, `sentenceBuilding`, `errorDetection`, `imageActivities` (verze schématu zůstává 1, starší balíčky platí beze změny). Pravidla Firestore nově přijímají pokus `mode: "game"`.
