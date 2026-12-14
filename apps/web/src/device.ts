@@ -77,6 +77,8 @@ export type ThemeChoice = "light" | "dark" | "system";
 
 export function loadTheme(): ThemeChoice {
   const t = localStorage.getItem("sk.theme");
+  // A new device or a guest window starts dark (the evening scene of the tree); a choice made once stays.
+  if (t === null) return "dark";
   return t === "light" || t === "dark" ? t : "system";
 }
 
@@ -84,4 +86,5 @@ export function applyTheme(t: ThemeChoice): void {
   localStorage.setItem("sk.theme", t);
   const dark = t === "dark" || (t === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.dataset.theme = dark ? "dark" : "light";
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0b1220" : "#2f6f5e");
 }

@@ -5,6 +5,7 @@ Formát podle [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/).
 
 ## 2026-12-14 – Výběr profilů na každém zařízení (ADR-029)
 - Nové zařízení ukáže strom s dětmi hned, bez přihlášení rodiče a výběru dětí. Seznam profilů zveřejňuje rodičovské studio.
+- Nové zařízení a okno pro hosta začínají v tmavém režimu; jednou zvolený režim zůstává.
 
 ## 2026-12-13 – Učení hrou (ADR-028)
 - Etapa 1: vzdělávací profily, centrální registr her, kontrola dostupnosti, Studio → Hry s náhledem nabídky.
