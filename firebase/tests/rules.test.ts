@@ -179,6 +179,17 @@ describe("attempts", () => {
     await assertSucceeds(setDoc(doc(studentA(), path(A, uuid(20))), attempt(uuid(20), A, { mode: "game", game: { id: "pexeso-znalosti", profile: "badatel", level: 2, evidence: "practice" } })));
     await assertFails(setDoc(doc(studentA(), path(A, uuid(21))), attempt(uuid(21), A, { mode: "hra" })));
   });
+  it("public list of profiles: anyone reads, only the parent writes, nothing else is public", async () => {
+    const path = `families/${FAM}/public/profiles`;
+    const profiles = [{ studentId: A, displayName: "Anna", grade: 4, avatar: "🦊" }];
+    await assertSucceeds(setDoc(doc(parent(), path), { profiles }));
+    await assertSucceeds(getDoc(doc(anon(), path)));
+    await assertFails(setDoc(doc(anon(), path), { profiles: [] }));
+    await assertFails(setDoc(doc(studentA(), path), { profiles: [] }));
+    await assertFails(setDoc(doc(parent(), path), { profiles, secret: "x" }));
+    await assertFails(getDoc(doc(anon(), `families/${FAM}/public/other`)));
+    await assertFails(getDoc(doc(anon(), `families/${FAM}/students/${A}`)));
+  });
   it("pictures: parent uploads, children of the family read, nobody else", async () => {
     const path = `families/${FAM}/images/les-patra`;
     await assertSucceeds(setDoc(doc(parent(), path), { data: "data:image/webp;base64,AAAA", w: 10, h: 10, title: "Les" }));

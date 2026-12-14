@@ -1,7 +1,6 @@
 import { Navigate, Route, Routes } from "react-router-dom";
-import { loadDevice } from "./device";
+import { DeviceGate } from "./features/auth/DeviceGate";
 import { ParentLogin } from "./features/auth/ParentLogin";
-import { ProfilePicker } from "./features/auth/ProfilePicker";
 import { StudentHome } from "./features/library/StudentHome";
 import { StudentResults } from "./features/library/StudentResults";
 import { StudentGrades } from "./features/grades/StudentGrades";
@@ -28,8 +27,8 @@ export function App() {
     content = (
       <Routes>
         <Route path="/rodic" element={<ParentLogin />} />
-        <Route path="/prihlasit/:studentId" element={loadDevice() ? <ProfilePicker /> : <ParentLogin firstRun />} />
-        <Route path="*" element={loadDevice() ? <ProfilePicker /> : <ParentLogin firstRun />} />
+        <Route path="/prihlasit/:studentId" element={<DeviceGate />} />
+        <Route path="*" element={<DeviceGate />} />
       </Routes>
     );
   } else if (session.kind === "parent") {

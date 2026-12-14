@@ -275,3 +275,11 @@ Svislé řádky (postavička + jméno) se použijí na výšku, v nízkém okně
 **Etapa 6 – import a testy:** prompt `prompts/topic-v2.md` (import ve studiu ho používá místo v1) dostane profil dítěte (podle ročníku, přepsaný profil a úrovně předmětů) a pravidla pro herní podklady podle profilu; podklady nejsou povinné. Starší témata: v detailu tématu „Hry z tohoto tématu“ ukazuje dostupné hry každého přiřazeného dítěte a co doplnit; tlačítko zkopíruje prompt s celým tématem pro Clauda a výsledek (i celý blok ```json s balíčkem) se vloží přes „Upravit obsah (JSON)“, které zachová id, revize otázek, historii, termín písemky, schválení a přiřazení dětem. Vzorové balíčky v `fixtures/hry/` (Farm animals, School things, Numbers 1–12, Čtení – zvířátka, Jednoduché počítání, Les). Přehled her a podmínek: `docs/GAMES.md`.
 
 **Omezení:** Převody jednotek a Pokročilé slovní úlohy jsou v registru, ale zatím se nenabízejí (Matematická rozcvička je nemá). Poslechová hra potřebuje hlas zařízení; bez něj se nenabídne. Hra rozehraná a přerušená se neukládá (obnovená stránka ji sestaví znovu stejně, od začátku). Odznaky Badatele mají ženské názvy podle zadání rodiny.
+
+## ADR-029: Výběr profilů bez nastavení zařízení
+
+**Kontext:** Na novém zařízení se místo stromu s dětmi ukazovalo přihlášení rodiče a rodič musel vybrat děti (ADR-008). Rodině nevadí, že jména dětí uvidí každý, kdo otevře adresu aplikace.
+
+**Rozhodnutí:** Rodič při otevření studia zveřejní seznam profilů do `families/{f}/public/profiles` (jen `studentId`, jméno, ročník, avatar; zápis jen když se změnil). Dokument může číst kdokoli bez přihlášení, nic jiného veřejné není. Aplikace zná rodinu z `VITE_FAMILY_ID` v `.env.local`. Nenastavené zařízení si seznam načte, uloží ho jako automatické (`auto: true`) a hned ukáže strom. Automatická zařízení seznam při každém otevření obnoví (nové dítě se objeví samo). Zařízení, kde rodič vybral děti v Nastavení, si svůj výběr ponechá. Bez internetu nebo bez zveřejněného seznamu zůstává přihlášení rodiče.
+
+**Důsledky:** Jména, ročníky a avatary dětí jsou veřejné. Výsledky, učivo a vše ostatní dál chrání pravidla a přihlášení. Kdo zná adresu, vidí, které profily existují, a může zkoušet heslo dítěte, proto mají mít děti hesla, která se nedají snadno uhodnout (Firebase Authentication opakované pokusy brzdí).

@@ -15,6 +15,8 @@ export interface DeviceConfig {
   profiles: DeviceProfile[];
   /** Parent sign-in e-mail, so the account switcher only asks for the password. */
   parentEmail?: string;
+  /** Set up automatically from the public list (ADR-029); a parent's own choice clears it. */
+  auto?: boolean;
 }
 
 const KEY = "sk.device.v1";

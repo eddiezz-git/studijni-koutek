@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { Link, NavLink, Navigate, Route, Routes } from "react-router-dom";
 import { listStudents, type Student, type Topic } from "../../data/repo";
+import { publishProfiles } from "../../data/publicProfiles";
 import { watchAllTopics } from "../../data/studio";
 import { AccountBar } from "../../ui/AccountSwitcher";
 import { GradesPage } from "./GradesPage";
@@ -43,7 +44,11 @@ function StudioProvider({ familyId, children }: { familyId: string; children: Re
   const [topics, setTopics] = useState<Topic[] | null>(null);
   const [error, setError] = useState("");
   useEffect(() => {
-    listStudents(familyId).then(setStudents, (e: Error) => setError(e.message));
+    listStudents(familyId).then((list) => {
+      setStudents(list);
+      // Keep the public list of the picker current (ADR-029).
+      void publishProfiles(familyId, list).catch(() => undefined);
+    }, (e: Error) => setError(e.message));
     return watchAllTopics(familyId, setTopics, (e) => setError(e.message));
   }, [familyId]);
   const studentName = (id: string) => students.find((s) => s.id === id)?.displayName ?? id;

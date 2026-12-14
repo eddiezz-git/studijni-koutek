@@ -88,6 +88,15 @@ service cloud.firestore {
         allow write: if isParent(f);
       }
 
+      // Public list of profiles for the picker (ADR-029): names, grades, avatars only.
+      match /public/{docId} {
+        allow read: if docId == "profiles";
+        allow write: if isParent(f) && docId == "profiles"
+          && request.resource.data.keys().hasOnly(["profiles", "updatedAt"])
+          && request.resource.data.profiles is list
+          && request.resource.data.profiles.size() <= 12;
+      }
+
       // Pictures of interactive image activities (ADR-028): compressed data URL, parent writes.
       match /images/{imageId} {
         allow read: if isParent(f) || isAnyStudent(f);
