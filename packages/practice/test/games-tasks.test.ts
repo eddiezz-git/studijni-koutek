@@ -81,6 +81,17 @@ describe("tasks", () => {
 
 import { countingTasks, sumTasks } from "../src/index.js";
 describe("math with pictures", () => {
+  it("counting shows as many objects as the answer, in rows of five", () => {
+    for (const t of countingTasks(40, 3, 1, seededRng(8))) {
+      if (t.key.startsWith("count-")) {
+        const rows = t.show!.text!.split("\n");
+        expect([...t.show!.text!.replace(/\n/g, "")].length).toBe(Number(t.correct));
+        expect(rows.every((r) => [...r].length <= 5)).toBe(true);
+      }
+      if (t.key.startsWith("more-")) expect(Number(t.correct)).toBe(Math.max(...t.options.map((o) => Number(o.id))));
+      expect(t.speak?.text.length).toBeGreaterThan(3);
+    }
+  });
   it("right answer is among the options and in range", () => {
     for (const level of [1, 2, 3]) {
       for (const t of [...countingTasks(24, 4, level, seededRng(level)), ...sumTasks(24, 4, level, seededRng(level + 9))]) {
@@ -91,7 +102,9 @@ describe("math with pictures", () => {
   });
   it("the sums are right", () => {
     for (const t of sumTasks(30, 4, 3, seededRng(4))) {
-      const [a, op, b] = t.show!.text!.split("\n")[0]!.replace("= ?", "").trim().split(" ");
+      const line = t.show!.text!.split("\n").pop()!;
+      if (!line.endsWith("= ?")) continue;
+      const [a, op, b] = line.replace("= ?", "").trim().split(" ");
       if (op === "+") expect(Number(t.correct)).toBe(Number(a) + Number(b));
       if (op === "−") expect(Number(t.correct)).toBe(Number(a) - Number(b));
     }

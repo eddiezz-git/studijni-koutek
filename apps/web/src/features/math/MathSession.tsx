@@ -167,9 +167,10 @@ export function MathSession() {
   return (
     <main className="page quiz math-session">
       <header className="topbar">
-        <button className="btn ghost" onClick={() => navigate("/rozcvicka")} aria-label="Ukončit">✕</button>
+        <button className="btn small exit-btn" onClick={() => navigate("/rozcvicka")} aria-label="Ukončit">✕</button>
         {total ? <div className="progress-bar"><span style={{ width: `${(i / total) * 100}%` }} /></div> : <div className="timer" aria-live="off">⏱️ {left} s</div>}
         <span className="muted">{total ? `${n}/${total}` : `${done.filter((d) => d.correct).length} ✓`}</span>
+        <button className="btn small exit-btn" onClick={() => navigate("/")} aria-label="Domů">🏠</button>
       </header>
       {note[task.id] && !feedback && <p className="adapt-note" role="status">{note[task.id]}</p>}
       <section className="math-task" aria-live="polite">

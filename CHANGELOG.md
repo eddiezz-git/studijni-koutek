@@ -3,6 +3,10 @@
 Formát podle [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/).
 
 
+## 2026-12-17 – Počítání pro prvňáka a tlačítko Domů (ADR-030)
+- Objevitel má místo Matematické rozcvičky s násobilkou Počítání: obrázky předmětů s číslicemi, sčítání a odčítání do 10, vše předčítané.
+- Kvíz, hry a cvičení mají viditelné ✕ a 🏠 Domů (mobilní aplikace nemá tlačítko zpět).
+
 ## 2026-12-14 – Výběr profilů na každém zařízení (ADR-029)
 - Nové zařízení ukáže strom s dětmi hned, bez přihlášení rodiče a výběru dětí. Seznam profilů zveřejňuje rodičovské studio.
 - Nové zařízení a okno pro hosta začínají v tmavém režimu; jednou zvolený režim zůstává.

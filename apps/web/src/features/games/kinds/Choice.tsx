@@ -56,7 +56,7 @@ export function Choice({ data, young, speaker, readAloud, sounds, onAnswer, onDo
           <button
             key={o.id}
             type="button"
-            className={`choice-opt ${wrong.includes(o.id) ? "wrong" : ""} ${right && o.id === t.correct ? "right" : ""}`}
+            className={`choice-opt ${o.text && /\p{Extended_Pictographic}/u.test(o.text) && !/[0-9A-Za-z]/.test(o.text) ? "pics" : ""} ${wrong.includes(o.id) ? "wrong" : ""} ${right && o.id === t.correct ? "right" : ""}`}
             disabled={wrong.includes(o.id) || right}
             onClick={() => choose(o.id)}
             aria-label={o.emoji && !o.text ? `obrázek ${t.options.indexOf(o) + 1}` : undefined}

@@ -283,3 +283,9 @@ Svislé řádky (postavička + jméno) se použijí na výšku, v nízkém okně
 **Rozhodnutí:** Rodič při otevření studia zveřejní seznam profilů do `families/{f}/public/profiles` (jen `studentId`, jméno, ročník, avatar; zápis jen když se změnil). Dokument může číst kdokoli bez přihlášení, nic jiného veřejné není. Aplikace zná rodinu z `VITE_FAMILY_ID` v `.env.local`. Nenastavené zařízení si seznam načte, uloží ho jako automatické (`auto: true`) a hned ukáže strom. Automatická zařízení seznam při každém otevření obnoví (nové dítě se objeví samo). Zařízení, kde rodič vybral děti v Nastavení, si svůj výběr ponechá. Bez internetu nebo bez zveřejněného seznamu zůstává přihlášení rodiče.
 
 **Důsledky:** Jména, ročníky a avatary dětí jsou veřejné. Výsledky, učivo a vše ostatní dál chrání pravidla a přihlášení. Kdo zná adresu, vidí, které profily existují, a může zkoušet heslo dítěte, proto mají mít děti hesla, která se nedají snadno uhodnout (Firebase Authentication opakované pokusy brzdí).
+
+## ADR-030: Počítání pro prvňáka a cesta domů
+
+**Kontext:** Dítě v profilu Objevitel (1. třída, ještě nečte) dostávalo na domovské stránce Matematickou rozcvičku s násobilkou. V mobilní aplikaci (bez tlačítka zpět prohlížeče) se z cvičení špatně dostávalo pryč: ✕ bylo nenápadné a vedlo jen na téma.
+
+**Rozhodnutí:** Pro profil Objevitel nahrazuje rozcvičku „Počítání“ (domovská karta i `/rozcvicka`): Počítej obrázky (kolik jich je, kde je dané číslo, kde je víc, které číslo je další), Přidej a uber (sčítání a odčítání s obrázky, přeškrtnuté odebrané předměty, rozklad) a mix. Předměty jsou v řadách po pěti, každé zadání se předčítá, čísla do 10 (do 20 jen při pokročilé úrovni matematiky). Výsledky jdou do dovedností a statistik her (odznak První počtář), násobilka se nenabízí. Kvíz, hry, rozcvička i počítání mají viditelné tlačítko ✕ a 🏠 Domů; rozehraný kvíz se před odchodem zeptá a nabídne „Domů“, výsledky mají „Domů“.

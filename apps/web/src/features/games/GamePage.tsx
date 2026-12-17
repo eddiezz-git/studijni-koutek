@@ -68,6 +68,7 @@ export function GamePage() {
       challenge={challenge}
       onFinish={(r) => saveGame(familyId, studentId, topic, def, learning, r, challenge)}
       onExit={() => navigate(back)}
+      onHome={() => navigate("/")}
     />
   );
 }

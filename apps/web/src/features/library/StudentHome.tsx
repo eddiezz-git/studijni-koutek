@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import type { AttemptDoc, ProgressDoc } from "@sk/schema";
 import { listAttempts, listProgress, type Topic } from "../../data/repo";
 import { DailyChallenge, Forest, GardenTeaser, GuideHello, MathCard, useRewards, type RewardData } from "./Challenge";
+import { KidMathCard, isBeginner } from "../math/KidMath";
 import { QUESTIONS, TOPICS, plural } from "../../ui/plural";
 import { SubjectChip, examText, isUpcoming, subjectMeta, vocative } from "../../ui/subjects";
 import { StudentShell } from "./StudentShell";
@@ -91,7 +92,7 @@ function Status() {
 /* ── Older child ────────────────────────────────────────────────────── */
 
 function OlderHome({ data, rec }: { data: HomeData; rec: Recommendation | null }) {
-  const { topics, displayName, skin } = useStudent();
+  const { topics, displayName, skin, profile } = useStudent();
   const all = topics ?? [];
   const { attempts, progress, rewards } = data;
   const percents = attempts.map(attemptPercent).filter((p): p is number => p !== null);
@@ -105,7 +106,7 @@ function OlderHome({ data, rec }: { data: HomeData; rec: Recommendation | null }
         <GuideHello attempts={attempts} rewards={rewards} />
         <DailyChallenge rec={rec} progress={progress} attempts={attempts} rewards={rewards} />
         <HabitCards />
-        <MathCard />
+        {isBeginner(profile) ? <KidMathCard /> : <MathCard />}
 
         <section className="stack">
           <div className="row-between">
@@ -330,7 +331,7 @@ function YoungHome({ data, rec }: { data: HomeData; rec: Recommendation | null }
         <GuideHello attempts={data.attempts} rewards={data.rewards} />
         <DailyChallenge rec={rec} progress={data.progress} attempts={data.attempts} rewards={data.rewards} />
         <HabitCards />
-        <MathCard />
+        {isBeginner(profile) ? <KidMathCard /> : <MathCard />}
         <Status />
         <div className="topic-grid">
           {(topics ?? []).map((t) => {

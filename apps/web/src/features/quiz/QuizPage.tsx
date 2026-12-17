@@ -207,11 +207,11 @@ function QuizRunner({ topic, draft: initialDraft, items: initialItems, progress,
   };
 
   const practiceTab = `/tema/${topic.id}?tab=practice`;
-  const leave = () => {
+  const leave = (to = practiceTab) => {
     // An answered question waiting for "Další" is saved too, unless it was the last one.
     // A self-check not yet decided is left out (the question will come again).
     if (feedback && feedback.result.outcome !== "review" && index + 1 < items.length) commit(feedback.answer);
-    navigate(practiceTab);
+    navigate(to);
   };
   const answered = index + (feedback ? 1 : 0);
 
@@ -222,11 +222,12 @@ function QuizRunner({ topic, draft: initialDraft, items: initialItems, progress,
   return (
     <main className="page quiz">
       <header className="topbar">
-        <button className="btn small ghost" onClick={() => (answered === 0 ? navigate(practiceTab) : setLeaving(true))} aria-label="Přerušit">✕</button>
+        <button className="btn small exit-btn" onClick={() => (answered === 0 ? navigate(practiceTab) : setLeaving(true))} aria-label="Přerušit">✕</button>
         <div className="progress-bar" aria-label={`Otázka ${index + 1} z ${items.length}`}>
           <span style={{ width: `${(index / items.length) * 100}%` }} />
         </div>
         <span className="muted">{index + 1}/{items.length}</span>
+        <button className="btn small exit-btn" onClick={() => (answered === 0 ? navigate("/") : setLeaving(true))} aria-label="Domů">🏠</button>
       </header>
 
       {notes[index] && !feedback && <p className="adapt-note" role="status">{notes[index]}</p>}
@@ -279,7 +280,8 @@ function QuizRunner({ topic, draft: initialDraft, items: initialItems, progress,
           onClose={() => setLeaving(false)}
           footer={
             <>
-              <button className="btn" onClick={leave}>Ukončit</button>
+              <button className="btn" onClick={() => leave("/")}>🏠 Domů</button>
+              <button className="btn" onClick={() => leave()}>Ukončit</button>
               <button className="btn primary" autoFocus onClick={() => setLeaving(false)}>Pokračovat v kvízu</button>
             </>
           }
@@ -494,6 +496,7 @@ function Results({ topic, answers, rewardMode, young, test, star, skin, grown, g
       <div className="stack">
         {wrong.length > 0 && <button className="btn primary big" onClick={() => navigate(`/tema/${topic.id}/kviz/mistakes`, { replace: true })}>Opravit chyby</button>}
         <button className="btn big" onClick={() => navigate(`/tema/${topic.id}?tab=practice`, { replace: true })}>Zpět na téma</button>
+        <button className="btn big" onClick={() => navigate("/", { replace: true })}>🏠 Domů</button>
       </div>
     </main>
   );

@@ -64,12 +64,15 @@ export function GamePlayer(props: {
   /** Save results; resolves with what to show (nothing in preview). */
   onFinish: (r: GameResult) => Promise<FinishView>;
   onExit: () => void;
+  /** Home page of the child (the parent's preview has none). */
+  onHome?: () => void;
   /** Choice of items by the child's needs (adaptive mix and modes). */
   select?: Select;
   /** Daily challenge: shown on the results. */
   challenge?: boolean;
 }) {
-  const { familyId, topic, def, learning, grade, preview, onFinish, onExit, select, challenge } = props;
+  const { familyId, topic, def, learning, grade, preview, onFinish, onExit, onHome, select, challenge } = props;
+  const [leaveTo, setLeaveTo] = useState<"back" | "home">("back");
   const young = learning.profile === "objevitel";
   const [seed, setSeed] = useState(() => sessionSeed(topic.id, def.id));
   const rounds = useMemo(() => buildGame(def.id, materialOf(topic, grade), learning, topic.subject, seededRng(seed), select), [def.id, topic, grade, learning, seed]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -152,6 +155,7 @@ export function GamePlayer(props: {
             {young ? "Hrát znovu" : "Nová hra"}
           </button>
           <button className="btn big" onClick={onExit}>Zpět</button>
+          {onHome && <button className="btn big" onClick={onHome}>🏠 Domů</button>}
         </div>
       </main>
     );
@@ -160,10 +164,11 @@ export function GamePlayer(props: {
   return (
     <main className={`page game ${young ? "young" : ""}`}>
       <header className="topbar">
-        <button className="btn small ghost" aria-label="Ukončit hru" onClick={() => (count === 0 ? onExit() : setLeaving(true))}>✕</button>
+        <button className="btn small exit-btn" aria-label="Ukončit hru" onClick={() => (count === 0 ? onExit() : (setLeaveTo("back"), setLeaving(true)))}>✕</button>
         <div className="progress-bar" aria-label={`Hotovo ${count} z ${total}`}><span style={{ width: `${(count / Math.max(1, total)) * 100}%` }} /></div>
         <span className="game-guide" aria-hidden="true">{learning.def.guide}</span>
         <button className="btn small ghost" aria-pressed={!muted} aria-label={muted ? "Zapnout předčítání" : "Vypnout zvuk"} onClick={() => setMuted(!muted)}>{muted ? "🔇" : "🔊"}</button>
+        {onHome && <button className="btn small exit-btn" aria-label="Domů" onClick={() => (count === 0 ? onHome() : (setLeaveTo("home"), setLeaving(true)))}>🏠</button>}
       </header>
       <h1 className="game-title">{def.icon} {young ? def.kidTitle ?? def.title : def.title}</h1>
       {preview && <p className="muted small center-text">Náhled rodiče – výsledky se neukládají.</p>}
@@ -171,7 +176,7 @@ export function GamePlayer(props: {
         <div className="feedback bad" role="alertdialog" aria-label="Ukončit hru?">
           <p>Opravdu skončit? Rozehraná hra se neuloží.</p>
           <div className="row-wrap">
-            <button className="btn" onClick={onExit}>Skončit</button>
+            <button className="btn" onClick={leaveTo === "home" && onHome ? onHome : onExit}>Skončit</button>
             <button className="btn primary" onClick={() => setLeaving(false)} autoFocus>Hrát dál</button>
           </div>
         </div>

@@ -5,6 +5,7 @@ import { BADGES, CATEGORY_LIST, COUNTS, FACT_LEVELS, defaultSettings, factDue, p
 import { loadMath, rememberSettings, rememberedSettings } from "../../data/math";
 import { todayIso } from "../../data/rewards";
 import { StudentShell } from "../library/StudentShell";
+import { KidMathHome, isBeginner } from "./KidMath";
 import { useStudent } from "../library/student";
 import { Modal } from "../../ui/Modal";
 import { plantIcon } from "../library/Garden";
@@ -37,7 +38,13 @@ const FORMATS: { id: MathFormat; label: string }[] = [
   { id: "compare", label: "< = >" }, { id: "truefalse", label: "Pravda / lež" }, { id: "choice", label: "Výběr z možností" },
 ];
 
+/** A beginning pupil gets counting with pictures instead of times tables (ADR-030). */
 export function MathHome() {
+  const { profile } = useStudent();
+  return isBeginner(profile) ? <KidMathHome /> : <TimesTablesHome />;
+}
+
+function TimesTablesHome() {
   const { familyId, studentId, profile, young } = useStudent();
   const navigate = useNavigate();
   const [state, setState] = useState<MathState | null>(null);
