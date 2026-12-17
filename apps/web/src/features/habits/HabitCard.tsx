@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  MUSIC_MILESTONES, STATE_ICON, milestoneName, newlyUnlocked, nextMilestone, notesOf, planOf, pragueDate, reachedGoal, weekProgress, weekView, words,
+  STATE_ICON, milestonesOf, milestoneName, newlyUnlocked, nextMilestone, notesOf, planOf, pragueDate, reachedGoal, weekProgress, weekView, words,
   type DurationCat, type HabitLog, type Mood,
 } from "@sk/practice";
 import { clearLog, getUnlocked, listChildHabits, listLogs, saveLog, saveUnlocked, type Habit } from "../../data/habits";
@@ -46,7 +46,7 @@ function HabitCard({ habit: h }: { habit: Habit }) {
   const week = weekView(h, byDate, today);
   const prog = weekProgress(h, byDate, today);
   const notes = notesOf(logs);
-  const next = nextMilestone(notes);
+  const next = nextMilestone(notes, milestonesOf(h));
 
   const write = async (date: string, patch: Partial<HabitLog> | null) => {
     const prev = byDate.get(date);
@@ -63,10 +63,10 @@ function HabitCard({ habit: h }: { habit: Habit }) {
     setLogs(nextLogs);
     if (h.gamification) {
       const unlocked = await getUnlocked(familyId, studentId, h.id);
-      const fresh = newlyUnlocked(notesOf(nextLogs), unlocked);
+      const fresh = newlyUnlocked(notesOf(nextLogs), unlocked, milestonesOf(h));
       if (fresh.length) {
         await saveUnlocked(familyId, studentId, h.id, { ...unlocked, ...Object.fromEntries(fresh.map((id) => [id, today])) });
-        const m = MUSIC_MILESTONES.find((x) => x.id === fresh[fresh.length - 1])!;
+        const m = milestonesOf(h).find((x) => x.id === fresh[fresh.length - 1])!;
         setReward(`${m.icon} Nová odměna: ${milestoneName(m, h)}!`);
       }
     }

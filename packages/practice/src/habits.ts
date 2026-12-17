@@ -25,6 +25,8 @@ export interface HabitDoc {
   words?: { card?: string; done?: string; notDone?: string; notState?: string; notePrompt?: string; club?: string; clubAttended?: string; clubCancelled?: string; extra?: string; clubToday?: string };
   /** Name of the long-term reward, e.g. "Malá pianistka". */
   topTitle?: string;
+  /** Theme of the music milestones (default piano). */
+  instrument?: "piano" | "ukulele";
   createdAt?: string;
 }
 
@@ -194,22 +196,38 @@ export const MUSIC_MILESTONES = [
   { id: "top", at: 100, icon: "🌟", name: "Malá pianistka" },
 ] as const;
 
+export interface Milestone { id: string; at: number; icon: string; name: string }
+
+/** Ukulele milestones (ADR-031): same counts as the piano, own pictures and names. */
+export const UKULELE_MILESTONES: readonly Milestone[] = [
+  { id: "uk-prvni-akord", at: 1, icon: "🎵", name: "První akord" },
+  { id: "uk-hudebni-seminko", at: 5, icon: "🌱", name: "Hudební semínko" },
+  { id: "uk-struny-ve-vetru", at: 10, icon: "🎶", name: "Struny ve větru" },
+  { id: "uk-pisnicka", at: 20, icon: "🎤", name: "Moje první písnička" },
+  { id: "uk-hudebni-strom", at: 30, icon: "🌳", name: "Hudební strom" },
+  { id: "uk-taborak", at: 50, icon: "🔥", name: "Ukulele u táboráku" },
+  { id: "top", at: 100, icon: "🌟", name: "Malá ukulelistka" },
+];
+
+/** Milestones of a habit by its instrument. */
+export const milestonesOf = (h: Pick<HabitDoc, "instrument">): readonly Milestone[] => (h.instrument === "ukulele" ? UKULELE_MILESTONES : MUSIC_MILESTONES);
+
 /** One note per calendar day with a recorded home practice (the log id makes it unique). */
 export const notesOf = (logs: HabitLog[]) => logs.filter((l) => l.home === "done").length;
 
-export function milestoneName(m: (typeof MUSIC_MILESTONES)[number], h: HabitDoc): string {
+export function milestoneName(m: Milestone, h: HabitDoc): string {
   return m.id === "top" && h.topTitle ? h.topTitle : m.name;
 }
 
 /** Next milestone and how many practices are missing. */
-export function nextMilestone(count: number): { m: (typeof MUSIC_MILESTONES)[number]; left: number } | null {
-  const m = MUSIC_MILESTONES.find((x) => x.at > count);
+export function nextMilestone(count: number, list: readonly Milestone[] = MUSIC_MILESTONES): { m: Milestone; left: number } | null {
+  const m = list.find((x) => x.at > count);
   return m ? { m, left: m.at - count } : null;
 }
 
 /** Milestones reached by the count and not yet stored as unlocked (kept even if a record is corrected later). */
-export function newlyUnlocked(count: number, unlocked: Record<string, string>): string[] {
-  return MUSIC_MILESTONES.filter((m) => count >= m.at && !unlocked[m.id]).map((m) => m.id);
+export function newlyUnlocked(count: number, unlocked: Record<string, string>, list: readonly Milestone[] = MUSIC_MILESTONES): string[] {
+  return list.filter((m) => count >= m.at && !unlocked[m.id]).map((m) => m.id);
 }
 
 /** Default piano habit for a child (ADR-024): home practice daily, club on Wednesday. */
@@ -222,6 +240,18 @@ export function pianoPreset(studentId: string, startDate: string, feminine: bool
       ? { card: "Můj klavír", done: "Dnes jsem hrála", notDone: "Dnes jsem nehrála", notState: "Dnes jsem necvičila", notePrompt: "Co jsem dnes hrála?", clubAttended: "Byla jsem na klavíru", clubCancelled: "Kroužek dnes nebyl", extra: "Chci si ještě zahrát doma", clubToday: "Dnes máš klavír v hudebce! Dnes už doma cvičit nemusíš." }
       : { card: "Můj klavír", done: "Dnes jsem hrál", notDone: "Dnes jsem nehrál", notState: "Dnes jsem necvičil", notePrompt: "Co jsem dnes hrál?", clubAttended: "Byl jsem na klavíru", clubCancelled: "Kroužek dnes nebyl", extra: "Chci si ještě zahrát doma", clubToday: "Dnes máš klavír v hudebce! Dnes už doma cvičit nemusíš." },
     topTitle: feminine ? "Malá pianistka" : "Malý pianista",
+  };
+}
+
+/** Ukulele habit (ADR-031): home practice on Monday and Friday, no club, the same rewards as the piano. */
+export function ukulelePreset(studentId: string, startDate: string, feminine: boolean): HabitDoc {
+  const days: WeekSchedule = { "1": "home", "2": "free", "3": "free", "4": "free", "5": "home", "6": "free", "7": "free" };
+  const g = feminine ? "a" : "";
+  return {
+    studentId, title: "Ukulele", icon: "🎸", minMinutes: 10, maxMinutes: 15, instrument: "ukulele",
+    schedules: [{ from: startDate, days }], startDate, status: "active", gamification: true, exceptions: {},
+    words: { card: "Moje ukulele", done: `Dnes jsem hrál${g}`, notDone: `Dnes jsem nehrál${g}`, notState: `Dnes jsem necvičil${g}`, notePrompt: `Co jsem dnes hrál${g}?`, extra: "Chci si zahrát i dnes" },
+    topTitle: feminine ? "Malá ukulelistka" : "Malý ukulelista",
   };
 }
 

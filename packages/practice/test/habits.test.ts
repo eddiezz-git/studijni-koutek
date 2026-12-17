@@ -60,3 +60,24 @@ describe("habits", () => {
     expect(nextMilestone(100)).toBeNull();
   });
 });
+
+import { milestonesOf, ukulelePreset, UKULELE_MILESTONES } from "../src/index.js";
+describe("ukulele", () => {
+  const u = ukulelePreset("student-a", "2026-12-14", true);
+  it("practice on Monday and Friday, other days free, no club", () => {
+    expect(planOf(u, "2026-12-14")).toBe("home"); // Monday
+    expect(planOf(u, "2026-12-18")).toBe("home"); // Friday
+    for (const d of ["2026-12-15", "2026-12-16", "2026-12-17", "2026-12-19", "2026-12-20"]) expect(planOf(u, d)).toBe("free");
+  });
+  it("own milestones with the same counts as the piano", () => {
+    expect(milestonesOf(u)).toBe(UKULELE_MILESTONES);
+    expect(milestonesOf(pianoPreset("s", "2026-12-14", true)).map((m) => m.at)).toEqual(UKULELE_MILESTONES.map((m) => m.at));
+    expect(newlyUnlocked(1, {}, milestonesOf(u))).toEqual(["uk-prvni-akord"]);
+    expect(nextMilestone(1, milestonesOf(u))?.m.name).toBe("Hudební semínko");
+    expect(u.words?.done).toBe("Dnes jsem hrála");
+  });
+  it("two practices in a week fulfil it", () => {
+    const logs = new Map([["2026-12-14", { habitId: "u", date: "2026-12-14", home: "done" as const, by: "child" as const, updatedAt: "" }], ["2026-12-18", { habitId: "u", date: "2026-12-18", home: "done" as const, by: "child" as const, updatedAt: "" }]]);
+    expect(weekProgress(u, logs, "2026-12-18")).toMatchObject({ done: 2, planned: 2, praise: "Hudební týden na jedničku." });
+  });
+});

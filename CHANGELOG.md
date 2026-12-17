@@ -3,6 +3,9 @@
 Formát podle [Keep a Changelog](https://keepachangelog.com/cs/1.1.0/).
 
 
+## 2026-12-17 – Ukulele (ADR-031)
+- Nový návyk Ukulele: trénink v pondělí a v pátek, notičky a vlastní hudební odměny jako u klavíru.
+
 ## 2026-12-17 – Počítání pro prvňáka a tlačítko Domů (ADR-030)
 - Objevitel má místo Matematické rozcvičky s násobilkou Počítání: obrázky předmětů s číslicemi, sčítání a odčítání do 10, vše předčítané.
 - Kvíz, hry a cvičení mají viditelné ✕ a 🏠 Domů (mobilní aplikace nemá tlačítko zpět).

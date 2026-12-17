@@ -1,7 +1,7 @@
 // Rodičovské studio – Návyky a aktivity (ADR-024).
 import { useEffect, useState } from "react";
 import {
-  STATE_ICON, addDays, dayState, habitStats, mondayOf, pianoPreset, planOf, pragueDate, scheduleOn,
+  STATE_ICON, addDays, dayState, habitStats, mondayOf, pianoPreset, planOf, ukulelePreset, pragueDate, scheduleOn,
   type ExceptionKind, type HabitDoc, type HabitLog, type WeekSchedule, type DayKind,
 } from "@sk/practice";
 import { clearLog, listChildHabits, listLogs, saveHabit, saveLog, type Habit } from "../../data/habits";
@@ -27,6 +27,11 @@ export function HabitsStudio() {
     await saveHabit(familyId, `klavir-${child.id}`, { ...h, createdAt: new Date().toISOString() });
     reload();
   };
+  const addUkulele = async () => {
+    const h = ukulelePreset(child.id, pragueDate(), true);
+    await saveHabit(familyId, `ukulele-${child.id}`, { ...h, createdAt: new Date().toISOString() });
+    reload();
+  };
 
   return (
     <main className="page habits-studio">
@@ -39,6 +44,7 @@ export function HabitsStudio() {
           <div className="row-tight wrap">
             <button className="btn primary" onClick={() => setEdit("new")}>+ Přidat aktivitu</button>
             {!habits.some((h) => h.title === "Klavír") && <button className="btn" onClick={() => void addPiano()}>🎹 Přidat klavír (5–10 min, středa kroužek)</button>}
+            {!habits.some((h) => h.title === "Ukulele") && <button className="btn" onClick={() => void addUkulele()}>🎸 Přidat ukulele (10–15 min, pondělí a pátek)</button>}
           </div>
         </>
       )}
@@ -178,7 +184,7 @@ function HabitEditor({ habit, childId, onClose, onSaved }: { habit: Habit | null
     const same = JSON.stringify(scheduleOn(base, today)) === JSON.stringify(days);
     // A changed schedule applies from today; earlier days keep the old one (history is not rewritten).
     const schedules = same ? base.schedules : [...base.schedules.filter((s) => s.from < today), { from: habit ? today : start, days }];
-    const g = title.toLowerCase().includes("klavír") ? "hrál" : "cvičil";
+    const g = /klavír|ukulele/i.test(title) ? "hrál" : "cvičil";
     const words = form === "n" ? undefined : {
       ...(base.words ?? {}),
       done: `Dnes jsem ${g}${form === "f" ? "a" : ""}`, notDone: `Dnes jsem ne${g}${form === "f" ? "a" : ""}`, notState: `Dnes jsem necvičil${form === "f" ? "a" : ""}`,

@@ -289,3 +289,9 @@ Svislé řádky (postavička + jméno) se použijí na výšku, v nízkém okně
 **Kontext:** Dítě v profilu Objevitel (1. třída, ještě nečte) dostávalo na domovské stránce Matematickou rozcvičku s násobilkou. V mobilní aplikaci (bez tlačítka zpět prohlížeče) se z cvičení špatně dostávalo pryč: ✕ bylo nenápadné a vedlo jen na téma.
 
 **Rozhodnutí:** Pro profil Objevitel nahrazuje rozcvičku „Počítání“ (domovská karta i `/rozcvicka`): Počítej obrázky (kolik jich je, kde je dané číslo, kde je víc, které číslo je další), Přidej a uber (sčítání a odčítání s obrázky, přeškrtnuté odebrané předměty, rozklad) a mix. Předměty jsou v řadách po pěti, každé zadání se předčítá, čísla do 10 (do 20 jen při pokročilé úrovni matematiky). Výsledky jdou do dovedností a statistik her (odznak První počtář), násobilka se nenabízí. Kvíz, hry, rozcvička i počítání mají viditelné tlačítko ✕ a 🏠 Domů; rozehraný kvíz se před odchodem zeptá a nabídne „Domů“, výsledky mají „Domů“.
+
+## ADR-031: Ukulele jako druhý hudební návyk
+
+**Kontext:** Kromě klavíru má dítě trénovat ukulele, doma v pondělí a v pátek, bez kroužku, se stejnou gamifikací jako klavír.
+
+**Rozhodnutí:** `ukulelePreset` (Studio → Návyky → „🎸 Přidat ukulele“): domácí trénink po a pá, ostatní dny volno, 10–15 minut (rodič může změnit v úpravě aktivity), ženské tvary textů jako u klavíru. Notičky se počítají za každý den s domácím tréninkem; trénink navíc ve volný den se počítá také. Návyk má `instrument: "ukulele"` a vlastní řadu odměn se stejnými počty jako klavír (1, 5, 10, 20, 30, 50, 100): První akord, Hudební semínko, Struny ve větru, Moje první písnička, Hudební strom, Ukulele u táboráku, Malá ukulelistka. Odemčené odměny jsou uložené zvlášť pro každý návyk, takže se s klavírem nemíchají.
